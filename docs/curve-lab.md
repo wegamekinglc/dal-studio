@@ -1,6 +1,6 @@
 # Curve Lab
 
-Curve Lab is DAL-WEB's visual workflow for constructing, publishing, importing,
+Curve Lab is DAL Studio's visual workflow for constructing, publishing, importing,
 pricing against, and measuring first-order risk on versioned rate-curve
 artifacts. The browser drives the same typed C++ and Python surfaces used by the
 backend; Advanced JSON is an escape hatch, not a separate execution path.
@@ -103,7 +103,7 @@ parameter coordinates are `PIECEWISE_CONSTANT_FWD`,
 Curve Lab V2 does not add gamma, vega, CS01, binary trade ingestion, approval
 workflow, implicit "latest" version resolution, or Excel projection of its
 private persistence bridge. Risk requests contain an explicit typed trade list;
-they do not reference DAL-WEB portfolio IDs.
+they do not reference DAL Studio portfolio IDs.
 
 ## Browser workflow
 
@@ -186,7 +186,7 @@ All Curve Lab endpoints are under `/api/curve-lab`:
 | Materialized matrices   | `GET /risk-runs/{id}/matrices/{matrix_id}`                                                           |
 
 The live Swagger UI is served at `/docs`. The committed contract is
-`backend/openapi/dal-web.openapi.json`; regenerate it from
+`backend/openapi/dal-studio.openapi.json`; regenerate it from
 `backend` with:
 
 ```bash
@@ -440,7 +440,7 @@ backend restart.
 Queued or running build, import, and risk rows cannot resume after process
 loss. Startup reconciles each to `FAILED` with `SERVER_RESTARTED`, or to
 `TIMED_OUT` when its stored deadline has already elapsed. With
-`DAL_WEB_STORE=memory`, all Curve Lab records disappear on restart.
+`DAL_STUDIO_STORE=memory`, all Curve Lab records disappear on restart.
 
 The V2 schema is additive to the pre-existing `/api/calibrations` workflow.
 Existing calibration records and public curve APIs keep their compatibility
@@ -489,7 +489,7 @@ DAL_PLAYWRIGHT_TEST_BACKEND=1 npm run test:e2e
 ```
 
 After generating the API contract, verify
-`backend/openapi/dal-web.openapi.json` is unchanged unless the REST
+`backend/openapi/dal-studio.openapi.json` is unchanged unless the REST
 surface intentionally changed. The canned-DAL Playwright mode retains the real
 FastAPI routers and Vite frontend but is a test fixture, not a production
 fallback.

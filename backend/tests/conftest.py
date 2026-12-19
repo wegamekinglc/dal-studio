@@ -15,6 +15,10 @@ import pytest
 
 from tests.fake_dal import build_fake_dal
 
+# Prevent inherited legacy settings from overriding per-test storage choices.
+for key in ("DAL_WEB_STORE", "DAL_WEB_DB_URL", "DAL_WEB_AUTO_MIGRATE"):
+    os.environ.pop(key, None)
+
 # Seed a demo portfolio only when explicitly requested.
 os.environ.setdefault("WEBUI_SEED_DEMO", "0")
 
@@ -46,8 +50,8 @@ def store(tmp_path, monkeypatch):
     """
     _reset_singletons()
     db_path = tmp_path / "test.db"
-    monkeypatch.delenv("DAL_WEB_STORE", raising=False)
-    monkeypatch.setenv("DAL_WEB_DB_URL", f"sqlite:///{db_path}")
+    monkeypatch.delenv("DAL_STUDIO_STORE", raising=False)
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", f"sqlite:///{db_path}")
 
     from app.services.db.store_db import DbStore
 
@@ -63,9 +67,9 @@ def client(tmp_path, monkeypatch):
 
     _reset_singletons()
     # Point the app at a per-test SQLite file so router tests exercise the
-    # real DbStore path end-to-end. ``DAL_WEB_STORE`` stays unset.
-    monkeypatch.delenv("DAL_WEB_STORE", raising=False)
-    monkeypatch.setenv("DAL_WEB_DB_URL", f"sqlite:///{tmp_path / 'api.db'}")
+    # real DbStore path end-to-end. ``DAL_STUDIO_STORE`` stays unset.
+    monkeypatch.delenv("DAL_STUDIO_STORE", raising=False)
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", f"sqlite:///{tmp_path / 'api.db'}")
     from app.main import create_app
 
     with TestClient(create_app()) as c:

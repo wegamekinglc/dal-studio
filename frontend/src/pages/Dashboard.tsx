@@ -41,7 +41,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader
-        eyebrow="DAL WORKBENCH / OVERVIEW"
+        eyebrow="DAL STUDIO / OVERVIEW"
         title="Dashboard"
         subtitle="Portfolio overview and recent valuation activity."
       />

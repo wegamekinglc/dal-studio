@@ -77,7 +77,7 @@ wheels = [
 ]
 
 [[package]]
-name = "dal-web-backend"
+name = "dal-studio-backend"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

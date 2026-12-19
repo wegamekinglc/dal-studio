@@ -1,4 +1,4 @@
-# dal-web database persistence
+# dal-studio database persistence
 
 > **Artifact status: implemented history.** Database-backed storage and migrations have shipped.
 > Current setup and restart behavior are documented in `README.md` and
@@ -6,7 +6,7 @@
 
 ## Goal
 
-Give the dal-web backend real persistent storage backed by a database, with
+Give the dal-studio backend real persistent storage backed by a database, with
 **SQLite as the default and a switchable backend**. Today every entity lives in
 `Store`, a thread-safe in-memory dict that is lost on restart; this spec replaces
 that with a database-backed store while keeping the router-facing surface
@@ -24,14 +24,14 @@ identical.
 
 ## Decisions (approved)
 
-| Decision             | Choice                                                                                                                                  |
-|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| Where DB logic lives | DB-backed `Store` implementing today's public interface (routers untouched)                                                             |
-| ORM                  | SQLAlchemy 2.x, **sync** (separate ORM models from Pydantic schemas)                                                                    |
-| Schema management    | Alembic migrations, with `create_all()` as the dev/test fast path                                                                       |
-| Backend selection    | `DAL_WEB_DB_URL` env var (SQLAlchemy URL), defaults to a local SQLite file; `DAL_WEB_STORE=memory` opts into the legacy in-memory store |
-| Column mapping       | Hybrid: scalar fields as columns, nested/variable blobs as JSON columns                                                                 |
-| Branch               | New branch `feature/dal-web-db-persistence` off `master`                                                                                |
+| Decision             | Choice                                                                                                                                        |
+|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| Where DB logic lives | DB-backed `Store` implementing today's public interface (routers untouched)                                                                   |
+| ORM                  | SQLAlchemy 2.x, **sync** (separate ORM models from Pydantic schemas)                                                                          |
+| Schema management    | Alembic migrations, with `create_all()` as the dev/test fast path                                                                             |
+| Backend selection    | `DAL_STUDIO_DB_URL` env var (SQLAlchemy URL), defaults to a local SQLite file; `DAL_STUDIO_STORE=memory` opts into the legacy in-memory store |
+| Column mapping       | Hybrid: scalar fields as columns, nested/variable blobs as JSON columns                                                                       |
+| Branch               | Feature branch off `master`                                                                                                                   |
 
 Rejected: sessions-in-routers (rewrites routers, discards the `Store` seam);
 SQLModel (nested schemas don't fit flat tables); async SQLAlchemy (app is
@@ -48,7 +48,7 @@ behind that seam.
 New package `backend/app/services/db/`:
 
 - **`session.py`** — builds the `Engine` and a thread-safe `sessionmaker` from
-  `DAL_WEB_DB_URL`. Default URL: `sqlite:///<backend>/.data/dalweb.db`
+  `DAL_STUDIO_DB_URL`. Default URL: `sqlite:///<backend>/.data/dalstudio.db`
   (`.data/` gitignored). When the URL is SQLite, apply
   `PRAGMA journal_mode=WAL`, `PRAGMA foreign_keys=ON`, and create the engine with
   `check_same_thread=False`. Lazy process singleton.
@@ -65,8 +65,8 @@ New package `backend/app/services/db/`:
 - Extract `Store`'s public method surface into a `typing.Protocol`
   (`StoreProtocol`) so both implementations satisfy it.
 - **Keep the existing in-memory `Store`** (used for no-DB mode and as a reference).
-- `get_store()` returns a `DbStore` by default (using `DAL_WEB_DB_URL`, or the
-  default local SQLite file when unset). Set `DAL_WEB_STORE=memory` to get the
+- `get_store()` returns a `DbStore` by default (using `DAL_STUDIO_DB_URL`, or the
+  default local SQLite file when unset). Set `DAL_STUDIO_STORE=memory` to get the
   legacy in-memory `Store` (no DB, no SQLAlchemy) — the escape hatch for smoke
   tests or read-only environments.
 - `NotFoundError` / `ConflictError` stay in `store.py` where routers import them.
@@ -100,12 +100,12 @@ audit trail.
 
 ## Backend switching
 
-- Env var `DAL_WEB_DB_URL` holds a SQLAlchemy URL. Default:
-  `sqlite:///<repo>/backend/.data/dalweb.db`.
-- `DAL_WEB_DB_URL=postgresql+psycopg://host/db ./scripts/start.sh`
+- Env var `DAL_STUDIO_DB_URL` holds a SQLAlchemy URL. Default:
+  `sqlite:///<repo>/backend/.data/dalstudio.db`.
+- `DAL_STUDIO_DB_URL=postgresql+psycopg://host/db ./scripts/start.sh`
   switches backend. The start scripts already pass the caller environment through.
 - For ephemeral/test runs: `sqlite:///:memory:` or a temp file.
-- `DAL_WEB_STORE=memory` bypasses the DB entirely and uses the legacy in-memory
+- `DAL_STUDIO_STORE=memory` bypasses the DB entirely and uses the legacy in-memory
   store (no file, no SQLAlchemy).
 
 ## Error handling and integrity
@@ -134,8 +134,8 @@ tables are empty. Still gated by the existing `WEBUI_SEED_DEMO` env flag.
   - data survives a session close/reopen (the core persistence guarantee);
   - delete a product still referenced by a trade → `ConflictError`;
   - JSON-column round-trip (nested `rows`, model params, valuation `trades`);
-  - store selection: `DAL_WEB_STORE=memory` returns the legacy in-memory store;
-    otherwise `DbStore` (default SQLite file, or `DAL_WEB_DB_URL` when set).
+  - store selection: `DAL_STUDIO_STORE=memory` returns the legacy in-memory store;
+    otherwise `DbStore` (default SQLite file, or `DAL_STUDIO_DB_URL` when set).
 
 Run with `(cd backend && uv run pytest)`.
 
@@ -176,18 +176,18 @@ Modified:
 - `backend/tests/conftest.py` — DB-backed `store` fixture.
 - `backend/pyproject.toml` — add sqlalchemy, alembic.
 - `.gitignore` — ignore `.data/`.
-- `README.md`, `.claude/skills/dal-web-setup/SKILL.md`, `https://github.com/wegamekinglc/Derivatives-Algorithms-Lib/blob/master/CLAUDE.md` — document the DB and `DAL_WEB_DB_URL`.
+- `README.md`, `.claude/skills/dal-studio-setup/SKILL.md`, `https://github.com/wegamekinglc/Derivatives-Algorithms-Lib/blob/master/CLAUDE.md` — document the DB and `DAL_STUDIO_DB_URL`.
 
 ## Acceptance criteria
 
 1. With no env vars set, the backend persists to the default local SQLite file.
-   `DAL_WEB_STORE=memory` runs the legacy in-memory store instead.
-2. With `DAL_WEB_DB_URL=sqlite:///<file>`, all five entity types survive a
+   `DAL_STUDIO_STORE=memory` runs the legacy in-memory store instead.
+2. With `DAL_STUDIO_DB_URL=sqlite:///<file>`, all five entity types survive a
    backend restart.
 3. All existing `backend` tests pass unchanged.
 4. New persistence tests pass (restart-survival, referential-integrity,
    JSON round-trip, store selection).
-5. `DAL_WEB_DB_URL` pointing at a non-SQLite URL selects the corresponding
+5. `DAL_STUDIO_DB_URL` pointing at a non-SQLite URL selects the corresponding
    SQLAlchemy dialect without code changes.
 6. Switching to SQLite uses WAL + FK pragmas automatically.
 

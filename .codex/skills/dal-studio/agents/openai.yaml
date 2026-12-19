@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAL Studio"
+  short_description: "Run and style the DAL Studio app."
+  default_prompt: "Use the DAL Studio skill for this web UI task."

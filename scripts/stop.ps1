@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# Stop the DAL web UI (FastAPI backend + React/Vite frontend) on Windows.
+# Stop DAL Studio (FastAPI backend + React/Vite frontend) on Windows.
 #
 # Usage:
 #   pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/stop.ps1 [-Force]
@@ -198,7 +198,7 @@ $backendRunning  = -not (Test-PortFree $BackendPort)
 $frontendRunning = -not (Test-PortFree $FrontendPort)
 
 if (-not $backendRunning -and -not $frontendRunning) {
-    Write-Info "No DAL web UI services are running (ports $BackendPort and $FrontendPort are both free)."
+    Write-Info "No DAL Studio services are running (ports $BackendPort and $FrontendPort are both free)."
     Remove-Item $BackendPidFile, $FrontendPidFile -ErrorAction SilentlyContinue
     exit 0
 }
@@ -232,7 +232,7 @@ if (-not (Test-PortFree $FrontendPort)) {
 }
 
 if ($remaining -eq 0) {
-    Write-Output "$script:AnsiGreen[ok] DAL web UI stopped. Ports $BackendPort and $FrontendPort are free.$script:AnsiReset"
+    Write-Output "$script:AnsiGreen[ok] DAL Studio stopped. Ports $BackendPort and $FrontendPort are free.$script:AnsiReset"
     exit 0
 } else {
     Write-ErrLn "Some services could not be stopped. Try: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/stop.ps1 -Force"

@@ -1,4 +1,4 @@
-"""FastAPI application entry point for the DAL portfolio-management web UI."""
+"""FastAPI application entry point for DAL Studio."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.config import studio_env
 from app.routers import calibrations, curve_lab, models, portfolios, products, system, trades
 from app.services.curve_lab_lifecycle import CurveLabLifecycleError
 from app.services.quote_canonicalization import QuoteCanonicalizationError
@@ -51,15 +52,15 @@ async def _conflict_exception_handler(_request: Request, exc: ConflictError) -> 
 def _init_database() -> None:
     """Create or migrate the database schema before serving requests.
 
-    ``DAL_WEB_STORE=memory`` skips this entirely -- there is no database to
+    ``DAL_STUDIO_STORE=memory`` skips this entirely -- there is no database to
     initialise. Otherwise the schema is brought up to date either by Alembic
-    (``DAL_WEB_AUTO_MIGRATE=1``) or by ``create_all()`` as the zero-friction
+    (``DAL_STUDIO_AUTO_MIGRATE=1``) or by ``create_all()`` as the zero-friction
     dev / test default.
     """
     if is_memory_mode():
         return
     store = get_store()
-    if os.environ.get("DAL_WEB_AUTO_MIGRATE", "").strip().lower() in {"1", "true", "yes"}:
+    if studio_env("AUTO_MIGRATE").strip().lower() in {"1", "true", "yes"}:
         _run_alembic_upgrade()
         return
     # Dev / test default: ensure tables exist. Idempotent.
@@ -136,7 +137,7 @@ def _reconcile_orphaned_curve_lab_work() -> None:
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="DAL Derivatives Portfolio Management",
+        title="DAL Studio",
         version=__version__,
         description=(
             "Web UI backend for managing and pricing derivatives portfolios. "

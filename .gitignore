@@ -16,7 +16,7 @@ tsconfig.tsbuildinfo
 .server.log.err
 .server.pid
 
-# Local SQLite database (default DAL_WEB_DB_URL target)
+# Local SQLite database (default DAL_STUDIO_DB_URL target)
 .data/
 
 # Playwright local Chrome (setup-playwright.sh)

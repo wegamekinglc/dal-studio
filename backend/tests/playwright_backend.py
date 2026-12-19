@@ -21,7 +21,7 @@ def _build_app() -> FastAPI:
         raise RuntimeError("The canned Playwright backend requires DAL_PLAYWRIGHT_TEST_BACKEND=1")
 
     # Force process-local, empty state regardless of the caller's environment.
-    os.environ["DAL_WEB_STORE"] = "memory"
+    os.environ["DAL_STUDIO_STORE"] = "memory"
     os.environ["WEBUI_SEED_DEMO"] = "0"
     sys.modules["dal"] = build_fake_dal()
 

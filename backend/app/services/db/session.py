@@ -14,6 +14,8 @@ from pathlib import Path
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 
+from app.config import studio_env
+
 
 def _backend_dir() -> Path:
     """Directory of the backend package, used for the default SQLite file."""
@@ -25,14 +27,23 @@ def _backend_dir() -> Path:
 
 
 def default_db_url() -> str:
-    """The SQLAlchemy URL used when ``DAL_WEB_DB_URL`` is unset.
+    """The SQLAlchemy URL used when ``DAL_STUDIO_DB_URL`` is unset.
 
     Points at a local SQLite file under ``backend/.data/`` so a fresh
     checkout persists out of the box without provisioning a database server.
     """
     data_dir = _backend_dir() / ".data"
     data_dir.mkdir(parents=True, exist_ok=True)
-    return f"sqlite:///{data_dir / 'dalweb.db'}"
+    database = data_dir / "dalstudio.db"
+    previous = data_dir / "dalweb.db"
+    if not database.exists() and previous.is_file():
+        database = previous
+    return f"sqlite:///{database}"
+
+
+def configured_db_url() -> str:
+    """Resolve the same database for the application and schema migrations."""
+    return studio_env("DB_URL") or default_db_url()
 
 
 def _is_sqlite(url: str) -> bool:

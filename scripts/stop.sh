@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop the DAL web UI (FastAPI backend + React/Vite frontend).
+# Stop DAL Studio (FastAPI backend + React/Vite frontend).
 #
 # Usage:
 #   ./scripts/stop.sh [--force]
@@ -144,7 +144,7 @@ port_busy "${BACKEND_PORT}"   && BACKEND_RUNNING=1
 port_busy "${FRONTEND_PORT}"  && FRONTEND_RUNNING=1
 
 if [ "${BACKEND_RUNNING}" -eq 0 ] && [ "${FRONTEND_RUNNING}" -eq 0 ]; then
-  info "No DAL web UI services are running (ports ${BACKEND_PORT} and ${FRONTEND_PORT} are both free)."
+  info "No DAL Studio services are running (ports ${BACKEND_PORT} and ${FRONTEND_PORT} are both free)."
   # Clean up any stale PID files.
   rm -f "${REPO_ROOT}/${BACKEND_PID_FILE}" "${REPO_ROOT}/${FRONTEND_PID_FILE}"
   exit 0
@@ -211,7 +211,7 @@ if port_busy "${FRONTEND_PORT}"; then
 fi
 
 if [ "${REMAINING}" -eq 0 ]; then
-  printf "%s✓ DAL web UI stopped.%s  Ports ${BACKEND_PORT} and ${FRONTEND_PORT} are free.\n" "${GREEN}" "${NC}"
+  printf "%s✓ DAL Studio stopped.%s  Ports ${BACKEND_PORT} and ${FRONTEND_PORT} are free.\n" "${GREEN}" "${NC}"
   exit 0
 else
   error "Some services could not be stopped. Try: ./scripts/stop.sh --force"

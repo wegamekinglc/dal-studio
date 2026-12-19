@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the DAL web UI (FastAPI backend + React/Vite frontend).
+# Start DAL Studio (FastAPI backend + React/Vite frontend).
 #
 # Usage:
 #   ./scripts/start.sh
@@ -225,7 +225,7 @@ fi
 # Done
 # ---------------------------------------------------------------------------
 echo ""
-printf "%s✓ DAL web UI is running%s\n" "${GREEN}" "${NC}"
+printf "%s✓ DAL Studio is running%s\n" "${GREEN}" "${NC}"
 echo ""
 echo "  Frontend:  http://localhost:${FRONTEND_PORT}"
 echo "  Backend:   http://127.0.0.1:${BACKEND_PORT}"

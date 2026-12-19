@@ -1,3 +1,3 @@
-# FastAPI backend for the DAL portfolio web UI.
+# DAL Studio backend
 
 See `../README.md` for full details.

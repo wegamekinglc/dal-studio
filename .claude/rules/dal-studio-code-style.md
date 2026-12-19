@@ -1,8 +1,8 @@
-# dal-web Backend Code Style (Python / FastAPI)
+# dal-studio Backend Code Style (Python / FastAPI)
 
 This rule governs the FastAPI backend under `backend/app/`. It is a sibling
-to [the DAL C++ style reference](https://github.com/wegamekinglc/Derivatives-Algorithms-Lib/blob/master/.claude/rules/code-style.md) and
-[the DAL web design system](design-system.md).
+to `https://github.com/wegamekinglc/Derivatives-Algorithms-Lib/blob/master/.claude/rules/code-style.md` (which covers the DAL C++ library) and to
+`.claude/rules/dal-studio-design.md` (which covers the React frontend).
 
 ## Async-First Default
 
@@ -35,7 +35,7 @@ to [the DAL C++ style reference](https://github.com/wegamekinglc/Derivatives-Alg
   directly; preserve this interface and call pattern for changes whose scope
   does not include persistence architecture.
 - Direct store calls are not non-blocking. `DbStore` performs synchronous
-  selects and commits, and `DAL_WEB_DB_URL` may select a remote SQLAlchemy
+  selects and commits, and `DAL_STUDIO_DB_URL` may select a remote SQLAlchemy
   backend, so database latency blocks the event-loop thread while a call is in
   progress. Keep request-path transactions and queries bounded, and include
   event-loop impact when reviewing a new or expanded store operation.
@@ -83,6 +83,5 @@ to [the DAL C++ style reference](https://github.com/wegamekinglc/Derivatives-Alg
 
 ## References
 
-- C++ style: [code-style.md](https://github.com/wegamekinglc/Derivatives-Algorithms-Lib/blob/master/.claude/rules/code-style.md)
-- Frontend design: [design-system.md](design-system.md)
+- Sync persistence spec: `.claude/specs/dal-studio-db-persistence.md`
 - Governs: `backend/app/`

@@ -1,9 +1,9 @@
 ---
-name: dal-web
-description: Work on the DAL web UI and backend. Use when starting or stopping the FastAPI/React app, changing code in this repo, running backend/frontend/e2e tests, applying the industrial terminal UI style, or enforcing async backend rules.
+name: dal-studio
+description: Work on the DAL Studio frontend and backend. Use when starting or stopping the FastAPI/React app, changing code in this repo, running backend/frontend/e2e tests, applying the industrial terminal UI style, or enforcing async backend rules.
 ---
 
-# DAL Web
+# DAL Studio
 
 ## Overview
 

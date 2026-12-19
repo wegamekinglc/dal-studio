@@ -18,6 +18,8 @@ test("uses the deliberate canned DAL backend when requested", async ({ request }
 test("shows the dashboard shell", async ({ page }) => {
   await page.goto("/");
 
+  await expect(page).toHaveTitle("DAL Studio");
+  await expect(page.getByText("DAL Studio", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Portfolios" })).toBeVisible();
   await expect(page.getByText("online")).toBeVisible();

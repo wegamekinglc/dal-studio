@@ -162,7 +162,8 @@ def generate() -> None:
 
 
 def check() -> None:
-    if os.environ.get("DAL_WEB_PERFORMANCE_RUNNER") == "1":
+    runner = os.environ.get("DAL_STUDIO_PERFORMANCE_RUNNER", os.environ.get("DAL_WEB_PERFORMANCE_RUNNER"))
+    if runner == "1":
         raise SystemExit(
             "skipped reports are forbidden on a marked performance runner; "
             "run the dedicated measured-report job"

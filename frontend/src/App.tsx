@@ -36,7 +36,7 @@ export default function App() {
   return (
     <div {...css("app")}>
       <header {...css("topbar")}>
-        <div {...css("brand")}>DAL Workbench</div>
+        <div {...css("brand")}>DAL Studio</div>
         <nav {...css("nav")}>
           {NAV.map((n) => (
             <NavLink

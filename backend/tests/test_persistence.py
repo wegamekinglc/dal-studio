@@ -8,7 +8,7 @@ test. They cover the four guarantees called out in the spec:
 - JSON columns round-trip nested structures (product rows, model params,
   valuation trades);
 - ``get_store()`` selects the legacy in-memory store under
-  ``DAL_WEB_STORE=memory`` and a :class:`DbStore` otherwise.
+  ``DAL_STUDIO_STORE=memory`` and a :class:`DbStore` otherwise.
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def _open_store(db_path: Path) -> DbStore:
 
 
 def test_data_survives_session_reopen(tmp_path: Path) -> None:
-    db_path = tmp_path / "dalweb.db"
+    db_path = tmp_path / "dalstudio.db"
 
     first = _open_store(db_path)
     product = first.add_product(_make_product())
@@ -106,7 +106,7 @@ def test_data_survives_session_reopen(tmp_path: Path) -> None:
 
 
 def test_delete_product_referenced_by_trade_raises_conflict(tmp_path: Path) -> None:
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     product = store.add_product(_make_product())
     model = store.add_model(_make_bs_model())
     store.add_trade(Trade(name="t", product_id=product.id, model_id=model.id))
@@ -118,7 +118,7 @@ def test_delete_product_referenced_by_trade_raises_conflict(tmp_path: Path) -> N
 
 
 def test_delete_model_referenced_by_trade_raises_conflict(tmp_path: Path) -> None:
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     product = store.add_product(_make_product())
     model = store.add_model(_make_bs_model())
     store.add_trade(Trade(name="t", product_id=product.id, model_id=model.id))
@@ -128,7 +128,7 @@ def test_delete_model_referenced_by_trade_raises_conflict(tmp_path: Path) -> Non
 
 
 def test_delete_trade_cascades_portfolio_membership(tmp_path: Path) -> None:
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     product = store.add_product(_make_product())
     model = store.add_model(_make_bs_model())
     trade = store.add_trade(Trade(name="t", product_id=product.id, model_id=model.id))
@@ -140,7 +140,7 @@ def test_delete_trade_cascades_portfolio_membership(tmp_path: Path) -> None:
 
 
 def test_json_columns_round_trip(tmp_path: Path) -> None:
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     product = store.add_product(_make_product())
     model = store.add_model(_make_bs_model())
     trade = store.add_trade(
@@ -177,7 +177,7 @@ def test_json_columns_round_trip(tmp_path: Path) -> None:
     saved = store.add_valuation(result)
     store.close()
 
-    reopened = _open_store(tmp_path / "dalweb.db")
+    reopened = _open_store(tmp_path / "dalstudio.db")
     loaded = reopened.get_valuation(saved.id)
     # Nested JSON blobs must survive the serializer round-trip intact.
     assert loaded.config == config
@@ -193,7 +193,7 @@ def test_json_columns_round_trip(tmp_path: Path) -> None:
 def test_update_valuation_persists_across_reopen(tmp_path: Path) -> None:
     # The async pricer writes results back exclusively via update_valuation
     # (status running -> completed/failed), so a patch must survive a reopen.
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     product = store.add_product(_make_product())
     model = store.add_model(_make_bs_model())
     trade = store.add_trade(Trade(name="t", product_id=product.id, model_id=model.id))
@@ -229,7 +229,7 @@ def test_update_valuation_persists_across_reopen(tmp_path: Path) -> None:
     )
     store.close()
 
-    reopened = _open_store(tmp_path / "dalweb.db")
+    reopened = _open_store(tmp_path / "dalstudio.db")
     loaded = reopened.get_valuation(saved.id)
     assert loaded.status == "completed"
     assert loaded.total_pv == 22.0
@@ -239,11 +239,37 @@ def test_update_valuation_persists_across_reopen(tmp_path: Path) -> None:
     assert loaded.trades[0].greeks == {"d_spot": 0.9}
 
 
+@pytest.mark.parametrize("key", ["DB_URL", "STORE", "AUTO_MIGRATE"])
+def test_studio_settings_prefer_new_names(monkeypatch: pytest.MonkeyPatch, key: str) -> None:
+    from app.config import studio_env
+
+    monkeypatch.delenv(f"DAL_STUDIO_{key}", raising=False)
+    monkeypatch.setenv(f"DAL_WEB_{key}", "legacy")
+    assert studio_env(key) == "legacy"
+    monkeypatch.setenv(f"DAL_STUDIO_{key}", "current")
+    assert studio_env(key) == "current"
+
+
+def test_default_database_keeps_existing_data(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from app.services.db import session
+
+    monkeypatch.setattr(session, "_backend_dir", lambda: tmp_path)
+    current = tmp_path / ".data" / "dalstudio.db"
+    previous = tmp_path / ".data" / "dalweb.db"
+    assert session.default_db_url() == f"sqlite:///{current}"
+    previous.touch()
+    assert session.default_db_url() == f"sqlite:///{previous}"
+    current.touch()
+    assert session.default_db_url() == f"sqlite:///{current}"
+
+
 def test_get_store_returns_memory_store_when_env_set(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.services.store as st
 
-    monkeypatch.setenv("DAL_WEB_STORE", "memory")
-    monkeypatch.delenv("DAL_WEB_DB_URL", raising=False)
+    monkeypatch.setenv("DAL_STUDIO_STORE", "memory")
+    monkeypatch.delenv("DAL_STUDIO_DB_URL", raising=False)
     st._store_box[0] = None
     store = get_store()
     assert isinstance(store, Store)
@@ -255,8 +281,8 @@ def test_get_store_returns_db_store_by_default(
 ) -> None:
     import app.services.store as st
 
-    monkeypatch.delenv("DAL_WEB_STORE", raising=False)
-    monkeypatch.setenv("DAL_WEB_DB_URL", f"sqlite:///{tmp_path / 'default.db'}")
+    monkeypatch.delenv("DAL_STUDIO_STORE", raising=False)
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", f"sqlite:///{tmp_path / 'default.db'}")
     st._store_box[0] = None
     try:
         store = get_store()
@@ -282,7 +308,7 @@ def test_seed_demo_data_is_idempotent(tmp_path: Path) -> None:
     # concrete Store at import time.
     from app.services.templates import seed_demo_data
 
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     seed_demo_data(store)
     n_products_after_first = len(store.list_products())
     n_portfolios_after_first = len(store.list_portfolios())
@@ -298,7 +324,7 @@ def test_remove_trade_from_portfolio_excludes_removed_trade(tmp_path: Path) -> N
     # Under expire_on_commit=False, session.delete(m) used to leave the row in
     # pf.memberships, so the returned Portfolio still named the removed trade.
     # The return value (and a fresh read) must reflect the removal.
-    store = _open_store(tmp_path / "dalweb.db")
+    store = _open_store(tmp_path / "dalstudio.db")
     product = store.add_product(_make_product())
     model = store.add_model(_make_bs_model())
     t1 = store.add_trade(Trade(name="t1", product_id=product.id, model_id=model.id))
@@ -317,7 +343,7 @@ def test_remove_trade_from_portfolio_excludes_removed_trade(tmp_path: Path) -> N
 def test_init_database_runs_alembic_under_auto_migrate(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    # DAL_WEB_AUTO_MIGRATE=1 must build the schema via Alembic. Previously
+    # DAL_STUDIO_AUTO_MIGRATE=1 must build the schema via Alembic. Previously
     # _build_store() called create_all() first, so the initial Alembic migration
     # collided with tables that already existed. Proof that Alembic ran (rather
     # than create_all()): an `alembic_version` table is present.
@@ -326,9 +352,9 @@ def test_init_database_runs_alembic_under_auto_migrate(
     import app.services.store as st
 
     db_url = f"sqlite:///{tmp_path / 'migrate.db'}"
-    monkeypatch.delenv("DAL_WEB_STORE", raising=False)
-    monkeypatch.setenv("DAL_WEB_DB_URL", db_url)
-    monkeypatch.setenv("DAL_WEB_AUTO_MIGRATE", "1")
+    monkeypatch.delenv("DAL_STUDIO_STORE", raising=False)
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", db_url)
+    monkeypatch.setenv("DAL_STUDIO_AUTO_MIGRATE", "1")
     st._store_box[0] = None
     try:
         from app.main import _init_database

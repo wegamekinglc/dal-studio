@@ -26,8 +26,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", required=True)
     args = parser.parse_args()
-    os.environ.pop("DAL_WEB_STORE", None)
-    os.environ["DAL_WEB_DB_URL"] = f"sqlite:///{args.db}"
+    os.environ.pop("DAL_STUDIO_STORE", None)
+    os.environ["DAL_STUDIO_DB_URL"] = f"sqlite:///{args.db}"
     os.environ["WEBUI_SEED_DEMO"] = "0"
 
     from app.main import create_app

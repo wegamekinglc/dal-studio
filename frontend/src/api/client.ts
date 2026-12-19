@@ -1,4 +1,4 @@
-// Typed API client for the DAL portfolio-management backend.
+// Typed API client for the DAL Studio backend.
 
 export type DateKind = "date" | "label";
 

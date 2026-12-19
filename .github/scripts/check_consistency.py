@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""dal-web consistency gates: requirement-file sync, launcher portability, and Curve Lab endpoint inventory."""
+"""dal-studio consistency gates: requirement-file sync, launcher portability, and Curve Lab endpoint inventory."""
 
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def check_curve_lab_endpoint_inventory(errors: list[str]) -> None:
             table,
         )
     }
-    openapi_path = BACKEND / "openapi/dal-web.openapi.json"
+    openapi_path = BACKEND / "openapi/dal-studio.openapi.json"
     openapi = json.loads(openapi_path.read_text(encoding="utf-8"))
     actual = {
         normalized_endpoint(method, path)

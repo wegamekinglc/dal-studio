@@ -42,7 +42,7 @@ def test_native_preflight_rejects_incomplete_module(monkeypatch):
 
 def test_native_preflight_rejects_base_only_module_without_calibration_surface(monkeypatch):
     incomplete = build_fake_dal()
-    del incomplete.__dal_web_test_double__
+    del incomplete.__dal_studio_test_double__
     monkeypatch.setattr(importlib, "import_module", lambda _name: incomplete)
 
     with pytest.raises(NativeDalUnavailableError, match="CalibrateSingleCurve"):

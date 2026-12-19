@@ -10,7 +10,7 @@ on-disk SQLite file.  The pinned semantics:
   at startup to ``status="failed"`` with ``error_message="Server restarted
   while pricing"`` (``main._reconcile_orphaned_valuations``, H6), while
   completed and already-failed rows are left untouched;
-* under ``DAL_WEB_STORE=memory`` a restart simply loses everything -- the
+* under ``DAL_STUDIO_STORE=memory`` a restart simply loses everything -- the
   documented in-memory trade-off.
 """
 
@@ -47,10 +47,10 @@ def _fresh_app(
     """Yield a TestClient for a fresh "process" over tmp_path's SQLite file."""
     _reset_singletons()
     if memory:
-        monkeypatch.setenv("DAL_WEB_STORE", "memory")
+        monkeypatch.setenv("DAL_STUDIO_STORE", "memory")
     else:
-        monkeypatch.delenv("DAL_WEB_STORE", raising=False)
-        monkeypatch.setenv("DAL_WEB_DB_URL", f"sqlite:///{tmp_path / 'restart.db'}")
+        monkeypatch.delenv("DAL_STUDIO_STORE", raising=False)
+        monkeypatch.setenv("DAL_STUDIO_DB_URL", f"sqlite:///{tmp_path / 'restart.db'}")
     from app.main import create_app
 
     with TestClient(create_app()) as client:

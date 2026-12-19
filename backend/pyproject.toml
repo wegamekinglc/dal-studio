@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dal-web-backend"
+name = "dal-studio-backend"
 version = "0.1.0"
-description = "FastAPI backend for DAL derivatives portfolio management"
+description = "FastAPI backend for DAL Studio"
 readme = "README.md"
 # dal-python wheels are cp313-only today; cap so uv never resolves cp314.
 requires-python = ">=3.13,<3.14"

@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# Start the DAL web UI (FastAPI backend + React/Vite frontend) on Windows.
+# Start DAL Studio (FastAPI backend + React/Vite frontend) on Windows.
 #
 # Usage:
 #   pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/start.ps1
@@ -284,7 +284,7 @@ if ($null -eq $smoke) {
 # Done
 # ---------------------------------------------------------------------------
 Write-Output ''
-Write-Output "$script:AnsiGreen[ok] DAL web UI is running$script:AnsiReset"
+Write-Output "$script:AnsiGreen[ok] DAL Studio is running$script:AnsiReset"
 Write-Output ''
 Write-Output "  Frontend:  http://localhost:$FrontendPort"
 Write-Output "  Backend:   http://127.0.0.1:$BackendPort"

@@ -11,12 +11,12 @@ selected at startup via environment variables without touching router code.
 from __future__ import annotations
 
 import hashlib
-import os
 import threading
 from copy import deepcopy
 from datetime import datetime
 from typing import Protocol, runtime_checkable
 
+from app.config import studio_env
 from app.schemas import (
     ModelDefinition,
     Portfolio,
@@ -861,16 +861,16 @@ _store_lock = threading.Lock()
 
 
 def is_memory_mode() -> bool:
-    """``DAL_WEB_STORE=memory`` opts into the legacy in-memory store."""
-    return os.environ.get("DAL_WEB_STORE", "").strip().lower() == "memory"
+    """``DAL_STUDIO_STORE=memory`` opts into the legacy in-memory store."""
+    return studio_env("STORE").strip().lower() == "memory"
 
 
 def get_store() -> StoreProtocol:
     """Return the process-wide store, building it on first use.
 
     By default a :class:`~app.services.db.store_db.DbStore` is built against
-    ``DAL_WEB_DB_URL`` (or the local default SQLite file). Setting
-    ``DAL_WEB_STORE=memory`` returns the legacy in-memory :class:`Store` instead
+    ``DAL_STUDIO_DB_URL`` (or the local default SQLite file). Setting
+    ``DAL_STUDIO_STORE=memory`` returns the legacy in-memory :class:`Store` instead
     -- the escape hatch for read-only environments and smoke tests.
     """
     if _store_box[0] is None:
@@ -884,14 +884,13 @@ def _build_store() -> StoreProtocol:
     """Construct a fresh store based on the current environment.
 
     Schema creation is deliberately *not* done here -- it lives in
-    :func:`app.main._init_database`, so ``DAL_WEB_AUTO_MIGRATE=1`` can build the
+    :func:`app.main._init_database`, so ``DAL_STUDIO_AUTO_MIGRATE=1`` can build the
     schema via Alembic without ``create_all()`` having already populated it.
     """
     if is_memory_mode():
         return Store()
     # Imported lazily so the in-memory path never depends on SQLAlchemy.
-    from app.services.db.session import default_db_url
+    from app.services.db.session import configured_db_url
     from app.services.db.store_db import DbStore
 
-    url = os.environ.get("DAL_WEB_DB_URL") or default_db_url()
-    return DbStore(url=url)
+    return DbStore(url=configured_db_url())

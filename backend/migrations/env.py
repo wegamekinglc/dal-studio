@@ -1,6 +1,6 @@
-"""Alembic environment for the dal-web backend.
+"""Alembic environment for the dal-studio backend.
 
-The database URL is read from ``DAL_WEB_DB_URL`` (falling back to the default
+The database URL is read from ``DAL_STUDIO_DB_URL`` (falling back to the default
 SQLite file) so a single migration set serves every backend without editing
 ``alembic.ini``. The ``offline`` and ``online`` modes follow Alembic's standard
 pattern; ``online`` builds a short-lived ``NullPool`` engine for the migration,
@@ -10,7 +10,6 @@ long-lived second pool alongside the store's engine.
 
 from __future__ import annotations
 
-import os
 import sys
 from logging.config import fileConfig
 from pathlib import Path
@@ -22,14 +21,14 @@ from sqlalchemy import engine_from_config, pool
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.services.db.models import Base  # noqa: E402
-from app.services.db.session import default_db_url  # noqa: E402
+from app.services.db.session import configured_db_url  # noqa: E402
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", os.environ.get("DAL_WEB_DB_URL") or default_db_url())
+config.set_main_option("sqlalchemy.url", configured_db_url())
 
 target_metadata = Base.metadata
 

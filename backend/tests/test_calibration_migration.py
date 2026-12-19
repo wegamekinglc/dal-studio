@@ -174,7 +174,7 @@ def _assert_legacy_unchanged(
 
 def test_calibration_migration_upgrade_downgrade_upgrade(tmp_path: Path, monkeypatch) -> None:
     database_url = f"sqlite:///{tmp_path / 'migration.db'}"
-    monkeypatch.setenv("DAL_WEB_DB_URL", database_url)
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", database_url)
     config = _config()
 
     command.upgrade(config, "bfa84bde2b43")

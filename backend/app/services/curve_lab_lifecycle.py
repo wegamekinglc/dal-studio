@@ -135,7 +135,7 @@ def _audit(
         {
             "id": uuid4().hex,
             "action": action,
-            "actor": "dal-web",
+            "actor": "dal-studio",
             "target_type": target_type,
             "target_id": target_id,
             "input_hash": _hash(input_value),

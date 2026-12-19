@@ -1151,7 +1151,7 @@ def test_curve_lab_migration_upgrade_downgrade_upgrade(tmp_path, monkeypatch) ->
 
     database = tmp_path / "curve-lab-migration.db"
     config = Config("alembic.ini")
-    monkeypatch.setenv("DAL_WEB_DB_URL", f"sqlite:///{database}")
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", f"sqlite:///{database}")
 
     command.upgrade(config, "head")
     names = set(inspect(create_engine(f"sqlite:///{database}")).get_table_names())

@@ -46,12 +46,12 @@ _REQUIRED_PRIVATE_SYMBOLS = (
     "_RequiredHistoricalXccyFixings",
 )
 
-_TEST_DOUBLE_MARKER = "__dal_web_test_double__"
+_TEST_DOUBLE_MARKER = "__dal_studio_test_double__"
 
 
 def _failure_message(reason: str) -> str:
     return (
-        "Native DAL Python package is required by dal-web but could not be loaded.\n"
+        "Native DAL Python package is required by dal-studio but could not be loaded.\n"
         "It is a declared dependency; install the environment and retry:\n"
         "  cd backend && uv sync\n"
         "To develop against an unreleased DAL build, install from a DAL source "

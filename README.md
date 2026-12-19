@@ -1,4 +1,4 @@
-# DAL Derivatives Portfolio Management -- Web UI
+# DAL Studio
 
 A web application for managing and pricing derivatives portfolios on top of the
 Derivatives Algorithms Library (DAL).
@@ -69,14 +69,19 @@ requirement.
 
 Runtime configuration:
 
-| Variable               | Default                                       | Meaning                                                                                                     |
-|------------------------|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------|
-| `WEBUI_SEED_DEMO`      | `1`                                           | Seed a demo portfolio/trade/model/product on startup.                                                       |
-| `WEBUI_CORS_ORIGINS`   | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed CORS origins (scheme required).                                                     |
-| `DAL_WEB_DB_URL`       | `sqlite:///<backend>/.data/dalweb.db`         | SQLAlchemy URL for the persistence layer.                                                                   |
-| `DAL_WEB_STORE`        | unset                                         | Set to `memory` to bypass the DB and use the legacy in-memory store.                                        |
-| `DAL_WEB_AUTO_MIGRATE` | unset                                         | Set to `1` to bring the schema up to date via `alembic upgrade head` on startup (otherwise `create_all()`). |
-| `DAL_NUM_THREADS`      | hardware concurrency                          | Positive cap for DAL's lazy native thread pool; set before the backend imports `dal`.                       |
+| Variable                  | Default                                       | Meaning                                                                                                     |
+|---------------------------|-----------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| `WEBUI_SEED_DEMO`         | `1`                                           | Seed a demo portfolio/trade/model/product on startup.                                                       |
+| `WEBUI_CORS_ORIGINS`      | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed CORS origins (scheme required).                                                     |
+| `DAL_STUDIO_DB_URL`       | `sqlite:///<backend>/.data/dalstudio.db`      | SQLAlchemy URL for the persistence layer.                                                                   |
+| `DAL_STUDIO_STORE`        | unset                                         | Set to `memory` to bypass the DB and use the legacy in-memory store.                                        |
+| `DAL_STUDIO_AUTO_MIGRATE` | unset                                         | Set to `1` to bring the schema up to date via `alembic upgrade head` on startup (otherwise `create_all()`). |
+| `DAL_NUM_THREADS`         | hardware concurrency                          | Positive cap for DAL's lazy native thread pool; set before the backend imports `dal`.                       |
+
+Existing deployments can keep their `DAL_WEB_*` database settings. Each
+`DAL_STUDIO_*` variable takes precedence over its old name. If the default
+directory contains `dalweb.db` and no `dalstudio.db`, the app and Alembic
+continue using `dalweb.db` without moving or copying it.
 
 ## Native DAL package
 
@@ -129,18 +134,18 @@ fresh backend process, and its curves can be rebuilt through `DalGateway` using
 only database DTOs.
 
 The default backend is a local SQLite file under `backend/.data/`
-(gitignored); point `DAL_WEB_DB_URL` at any SQLAlchemy URL to switch backends,
+(gitignored); point `DAL_STUDIO_DB_URL` at any SQLAlchemy URL to switch backends,
 e.g. `postgresql+psycopg://host/db`. SQLite connections get WAL journaling and
 foreign-key enforcement enabled automatically.
 
 Schema management defaults to `create_all()` on startup (idempotent, zero
-friction). Set `DAL_WEB_AUTO_MIGRATE=1` to apply Alembic migrations instead
+friction). Set `DAL_STUDIO_AUTO_MIGRATE=1` to apply Alembic migrations instead
 (`alembic upgrade head`); the migration set lives in `backend/migrations/`
 and can be run directly with `uv run alembic upgrade head` from the backend
 directory.
 
 For ephemeral or read-only environments where no database is wanted, set
-`DAL_WEB_STORE=memory` to fall back to the original in-memory store -- no file,
+`DAL_STUDIO_STORE=memory` to fall back to the original in-memory store -- no file,
 no SQLAlchemy. Everything then lives in process memory, so a backend restart
 loses all entities and in-flight work. With the database store, entities and
 terminal valuation/calibration results survive a restart. At startup, every

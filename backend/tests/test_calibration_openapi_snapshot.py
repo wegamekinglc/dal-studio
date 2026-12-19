@@ -1,4 +1,4 @@
-"""Committed OpenAPI contract for the DAL Web backend."""
+"""Committed OpenAPI contract for the DAL Studio backend."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def test_openapi_snapshot_has_no_drift(client) -> None:
-    snapshot = Path(__file__).parents[1] / "openapi" / "dal-web.openapi.json"
+    snapshot = Path(__file__).parents[1] / "openapi" / "dal-studio.openapi.json"
     committed = json.loads(snapshot.read_text(encoding="utf-8"))
     assert committed == client.app.openapi()
 

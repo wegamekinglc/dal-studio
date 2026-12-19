@@ -1,4 +1,4 @@
-"""Regenerate the committed DAL Web OpenAPI snapshot."""
+"""Regenerate the committed DAL Studio OpenAPI snapshot."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 BACKEND_ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(BACKEND_ROOT))
-os.environ["DAL_WEB_DB_URL"] = "sqlite:///:memory:"
+os.environ["DAL_STUDIO_DB_URL"] = "sqlite:///:memory:"
 os.environ["WEBUI_SEED_DEMO"] = "0"
 
 try:
@@ -23,7 +23,7 @@ from app.main import create_app  # noqa: E402
 
 
 def main() -> None:
-    target = BACKEND_ROOT / "openapi" / "dal-web.openapi.json"
+    target = BACKEND_ROOT / "openapi" / "dal-studio.openapi.json"
     document = create_app().openapi()
     target.write_text(
         json.dumps(document, indent=2, sort_keys=True) + "\n",

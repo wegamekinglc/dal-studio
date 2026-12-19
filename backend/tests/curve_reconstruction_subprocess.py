@@ -287,8 +287,8 @@ def main() -> int:
     parser.add_argument("--ids-json")
     args = parser.parse_args()
 
-    os.environ.pop("DAL_WEB_STORE", None)
-    os.environ["DAL_WEB_DB_URL"] = f"sqlite:///{Path(args.db)}"
+    os.environ.pop("DAL_STUDIO_STORE", None)
+    os.environ["DAL_STUDIO_DB_URL"] = f"sqlite:///{Path(args.db)}"
     from fastapi.testclient import TestClient
 
     from app.main import create_app

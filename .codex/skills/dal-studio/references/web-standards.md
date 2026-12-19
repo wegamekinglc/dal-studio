@@ -1,6 +1,6 @@
-# DAL Web Standards Index
+# DAL Studio Standards Index
 
-Use this digest to select the complete Codex-owned DAL web reference:
+Use this digest to select the complete Codex-owned DAL Studio reference:
 
 - Start, stop, health checks, logs, tests, persistence, or troubleshooting:
   [operations.md](operations.md).
