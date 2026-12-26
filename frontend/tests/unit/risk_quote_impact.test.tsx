@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
-import type { CurveLabMatrix, CurveLabRiskRun } from "../../src/api/client";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { expect, it, vi } from "vitest";
+import { api, type CurveLabMatrix, type CurveLabRiskRun } from "../../src/api/client";
 import RiskQuoteImpact from "../../src/components/RiskQuoteImpact";
-import { RiskResults } from "../../src/components/RiskResults";
+import { RiskResults, SavedRisk } from "../../src/components/RiskResults";
 
 const run: CurveLabRiskRun = {
   id: "risk",
@@ -104,4 +105,42 @@ it("surfaces missing data without inventing contributions or linking imported ru
   expect(screen.queryByRole("alert")).toBeNull();
   expect(screen.getByRole("table", { name: "Quote contributions" })).toBeTruthy();
   expect(screen.queryByRole("link")).toBeNull();
+});
+
+it("ignores a late matrix response after switching saved risk runs", async () => {
+  const first = "a".repeat(32);
+  const second = "b".repeat(32);
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const runs = vi.spyOn(api, "getCurveLabRiskRun").mockImplementation(async (id) => ({
+    ...run,
+    id,
+    request: { target: { trades: [] }, fixing_snapshot_id: id },
+  }));
+  const matrices = vi.spyOn(api, "getCurveLabMatrix").mockImplementation(async (id, matrixId) => {
+    if (id === first) await pending;
+    return { ...matrix, matrix_id: matrixId };
+  });
+  const page = (id: string) => (
+    <MemoryRouter>
+      <SavedRisk id={id} version={run.curve_version_id} />
+    </MemoryRouter>
+  );
+  try {
+    const { rerender } = render(page(first));
+    await waitFor(() => expect(matrices).toHaveBeenCalledWith(first, "key-rate-dv01"));
+    rerender(page(second));
+    const snapshot = await screen.findByText(/Fixing snapshot/);
+    expect(snapshot.textContent).toContain(second);
+    await act(async () => {
+      release();
+      await pending;
+    });
+    expect(screen.getByText(/Fixing snapshot/).textContent).toContain(second);
+  } finally {
+    runs.mockRestore();
+    matrices.mockRestore();
+  }
 });

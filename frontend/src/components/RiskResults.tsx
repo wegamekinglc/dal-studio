@@ -212,13 +212,15 @@ export function SavedRisk({ id, version }: { id: string; version: string | null 
     function read() {
       void savedRisk(id, version)
         .then(async (risk) => {
-          if (!active) return;
+          if (!active) return null;
           if (risk.state === "QUEUED" || risk.state === "RUNNING") {
             timer = setTimeout(read, 500);
-            return;
+            return null;
           }
-          const matrices = await loadRiskMatrices(risk);
-          if (active) setData({ risk, matrices });
+          return { risk, matrices: await loadRiskMatrices(risk) };
+        })
+        .then((result) => {
+          if (active && result) setData(result);
         })
         .catch((reason: unknown) => {
           if (active) setError(curveLabErrorMessage(reason));
