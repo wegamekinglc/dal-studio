@@ -500,7 +500,7 @@ def test_xccy_modes_call_native_entry_points_with_mode_specific_specs(
     monkeypatch.setattr(
         gateway,
         "_curve_lab_local_currency_curves",
-        lambda *_args: dict(local_curves),
+        lambda *_args: (dict(local_curves), ()),
     )
     monkeypatch.setattr(
         gateway,

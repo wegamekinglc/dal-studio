@@ -5,8 +5,14 @@ Derivatives Algorithms Library (DAL).
 
 The visual Curve Lab build/version/pricing/risk contract is documented in the
 [Curve Lab guide](docs/curve-lab.md).
+Follow the [USD example](docs/curve-lab.md#reconcile-a-usd-discount-curve)
+to check a draft, preview CSV edits or a one-basis-point bump, compare builds
+and trace a trade's key-rate DV01 back to its saved quotes.
+The [portfolio xVA scenario guide](docs/xva.md) covers external future position
+values, netting, exposure and signed adjustments. This read-only preview is
+separate from native DAL valuation.
 
-* **Backend** -- FastAPI (Python `>= 3.13, < 3.14`; dal-python publishes cp313-only wheels today).
+* **Backend** -- FastAPI (Python `>= 3.13, < 3.14`).
 * **Frontend** -- React + TypeScript (Vite).
 * **DAL access** -- the backend talks to DAL **only** through its Python public
   API (the `dal` package). Every call is funnelled through a single integration
@@ -88,7 +94,7 @@ continue using `dalweb.db` without moving or copying it.
 The backend imports the compiled `dal` package (the
 [dal-python](https://github.com/wegamekinglc/Derivatives-Algorithms-Lib/tree/master/dal-python)
 pybind11 bindings) directly -- it is the sole pricing engine, with no
-pure-Python fallback. `dal-python>=2026.9.5` is a declared backend
+pure-Python fallback. `dal-python>=2026.12.14` is a declared backend
 dependency, so `uv sync` installs the published wheel from PyPI; no C++ build
 is needed for normal development and deployment.
 
@@ -199,10 +205,8 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/stop.ps1           # grace
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/stop.ps1 -Force    # escalate to force kill
 ```
 
-Both launchers check their platform prerequisites, including Python ≥ 3.13
-(and < 3.14 -- dal-python publishes cp313-only wheels; `uv` auto-provisions a
-matching 3.13 interpreter if needed),
-uv, node, and npm. The bash launcher also needs `curl`, `grep`, `nohup`, and
+Both launchers check for Python 3.13, uv, node, and npm.
+`uv` provisions a matching interpreter if needed. The bash launcher also needs `curl`, `grep`, `nohup`, and
 either `ss` or `lsof`; its stopper needs `grep` and `lsof`. They verify ports `8001`
 (backend) and `5173` (frontend) are free, synchronize backend dependencies with
 `uv sync --inexact`, and run the native-DAL preflight with
@@ -326,7 +330,7 @@ The backend exposes a REST-ish API under `/api`. Full OpenAPI docs are served at
 |------------------------------------------------|----------------------------------------------------------------------------------------------|
 | `GET /api/health`                              | Reports the active DAL backend (`dal`).                                                      |
 | `POST /api/products`, `PUT /api/products/{id}` | Create / partially update a scripted product.                                                |
-| `POST /api/products/debug`                     | Render the DAL `Product_Debug` dump for arbitrary rows.                                      |
+| `POST /api/products/debug`                     | Render `Product_Debug` for arbitrary rows with optional `?evaluation_date=YYYY-MM-DD`.                                      |
 | `POST /api/models`, `PUT /api/models/{id}`     | Black-Scholes or Dupire model data.                                                          |
 | `POST /api/trades`, `PUT /api/trades/{id}`     | Link a product + model + notional.                                                           |
 | `POST /api/portfolios/{id}/trades/{tid}`       | Add a trade to a portfolio.                                                                  |
@@ -346,7 +350,8 @@ The `/api/curve-lab` surface is additive to the calibration endpoints above:
 | Resource            | Operations                                                                                     |
 |---------------------|------------------------------------------------------------------------------------------------|
 | Capabilities/quotes | Read the closed V2 contract, canonicalize quote lexemes, and render exact presentation strings |
-| Drafts/build runs   | Create or compare-and-swap a draft, snapshot a build, and poll its immutable lifecycle         |
+| Drafts              | Check inputs, download a quote template, preview edits, and create or update a draft by revision |
+| Build runs          | Submit a revision, poll the build, browse history and retrieve saved repricing evidence         |
 | Versions/imports    | Publish, clone, archive, export native JSON/manifest, and preflight/reconstruct imports        |
 | Fixings/risk        | Persist immutable snapshots; run typed PV/DV01/KRD; fetch provenance-rich sensitivity matrices |
 
@@ -495,17 +500,23 @@ that require the canned backend skip themselves when the flag is absent.
   from the book.
 * **Trades** -- link a product + model + notional; price a single trade. Trades
   are updated in place via `PUT /api/trades/{id}`.
-* **Product Builder** -- compose DAL scripted products as a schedule of
-  (date/label, event) rows; load templates (European, up-and-out call, snowball);
-  render the DAL product debug dump. Saved products can be **loaded** back into
-  the editor for iteration.
+* **Product Builder** supports blank schedules, the European Call, Up-and-Out
+  Call and Snowball templates, and reloading saved products. Edit date or label
+  rows and multiline event scripts, preview the request and export JSON.
+  **Debug as of** defaults to 2022-09-15 for the three historical templates.
+  Clear it to use the engine date. This override applies only during the DAL
+  debug call. Editing the schedule or the date clears outdated output.
+  **Save product** creates a new ID even after loading a saved definition.
+  Existing trades retain their references. Referenced products cannot be deleted.
 * **Models** -- create Black-Scholes or Dupire model data (vol surface entered
   as a whitespace-separated matrix).
 * **Valuation Runs** -- reproducible history of every Monte Carlo run with PV,
   Greeks, and per-run status.
 * **Curve Lab** -- use visual editors for single, multi-curve, staged XCCY, or
   joint XCCY builds across all seven supported rate families. Build and import
-  runs are asynchronous; successful runs publish immutable native versions.
+  runs are asynchronous. Successful builds can publish immutable native versions.
+  [Try the seven-quote example](docs/curve-lab.md#reconcile-a-usd-discount-curve)
+  to compare two revisions, inspect saved repricing and export the results.
   Selecting another instrument family reconstructs a legal family-specific
   draft template instead of retaining stale terms. Each instrument is an
   explicit canonical-quote target; canonicalization changes only that target's

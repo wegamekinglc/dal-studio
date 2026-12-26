@@ -12,9 +12,11 @@ import hashlib
 import math
 import threading
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from importlib import metadata
 from typing import Any, NamedTuple
 
 from app.native_runtime import load_native_dal
@@ -31,6 +33,7 @@ from app.schemas.calibrations import (
     ResolvedSingleKnotPlanDTO,
     SolverDiagnosticsDTO,
 )
+from app.schemas.curve_lab import CurveFitEvidence
 from app.services.archive_preflight import preflight_archive
 from app.services.calibrations import (
     NativeExecutionIdentityMismatchError,
@@ -41,6 +44,7 @@ from app.services.calibrations import (
     VerifiedSingleGatewayRequest,
     VerifiedSingleWorkerAdmissionEvidence,
 )
+from app.services.curve_lab_fit import multi_curve_fit, single_curve_fit, xccy_fit
 from app.services.curve_lab_fixings import canonical_utc_datetime
 from app.services.curve_lab_plan import resolved_declaration_order
 from app.services.instrument_order import canonical_instrument_order, native_instrument_name
@@ -51,6 +55,12 @@ _NATIVE_RNG_METHODS = {
     "sobol": "sobol",
     "pseudo": "mrg32",
 }
+
+
+@dataclass(frozen=True)
+class CurveLabArchive:
+    payload: bytes
+    fit: CurveFitEvidence
 
 
 @dataclass(frozen=True)
@@ -199,6 +209,14 @@ class DalGateway:
 
     # -- primitive constructors ------------------------------------------
 
+    def engine_identity(self) -> dict:
+        native = self.is_native and hasattr(self._dal, "CurveCalibrationSpecBuilder_")
+        try:
+            version = metadata.version("dal-python") if native else None
+        except metadata.PackageNotFoundError:
+            version = None
+        return {"backend": self.backend_name, "native": native, "dal_python": version}
+
     def make_date(self, year: int, month: int, day: int) -> Any:
         return self._dal.Date_(year, month, day)
 
@@ -247,9 +265,30 @@ class DalGateway:
         cells = [self._coerce_event_date(d) for d in event_dates]
         return self._dal.Product_New(cells, [str(e) for e in events])
 
-    def debug_product(self, event_dates: list[Any], events: list[str]) -> str:
-        product = self.build_product(event_dates, events)
-        return self._dal.Product_Debug(product)
+    @contextmanager
+    def _evaluation_context(self, evaluation_date: tuple[int, int, int] | None) -> Iterator[None]:
+        # Product_New consumes the process evaluation date even during debug.
+        # Serialize this with pricing/calibration including when no override is set.
+        with self._lock:
+            previous = self._dal.EvaluationDate_Get() if evaluation_date is not None else None
+            try:
+                if evaluation_date is not None:
+                    self.set_evaluation_date(*evaluation_date)
+                yield
+            finally:
+                if previous is not None:
+                    self._dal.EvaluationDate_Set(previous)
+                self._refresh_health_snapshot()
+
+    def debug_product(
+        self,
+        event_dates: list[Any],
+        events: list[str],
+        evaluation_date: tuple[int, int, int] | None = None,
+    ) -> str:
+        with self._evaluation_context(evaluation_date):
+            product = self.build_product(event_dates, events)
+            return self._dal.Product_Debug(product)
 
     def build_model(self, kind: str, params: dict[str, Any]) -> Any:
         if kind == "BSModelData_":
@@ -288,32 +327,23 @@ class DalGateway:
     # -- valuation -------------------------------------------------------
 
     def value(self, request: ValuationRequest) -> dict[str, float]:
-        with self._lock:
-            try:
-                native_method = _NATIVE_RNG_METHODS[request.method]
-            except KeyError as exc:
-                raise ValueError(f"Unsupported Monte Carlo method: {request.method!r}") from exc
-            previous_date = None
-            if request.evaluation_date is not None:
-                previous_date = self._dal.EvaluationDate_Get()
-                self.set_evaluation_date(*request.evaluation_date)
-            try:
-                product = self.build_product(request.event_dates, request.events)
-                model = self.build_model(request.model_kind, request.model_params)
-                raw = self._dal.MonteCarlo_Value(
-                    product,
-                    model,
-                    int(request.num_paths),
-                    native_method,
-                    bool(request.use_brownian_bridge),
-                    bool(request.enable_aad),
-                    float(request.smooth),
-                )
-                return {str(k): float(v) for k, v in dict(raw).items()}
-            finally:
-                if previous_date is not None:
-                    self._dal.EvaluationDate_Set(previous_date)
-                self._refresh_health_snapshot()
+        try:
+            native_method = _NATIVE_RNG_METHODS[request.method]
+        except KeyError as exc:
+            raise ValueError(f"Unsupported Monte Carlo method: {request.method!r}") from exc
+        with self._evaluation_context(request.evaluation_date):
+            product = self.build_product(request.event_dates, request.events)
+            model = self.build_model(request.model_kind, request.model_params)
+            raw = self._dal.MonteCarlo_Value(
+                product,
+                model,
+                int(request.num_paths),
+                native_method,
+                bool(request.use_brownian_bridge),
+                bool(request.enable_aad),
+                float(request.smooth),
+            )
+            return {str(k): float(v) for k, v in dict(raw).items()}
 
     # -- curve calibration ----------------------------------------------
 
@@ -578,15 +608,30 @@ class DalGateway:
         self,
         document: Mapping[str, Any],
         dependencies: Sequence[Mapping[str, Any]] = (),
-    ) -> bytes:
-        """Calibrate the declared mode and return exact native JSON bytes."""
+    ) -> CurveLabArchive:
+        """Archive the very same curves whose diagnostics are returned to the worker."""
 
         with self._calibration_lock:
             dependency_curves = self._curve_lab_dependency_curves(dependencies)
-            curves = self._curve_lab_passive_curves(
-                document,
-                dependency_curves=dependency_curves,
-            )
+            if document["mode"] == "SINGLE":
+                curves, native = self._curve_lab_single_curves(document, dependency_curves)
+                instruments = self._curve_lab_declaration_instruments(
+                    document, document["declarations"][0]
+                )
+                fit = single_curve_fit(document, instruments, getattr(native, "diagnostics_", None))
+            elif document["mode"] == "MULTI_CURVE":
+                curves, native = self._curve_lab_multi_result(document, dependency_curves)
+                fit = multi_curve_fit(document, getattr(native, "diagnostics_", None))
+            elif document["mode"] == "STAGED_XCCY":
+                curves, local, native = self._curve_lab_staged_xccy_result(
+                    document, dependency_curves
+                )
+                fit = xccy_fit(document, local, native)
+            elif document["mode"] == "JOINT_XCCY":
+                curves, native = self._curve_lab_joint_xccy_result(document, dependency_curves)
+                fit = xccy_fit(document, (), native)
+            else:
+                raise ValueError(f"Unsupported build mode {document['mode']}")
             extension = getattr(self._dal, "_dal", self._dal)
             root = (
                 next(iter(curves.values()))
@@ -596,7 +641,7 @@ class DalGateway:
             payload = extension._StorableToJson(root)
             if not isinstance(payload, bytes):
                 raise TypeError("native archive bridge must return bytes")
-            return payload
+            return CurveLabArchive(payload, fit)
 
     def _curve_lab_passive_curves(
         self,
@@ -609,7 +654,7 @@ class DalGateway:
         dependencies = dict(dependency_curves or {})
         mode = str(document["mode"])
         if mode == "SINGLE":
-            curves = self._curve_lab_single_curves(document, dependencies)
+            curves, _ = self._curve_lab_single_curves(document, dependencies)
         elif mode == "MULTI_CURVE":
             curves = self._curve_lab_multi_curves(document, dependencies)
         elif mode == "STAGED_XCCY":
@@ -638,7 +683,7 @@ class DalGateway:
         self,
         document: Mapping[str, Any],
         dependency_curves: Mapping[str, Any],
-    ) -> dict[str, Any]:
+    ) -> tuple[dict[str, Any], Any]:
         declarations = list(document["declarations"])
         if len(declarations) != 1:
             raise ValueError("SINGLE Curve Lab mode requires exactly one declaration")
@@ -652,15 +697,23 @@ class DalGateway:
                 dependency_curves,
             )
             native_result = self._dal.CalibrateSingleCurve(builder.Build())
-            return {str(declaration["component_key"]): native_result.curve_}
+            return {str(declaration["component_key"]): native_result.curve_}, native_result
         self._require_test_double_fallback("Curve Lab single-curve calibration")
-        return self._curve_lab_fallback_curves(document, declarations)
+        return self._curve_lab_fallback_curves(document, declarations), None
 
     def _curve_lab_multi_curves(
         self,
         document: Mapping[str, Any],
         dependency_curves: Mapping[str, Any],
     ) -> dict[str, Any]:
+        curves, _ = self._curve_lab_multi_result(document, dependency_curves)
+        return curves
+
+    def _curve_lab_multi_result(
+        self,
+        document: Mapping[str, Any],
+        dependency_curves: Mapping[str, Any],
+    ) -> tuple[dict[str, Any], Any]:
         declarations = list(document["declarations"])
         if not hasattr(self._dal, "MultiCurveCalibrationSpec_"):
             raise RuntimeError("MULTI_CURVE native calibration is unavailable")
@@ -704,7 +757,7 @@ class DalGateway:
         return {
             str(declaration["component_key"]): curves[str(declaration["component_key"])]
             for declaration in declarations
-        }
+        }, native_result
 
     def _curve_lab_dependency_curves(
         self,
@@ -1002,6 +1055,16 @@ class DalGateway:
         dependency_curves: Mapping[str, Any],
         fixing_observations: Sequence[Mapping[str, Any]] = (),
     ) -> dict[str, Any]:
+        return self._curve_lab_staged_xccy_result(document, dependency_curves, fixing_observations)[
+            0
+        ]
+
+    def _curve_lab_staged_xccy_result(
+        self,
+        document: Mapping[str, Any],
+        dependency_curves: Mapping[str, Any],
+        fixing_observations: Sequence[Mapping[str, Any]] = (),
+    ) -> tuple[dict[str, Any], tuple[Any, ...], Any]:
         declarations = list(document["declarations"])
         basis_declaration = self._curve_lab_basis_declaration(declarations)
         xccy_instruments = self._curve_lab_declaration_instruments(
@@ -1011,7 +1074,7 @@ class DalGateway:
         if not xccy_instruments:
             raise ValueError("STAGED_XCCY requires an included XCCY instrument")
         domestic, foreign = self._curve_lab_xccy_pair(xccy_instruments[0])
-        curves = self._curve_lab_local_currency_curves(
+        curves, local = self._curve_lab_local_currency_curves(
             document,
             declarations,
             dependency_curves,
@@ -1053,11 +1116,15 @@ class DalGateway:
         ]
         self._curve_lab_configure_solver(builder, document)
         native_result = self._dal.CalibrateXccyMarket(builder.Build())
-        curves[str(basis_declaration["component_key"])] = native_result.basis_curve
-        return {
-            str(declaration["component_key"]): curves[str(declaration["component_key"])]
-            for declaration in declarations
-        }
+        curves = {**curves, str(basis_declaration["component_key"]): native_result.basis_curve}
+        return (
+            {
+                str(declaration["component_key"]): curves[str(declaration["component_key"])]
+                for declaration in declarations
+            },
+            local,
+            native_result,
+        )
 
     def _curve_lab_joint_xccy_curves(
         self,
@@ -1065,6 +1132,16 @@ class DalGateway:
         dependency_curves: Mapping[str, Any],
         fixing_observations: Sequence[Mapping[str, Any]] = (),
     ) -> dict[str, Any]:
+        return self._curve_lab_joint_xccy_result(document, dependency_curves, fixing_observations)[
+            0
+        ]
+
+    def _curve_lab_joint_xccy_result(
+        self,
+        document: Mapping[str, Any],
+        dependency_curves: Mapping[str, Any],
+        fixing_observations: Sequence[Mapping[str, Any]] = (),
+    ) -> tuple[dict[str, Any], Any]:
         if dependency_curves:
             raise ValueError("JOINT_XCCY cannot layer jointly calibrated curves over dependencies")
         declarations = list(document["declarations"])
@@ -1133,14 +1210,15 @@ class DalGateway:
             },
         )
         curves[str(basis_declaration["component_key"])] = native_result.basis_curve
-        return curves
+        return curves, native_result
 
     def _curve_lab_local_currency_curves(
         self,
         document: Mapping[str, Any],
         declarations: list[Mapping[str, Any]],
         dependency_curves: Mapping[str, Any],
-    ) -> dict[str, Any]:
+    ) -> tuple[dict[str, Any], tuple[Any, ...]]:
+        diagnostics = []
         curves = dict(dependency_curves)
         local_declarations = [
             declaration for declaration in declarations if declaration["role"] != "BASIS"
@@ -1158,13 +1236,14 @@ class DalGateway:
                 "mode": ("SINGLE" if len(currency_declarations) == 1 else "MULTI_CURVE"),
                 "declarations": currency_declarations,
             }
-            curves.update(
-                self._curve_lab_passive_curves(
-                    local_document,
-                    dependency_curves=curves,
-                )
-            )
-        return curves
+            if len(currency_declarations) == 1:
+                mapped, native = self._curve_lab_single_curves(local_document, curves)
+                diagnostics.append(getattr(native, "diagnostics_", None))
+            else:
+                mapped, native = self._curve_lab_multi_result(local_document, curves)
+                diagnostics.extend(getattr(native, "diagnostics_", None) or ())
+            curves.update(mapped)
+        return curves, tuple(diagnostics)
 
     def _curve_lab_native_curve_block(
         self,

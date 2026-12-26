@@ -93,6 +93,35 @@
         "title": "AadParityEvidenceV1",
         "type": "object"
       },
+      "Adjustments": {
+        "additionalProperties": false,
+        "properties": {
+          "cva": {
+            "title": "Cva",
+            "type": "number"
+          },
+          "dva": {
+            "title": "Dva",
+            "type": "number"
+          },
+          "funding_cost": {
+            "title": "Funding Cost",
+            "type": "number"
+          },
+          "total": {
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cva",
+          "dva",
+          "funding_cost",
+          "total"
+        ],
+        "title": "Adjustments",
+        "type": "object"
+      },
       "ApiErrorDTO": {
         "additionalProperties": false,
         "properties": {
@@ -245,6 +274,48 @@
           "reference_leg"
         ],
         "title": "BasisSwapInstrumentDTO",
+        "type": "object"
+      },
+      "BumpPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "direction": {
+            "enum": [
+              "UP",
+              "DOWN"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "fingerprint": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "instrument_id": {
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "operation": {
+            "const": "BUMP",
+            "title": "Operation",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "fingerprint",
+          "operation",
+          "instrument_id",
+          "direction"
+        ],
+        "title": "BumpPreviewRequest",
         "type": "object"
       },
       "CalibrationOptionsDTO": {
@@ -588,6 +659,35 @@
         "title": "CompletedCalibrationRunResponse",
         "type": "object"
       },
+      "ComponentCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "component_key": {
+            "title": "Component Key",
+            "type": "string"
+          },
+          "distinct_maturities": {
+            "title": "Distinct Maturities",
+            "type": "integer"
+          },
+          "excluded": {
+            "title": "Excluded",
+            "type": "integer"
+          },
+          "included": {
+            "title": "Included",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "component_key",
+          "included",
+          "excluded",
+          "distinct_maturities"
+        ],
+        "title": "ComponentCheck",
+        "type": "object"
+      },
       "CrossCurrencyConventionDTO": {
         "additionalProperties": false,
         "properties": {
@@ -628,6 +728,40 @@
         "title": "CrossCurrencyConventionDTO",
         "type": "object"
       },
+      "CsvPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "csv_text": {
+            "maxLength": 2097152,
+            "minLength": 1,
+            "title": "Csv Text",
+            "type": "string"
+          },
+          "fingerprint": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "operation": {
+            "const": "CSV",
+            "title": "Operation",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "fingerprint",
+          "operation",
+          "csv_text"
+        ],
+        "title": "CsvPreviewRequest",
+        "type": "object"
+      },
       "CurrencyPairDTO": {
         "additionalProperties": false,
         "properties": {
@@ -649,6 +783,35 @@
           "foreign"
         ],
         "title": "CurrencyPairDTO",
+        "type": "object"
+      },
+      "CurveBuildPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CurveBuildSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "CurveBuildPage",
         "type": "object"
       },
       "CurveBuildRunResponse": {
@@ -805,6 +968,41 @@
           "deadline_at"
         ],
         "title": "CurveBuildRunResponse",
+        "type": "object"
+      },
+      "CurveBuildSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "draft_id": {
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "draft_revision": {
+            "title": "Draft Revision",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "draft_id",
+          "draft_revision",
+          "state",
+          "created_at"
+        ],
+        "title": "CurveBuildSummary",
         "type": "object"
       },
       "CurveDeclarationInputV2": {
@@ -1051,6 +1249,187 @@
           "updated_at"
         ],
         "title": "CurveDraftResponse",
+        "type": "object"
+      },
+      "CurveFitEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "max_abs_error_bp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Abs Error Bp"
+          },
+          "passed_count": {
+            "default": 0,
+            "title": "Passed Count",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "rows": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CurveFitRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "OUT_OF_TOLERANCE",
+              "UNAVAILABLE"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tolerance_bp": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance Bp"
+          },
+          "used_approximate_fit": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Approximate Fit"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "CurveFitEvidence",
+        "type": "object"
+      },
+      "CurveFitResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "draft_fingerprint": {
+            "title": "Draft Fingerprint",
+            "type": "string"
+          },
+          "fit": {
+            "$ref": "#/components/schemas/CurveFitEvidence"
+          },
+          "quote_count": {
+            "title": "Quote Count",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "draft_fingerprint",
+          "quote_count",
+          "fit"
+        ],
+        "title": "CurveFitResponse",
+        "type": "object"
+      },
+      "CurveFitRow": {
+        "additionalProperties": false,
+        "properties": {
+          "component_key": {
+            "title": "Component Key",
+            "type": "string"
+          },
+          "error_bp": {
+            "title": "Error Bp",
+            "type": "number"
+          },
+          "instrument_id": {
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "instrument_type": {
+            "enum": [
+              "DEPOSIT",
+              "OIS",
+              "IRS",
+              "XCCY"
+            ],
+            "title": "Instrument Type",
+            "type": "string"
+          },
+          "market_rate": {
+            "description": "Canonical plain base-10 financial value; never a JSON number.",
+            "maxLength": 512,
+            "pattern": "^-?[0-9]+(?:\\.[0-9]+)?$",
+            "title": "Market Rate",
+            "type": "string"
+          },
+          "maturity_date": {
+            "format": "date",
+            "title": "Maturity Date",
+            "type": "string"
+          },
+          "model_rate": {
+            "title": "Model Rate",
+            "type": "number"
+          },
+          "native_index": {
+            "minimum": 0.0,
+            "title": "Native Index",
+            "type": "integer"
+          },
+          "native_residual": {
+            "title": "Native Residual",
+            "type": "number"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "instrument_id",
+          "component_key",
+          "native_index",
+          "instrument_type",
+          "maturity_date",
+          "market_rate",
+          "model_rate",
+          "native_residual",
+          "error_bp",
+          "passed"
+        ],
+        "title": "CurveFitRow",
         "type": "object"
       },
       "CurveImportJobResponse": {
@@ -2691,6 +3070,82 @@
         "title": "DepositInstrumentDTO",
         "type": "object"
       },
+      "DraftChecks": {
+        "additionalProperties": false,
+        "properties": {
+          "can_build": {
+            "title": "Can Build",
+            "type": "boolean"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentCheck"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "dependencies": {
+            "title": "Dependencies",
+            "type": "integer"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/DraftIssue"
+            },
+            "title": "Issues",
+            "type": "array"
+          }
+        },
+        "required": [
+          "can_build",
+          "components",
+          "dependencies",
+          "issues"
+        ],
+        "title": "DraftChecks",
+        "type": "object"
+      },
+      "DraftIssue": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "instrument_indexes": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "title": "Instrument Indexes",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "ERROR",
+              "WARNING"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "field",
+          "message"
+        ],
+        "title": "DraftIssue",
+        "type": "object"
+      },
       "DupireModelParams": {
         "properties": {
           "rate": {
@@ -2907,6 +3362,135 @@
           "counts"
         ],
         "title": "ExecutionSingleKnotIdentityDTO",
+        "type": "object"
+      },
+      "ExposurePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "counterparty_pd": {
+            "title": "Counterparty Pd",
+            "type": "number"
+          },
+          "cva": {
+            "title": "Cva",
+            "type": "number"
+          },
+          "discount_factor": {
+            "title": "Discount Factor",
+            "type": "number"
+          },
+          "dva": {
+            "title": "Dva",
+            "type": "number"
+          },
+          "funding_cost": {
+            "title": "Funding Cost",
+            "type": "number"
+          },
+          "gross_positive": {
+            "title": "Gross Positive",
+            "type": "number"
+          },
+          "horizon": {
+            "format": "date",
+            "title": "Horizon",
+            "type": "string"
+          },
+          "negative": {
+            "title": "Negative",
+            "type": "number"
+          },
+          "net_positive": {
+            "title": "Net Positive",
+            "type": "number"
+          },
+          "own_pd": {
+            "title": "Own Pd",
+            "type": "number"
+          },
+          "pfe95": {
+            "title": "Pfe95",
+            "type": "number"
+          },
+          "positive": {
+            "title": "Positive",
+            "type": "number"
+          },
+          "total": {
+            "title": "Total",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cva",
+          "dva",
+          "funding_cost",
+          "total",
+          "horizon",
+          "discount_factor",
+          "counterparty_pd",
+          "own_pd",
+          "gross_positive",
+          "net_positive",
+          "positive",
+          "negative",
+          "pfe95"
+        ],
+        "title": "ExposurePoint",
+        "type": "object"
+      },
+      "ExposureSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "counterparty": {
+            "title": "Counterparty",
+            "type": "string"
+          },
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelDefinition"
+            },
+            "title": "Models",
+            "type": "array"
+          },
+          "portfolio_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Portfolio Id",
+            "type": "string"
+          },
+          "portfolio_name": {
+            "title": "Portfolio Name",
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductDefinition"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/Trade"
+            },
+            "title": "Trades",
+            "type": "array"
+          }
+        },
+        "required": [
+          "portfolio_id",
+          "portfolio_name",
+          "counterparty",
+          "trades",
+          "products",
+          "models",
+          "fingerprint"
+        ],
+        "title": "ExposureSnapshot",
         "type": "object"
       },
       "FailedCalibrationRunResponse": {
@@ -4991,6 +5575,32 @@
         "title": "NamedRangesDTO",
         "type": "object"
       },
+      "NettingSet": {
+        "additionalProperties": false,
+        "properties": {
+          "portfolio_id": {
+            "pattern": "^[a-f0-9]{32}$",
+            "title": "Portfolio Id",
+            "type": "string"
+          },
+          "trade_ids": {
+            "items": {
+              "pattern": "^[a-f0-9]{32}$",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Trade Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "portfolio_id",
+          "trade_ids"
+        ],
+        "title": "NettingSet",
+        "type": "object"
+      },
       "NormalizedCalibrationOptionsDTO": {
         "additionalProperties": false,
         "properties": {
@@ -6160,6 +6770,201 @@
           "error"
         ],
         "title": "QuoteBumpResultV2",
+        "type": "object"
+      },
+      "QuoteChange": {
+        "additionalProperties": false,
+        "properties": {
+          "canonical_raw_unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canonical Raw Unit"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "included": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Included"
+          },
+          "input_convention": {
+            "title": "Input Convention",
+            "type": "string"
+          },
+          "input_lexeme": {
+            "title": "Input Lexeme",
+            "type": "string"
+          },
+          "instrument_id": {
+            "title": "Instrument Id",
+            "type": "string"
+          },
+          "instrument_type": {
+            "title": "Instrument Type",
+            "type": "string"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "maturity_date": {
+            "title": "Maturity Date",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "old_included": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Included"
+          },
+          "old_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Quote"
+          },
+          "raw_quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Quote"
+          },
+          "status": {
+            "enum": [
+              "CHANGED",
+              "UNCHANGED",
+              "ERROR"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "instrument_id",
+          "instrument_type",
+          "maturity_date",
+          "input_convention",
+          "input_lexeme",
+          "status"
+        ],
+        "title": "QuoteChange",
+        "type": "object"
+      },
+      "QuotePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "changed_count": {
+            "title": "Changed Count",
+            "type": "integer"
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DraftChecks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurveDraftDocumentInputV2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draft_id": {
+            "title": "Draft Id",
+            "type": "string"
+          },
+          "error_count": {
+            "title": "Error Count",
+            "type": "integer"
+          },
+          "fingerprint": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/QuoteChange"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "unchanged_count": {
+            "title": "Unchanged Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "fingerprint",
+          "draft_id",
+          "rows",
+          "changed_count",
+          "unchanged_count",
+          "error_count"
+        ],
+        "title": "QuotePreview",
         "type": "object"
       },
       "RateIndexConventionDTO": {
@@ -9504,6 +10309,172 @@
         "title": "XccySwapInstrumentDTO",
         "type": "object"
       },
+      "XvaPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "const": "ENDPOINT_UNILATERAL_V1",
+            "default": "ENDPOINT_UNILATERAL_V1",
+            "title": "Method",
+            "type": "string"
+          },
+          "profile": {
+            "items": {
+              "$ref": "#/components/schemas/ExposurePoint"
+            },
+            "title": "Profile",
+            "type": "array"
+          },
+          "request_hash": {
+            "title": "Request Hash",
+            "type": "string"
+          },
+          "scenario_count": {
+            "title": "Scenario Count",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExposureSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "enum": [
+              "SYNTHETIC",
+              "PORTFOLIO_SCENARIOS"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Adjustments"
+          }
+        },
+        "required": [
+          "source",
+          "snapshot",
+          "request_hash",
+          "scenario_count",
+          "profile",
+          "totals"
+        ],
+        "title": "XvaPreview",
+        "type": "object"
+      },
+      "XvaPreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "collateral_threshold": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collateral Threshold"
+          },
+          "counterparty_hazard": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Counterparty Hazard",
+            "type": "number"
+          },
+          "counterparty_recovery": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Counterparty Recovery",
+            "type": "number"
+          },
+          "csv_text": {
+            "maxLength": 2097152,
+            "minLength": 1,
+            "title": "Csv Text",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "discount_rate": {
+            "maximum": 1.0,
+            "minimum": -0.2,
+            "title": "Discount Rate",
+            "type": "number"
+          },
+          "funding_spread": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Funding Spread",
+            "type": "number"
+          },
+          "netting_set": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Netting Set",
+            "type": "string"
+          },
+          "own_hazard": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Own Hazard",
+            "type": "number"
+          },
+          "own_recovery": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Own Recovery",
+            "type": "number"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NettingSet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "selection",
+          "netting_set",
+          "as_of",
+          "currency",
+          "counterparty_hazard",
+          "own_hazard",
+          "counterparty_recovery",
+          "own_recovery",
+          "discount_rate",
+          "funding_spread",
+          "collateral_threshold",
+          "csv_text"
+        ],
+        "title": "XvaPreviewRequest",
+        "type": "object"
+      },
       "ZeroRateCurveReconstructionDTO": {
         "additionalProperties": false,
         "properties": {
@@ -10126,6 +11097,85 @@
         ]
       }
     },
+    "/api/curve-lab/build-runs": {
+      "get": {
+        "operationId": "list_curve_build_runs_api_curve_lab_build_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "draft_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Draft Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurveBuildPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Curve Build Runs",
+        "tags": [
+          "curve-lab"
+        ]
+      }
+    },
     "/api/curve-lab/build-runs/{run_id}": {
       "get": {
         "operationId": "get_curve_build_run_api_curve_lab_build_runs__run_id__get",
@@ -10168,6 +11218,111 @@
         ]
       }
     },
+    "/api/curve-lab/build-runs/{run_id}/exports/{kind}": {
+      "get": {
+        "operationId": "download_build_export_api_curve_lab_build_runs__run_id__exports__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "quotes",
+                "nodes",
+                "fit",
+                "bundle"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Build Export",
+        "tags": [
+          "curve-lab"
+        ]
+      }
+    },
+    "/api/curve-lab/build-runs/{run_id}/fit": {
+      "get": {
+        "operationId": "get_curve_build_fit_api_curve_lab_build_runs__run_id__fit_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurveFitResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Curve Build Fit",
+        "tags": [
+          "curve-lab"
+        ]
+      }
+    },
     "/api/curve-lab/capabilities": {
       "get": {
         "operationId": "get_curve_lab_capabilities_api_curve_lab_capabilities_get",
@@ -10184,6 +11339,47 @@
           }
         },
         "summary": "Get Curve Lab Capabilities",
+        "tags": [
+          "curve-lab"
+        ]
+      }
+    },
+    "/api/curve-lab/draft-checks": {
+      "post": {
+        "operationId": "check_curve_draft_api_curve_lab_draft_checks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CurveDraftDocumentInputV2"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftChecks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check Curve Draft",
         "tags": [
           "curve-lab"
         ]
@@ -10343,6 +11539,56 @@
               "title": "Draft Id",
               "type": "string"
             }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Draft-Fingerprint",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Draft-Fingerprint"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-zA-Z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "responses": {
@@ -10368,6 +11614,128 @@
           }
         },
         "summary": "Create Curve Build Run",
+        "tags": [
+          "curve-lab"
+        ]
+      }
+    },
+    "/api/curve-lab/drafts/{draft_id}/quote-previews": {
+      "post": {
+        "operationId": "preview_curve_quotes_api_curve_lab_drafts__draft_id__quote_previews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CsvPreviewRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BumpPreviewRequest"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Curve Quotes",
+        "tags": [
+          "curve-lab"
+        ]
+      }
+    },
+    "/api/curve-lab/drafts/{draft_id}/quotes.csv": {
+      "get": {
+        "operationId": "download_quote_csv_api_curve_lab_drafts__draft_id__quotes_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fingerprint",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Fingerprint",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Quote Csv",
         "tags": [
           "curve-lab"
         ]
@@ -11795,6 +13163,25 @@
       "post": {
         "description": "Render a DAL script-product debug dump for a set of event rows.",
         "operationId": "debug_product_api_products_debug_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "evaluation_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evaluation Date"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -12287,6 +13674,88 @@
         "summary": "Get Valuation",
         "tags": [
           "system"
+        ]
+      }
+    },
+    "/api/xva/previews": {
+      "post": {
+        "operationId": "preview_xva_api_xva_previews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/XvaPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XvaPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Xva",
+        "tags": [
+          "xVA"
+        ]
+      }
+    },
+    "/api/xva/snapshots": {
+      "post": {
+        "operationId": "preview_snapshot_api_xva_snapshots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NettingSet"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExposureSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Snapshot",
+        "tags": [
+          "xVA"
         ]
       }
     }

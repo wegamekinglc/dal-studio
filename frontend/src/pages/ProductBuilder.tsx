@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type EventRow, type ProductDefinition, type ProductTemplate } from "../api/client";
 import PageHeader from "../components/PageHeader";
+import { downloadBlob } from "../download";
 import { css, inlineStyle } from "../format";
 
 const EMPTY_ROW: EventRow = { date_kind: "label", label: "", event: "" };
@@ -19,6 +20,12 @@ export default function ProductBuilder() {
   const [name, setName] = useState("My Product");
   const [description, setDescription] = useState("");
   const [rows, setRows] = useState<EditorRow[]>([makeRow()]);
+  const [debugDate, setDebugDate] = useState("");
+  const [debugStale, setDebugStale] = useState(false);
+  const [debugging, setDebugging] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const debugGeneration = useRef(0);
   const [debug, setDebug] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,54 +60,90 @@ export default function ProductBuilder() {
     });
   }, [refresh]);
 
-  function loadSavedProduct(product: ProductDefinition) {
-    setName(product.name);
-    setDescription(product.description);
-    setRows(product.rows.map((r) => makeRow(r)));
+  function invalidateDebug(edited = false) {
+    setDebugStale(edited && Boolean(debug || debugging || debugStale));
+    debugGeneration.current++;
+    setDebugging(false);
     setDebug("");
     setError(null);
   }
 
-  function loadTemplate(key: string) {
-    const tpl = templates.find((t) => t.key === key);
-    if (!tpl) {
-      return;
+  function changeRows() {
+    invalidateDebug(true);
+    setDirty(true);
+  }
+
+  function loadDefinition(
+    product: Pick<ProductDefinition, "name" | "description" | "rows">,
+    asOf = "",
+  ) {
+    if (dirty && !window.confirm("Replace unsaved changes to this product?")) return;
+    setName(product.name);
+    setDescription(product.description);
+    setRows(product.rows.map((row) => makeRow(row)));
+    setDirty(false);
+    setDebugDate(asOf);
+    invalidateDebug();
+  }
+
+  function definition() {
+    return { name, description, template: null, rows: apiRows() };
+  }
+
+  function checkSchedule(): boolean {
+    if (!rows.length) {
+      setError("Add a schedule row before debugging or saving.");
+      return false;
     }
-    setName(tpl.name);
-    setDescription(tpl.description);
-    setRows(tpl.rows.map((r) => makeRow(r)));
-    setDebug("");
+    const index = rows.findIndex((r) => !(r.date_kind === "label" ? r.label?.trim() : r.date));
+    if (index === -1) return true;
+    setError(`Row ${index + 1} needs a ${rows[index].date_kind}.`);
+    document.getElementById(`product-event-${rows[index].row_id}`)?.focus();
+    return false;
   }
 
   function updateRow(rowId: number, patch: Partial<EventRow>) {
+    changeRows();
     setRows((rs) => rs.map((r) => (r.row_id === rowId ? { ...r, ...patch } : r)));
   }
 
   function addRow() {
+    changeRows();
     setRows((rs) => [...rs, makeRow()]);
   }
 
   function removeRow(rowId: number) {
+    changeRows();
     setRows((rs) => rs.filter((r) => r.row_id !== rowId));
   }
 
   async function runDebug() {
-    setError(null);
+    if (!checkSchedule()) return;
+    invalidateDebug();
+    const generation = debugGeneration.current;
+    setDebugging(true);
     try {
-      const res = await api.debugProduct(apiRows());
-      setDebug(res.debug);
+      const res = await api.debugProduct(apiRows(), debugDate);
+      if (generation === debugGeneration.current) setDebug(res.debug);
     } catch (e: unknown) {
-      setError(String(e));
+      if (generation === debugGeneration.current) setError(String(e));
+    } finally {
+      if (generation === debugGeneration.current) setDebugging(false);
     }
   }
 
   async function save() {
+    if (!checkSchedule()) return;
+    setSaving(true);
     setError(null);
     try {
-      await api.createProduct({ name, description, template: null, rows: apiRows() });
-      await refresh();
+      const created = await api.createProduct(definition());
+      setDirty(false);
+      setProducts((current) => [created, ...current]);
     } catch (e: unknown) {
       setError(String(e));
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -134,14 +177,29 @@ export default function ProductBuilder() {
       ) : (
         <>
           <div {...css("toolbar")}>
+            <button
+              type="button"
+              {...css("ghost")}
+              disabled={saving}
+              onClick={() =>
+                loadDefinition({ name: "My Product", description: "", rows: [EMPTY_ROW] })
+              }
+            >
+              New blank
+            </button>
             <span {...css("muted")}>Start from template:</span>
             {templates.map((t) => (
               <button
                 type="button"
                 key={t.key}
+                disabled={saving}
                 {...css("ghost")}
                 onClick={() => {
-                  loadTemplate(t.key);
+                  // The original examples mature in 2025. Match the valuation panel's example date.
+                  const historical = ["european_call", "up_and_out_call", "snowball"].includes(
+                    t.key,
+                  );
+                  loadDefinition(t, historical ? "2022-09-15" : "");
                 }}
               >
                 {t.name}
@@ -149,8 +207,8 @@ export default function ProductBuilder() {
             ))}
           </div>
 
-          <div {...css("grid-2")}>
-            <div {...css("panel")}>
+          <div {...css("grid-2", "product-layout")}>
+            <fieldset disabled={saving} {...css("panel")}>
               <h3 {...css("panel-title")}>Definition</h3>
               <div {...css("field")}>
                 <label htmlFor="product-name">Name</label>
@@ -159,6 +217,7 @@ export default function ProductBuilder() {
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
+                    setDirty(true);
                   }}
                 />
               </div>
@@ -169,14 +228,16 @@ export default function ProductBuilder() {
                   value={description}
                   onChange={(e) => {
                     setDescription(e.target.value);
+                    setDirty(true);
                   }}
                 />
               </div>
 
               <h3 {...css("panel-title")}>Event schedule</h3>
-              {rows.map((r) => (
+              {rows.map((r, index) => (
                 <div {...css("event-builder-row")} key={r.row_id}>
                   <select
+                    aria-label={`Row ${index + 1} type`}
                     value={r.date_kind}
                     onChange={(e) => {
                       updateRow(r.row_id, { date_kind: e.target.value as "date" | "label" });
@@ -187,6 +248,8 @@ export default function ProductBuilder() {
                   </select>
                   {r.date_kind === "date" ? (
                     <input
+                      aria-label={`Row ${index + 1} date`}
+                      id={`product-event-${r.row_id}`}
                       type="date"
                       value={r.date ?? ""}
                       onChange={(e) => {
@@ -195,6 +258,8 @@ export default function ProductBuilder() {
                     />
                   ) : (
                     <input
+                      aria-label={`Row ${index + 1} label`}
+                      id={`product-event-${r.row_id}`}
                       placeholder="STRIKE or START:… END:… FREQ:1W"
                       value={r.label ?? ""}
                       onChange={(e) => {
@@ -203,6 +268,7 @@ export default function ProductBuilder() {
                     />
                   )}
                   <textarea
+                    aria-label={`Row ${index + 1} script`}
                     placeholder="event script, e.g. call pays MAX(spot() - STRIKE, 0.0)"
                     value={r.event}
                     onChange={(e) => {
@@ -215,6 +281,7 @@ export default function ProductBuilder() {
                     onClick={() => {
                       removeRow(r.row_id);
                     }}
+                    aria-label={`Remove row ${index + 1}`}
                   >
                     ×
                   </button>
@@ -227,11 +294,12 @@ export default function ProductBuilder() {
                 <button
                   type="button"
                   {...css("ghost")}
+                  disabled={debugging}
                   onClick={() => {
                     void runDebug();
                   }}
                 >
-                  Debug (DAL)
+                  {debugging ? "Debugging…" : "Debug (DAL)"}
                 </button>
                 <button
                   type="button"
@@ -239,26 +307,81 @@ export default function ProductBuilder() {
                     void save();
                   }}
                 >
-                  Save product
+                  {saving ? "Saving…" : "Save product"}
+                </button>
+                <button
+                  type="button"
+                  {...css("ghost")}
+                  onClick={() =>
+                    downloadBlob(
+                      new Blob([JSON.stringify(definition(), null, 2)], {
+                        type: "application/json",
+                      }),
+                      "product.json",
+                    )
+                  }
+                >
+                  Export JSON
                 </button>
               </div>
-            </div>
+              <p {...css("muted")}>
+                Saving creates a new product. Existing trades keep their original product.
+              </p>
+            </fieldset>
 
             <div {...css("panel")}>
               <h3 {...css("panel-title")}>DAL product debug</h3>
+              <div {...css("field")}>
+                <label htmlFor="debug-date">Debug as of</label>
+                <input
+                  id="debug-date"
+                  type="date"
+                  value={debugDate}
+                  onChange={(e) => {
+                    invalidateDebug(true);
+                    setDebugDate(e.target.value);
+                  }}
+                />
+                <small {...css("muted")}>
+                  For the bundled examples use 2022-09-15. Clear for the engine date. This date only
+                  affects debug.
+                </small>
+              </div>
+              {debugStale && (
+                <p role="status" {...css("warn")}>
+                  Inputs changed. Debug again to see the current product.
+                </p>
+              )}
               {debug ? (
                 <pre {...css("debug")}>{debug}</pre>
               ) : (
-                <p {...css("muted")}>
-                  Click <b>Debug (DAL)</b> to render the product through Product_New /
-                  Product_Debug.
-                </p>
+                !debugStale &&
+                !debugging && (
+                  <p {...css("muted")}>
+                    Click <b>Debug (DAL)</b> to render the product through Product_New /
+                    Product_Debug.
+                  </p>
+                )
               )}
+              <details {...css("product-inputs")}>
+                <summary>Preview input · {rows.length} rows</summary>
+                <pre {...css("mono")}>{JSON.stringify(definition(), null, 2)}</pre>
+              </details>
             </div>
           </div>
 
           <div {...css("panel")}>
-            <h3 {...css("panel-title")}>Saved products</h3>
+            <div {...css("curve-lab-section-heading")}>
+              <h3 {...css("panel-title")}>Saved products</h3>
+              <button
+                type="button"
+                {...css("ghost")}
+                disabled={saving}
+                onClick={() => void refresh().catch((e) => setError(String(e)))}
+              >
+                Refresh list
+              </button>
+            </div>
             {products.length === 0 ? (
               <p {...css("muted")}>No saved products yet. Build one above and click Save.</p>
             ) : (
@@ -269,6 +392,7 @@ export default function ProductBuilder() {
                       <th>Name</th>
                       <th>Description</th>
                       <th {...css("num")}># rows</th>
+                      <th>Product ID</th>
                       <th></th>
                       <th></th>
                     </tr>
@@ -279,12 +403,16 @@ export default function ProductBuilder() {
                         <td>{p.name}</td>
                         <td {...css("muted")}>{p.description}</td>
                         <td {...css("num")}>{p.rows.length}</td>
+                        <td {...css("mono")} title={p.id}>
+                          {p.id.slice(0, 10)}
+                        </td>
                         <td>
                           <button
                             type="button"
+                            disabled={saving}
                             {...css("ghost")}
                             onClick={() => {
-                              loadSavedProduct(p);
+                              loadDefinition(p);
                             }}
                           >
                             Load
@@ -293,6 +421,7 @@ export default function ProductBuilder() {
                         <td>
                           <button
                             type="button"
+                            disabled={saving}
                             {...css("danger")}
                             onClick={() => {
                               void removeProduct(p.id);

@@ -13,13 +13,13 @@ import {
   api,
   type CurveLabBuildRun,
   type CurveLabCanonicalQuote,
-  type CurveLabCurveViewPoint,
   type CurveLabDraft,
   type CurveLabImportJob,
   type CurveLabMatrix,
   type CurveLabRiskRun,
   type CurveLabSuccessFamily,
   type CurveLabVersion,
+  type DraftChecks,
 } from "../api/client";
 import {
   type CurveBuilderStepId,
@@ -38,11 +38,14 @@ import {
   omitCurveLabInstrumentId,
 } from "../curves/curveLabUtils";
 import { css } from "../format";
+import BuildEvidence from "./BuildEvidence";
+import BuildHistory from "./BuildHistory";
+import CurveDraftTools from "./CurveDraftTools";
 import CurvePreview from "./CurvePreview";
+import { loadRiskMatrices, RiskResults } from "./RiskResults";
 
 type WorkspaceTab = "build" | "runs" | "risk" | "versions";
 type CurveLabBuildMode = "SINGLE" | "MULTI_CURVE" | "STAGED_XCCY" | "JOINT_XCCY";
-type CurveView = "discount" | "zero" | "forward";
 
 export interface CurveLabWorkspaceHandle {
   // eslint-disable-next-line no-unused-vars -- core ESLint sees type-only parameter names.
@@ -55,25 +58,9 @@ export interface CurveLabCanonicalTarget {
 }
 
 interface CurveLabWorkspaceProps {
+  initialDraft?: CurveLabDraft;
   // eslint-disable-next-line no-unused-vars -- core ESLint sees type-only parameter names.
   onCanonicalTargetChange?: (...args: [CurveLabCanonicalTarget | null]) => void;
-}
-
-function curveViewLabel(view: CurveView): string {
-  switch (view) {
-    case "discount":
-      return "Discount factors";
-    case "zero":
-      return "Zero rates";
-    case "forward":
-      return "Forwards";
-  }
-}
-
-function curveViewValue(point: CurveLabCurveViewPoint, view: CurveView): string {
-  if (view === "discount") return point.discount_factor.toFixed(10);
-  const value = view === "zero" ? point.zero_rate : point.one_day_forward_rate;
-  return value === null ? "—" : `${value.toFixed(10)} (${(value * 100).toFixed(6)}%)`;
 }
 
 const TABS: { id: WorkspaceTab; label: string; note: string }[] = [
@@ -111,10 +98,7 @@ function CurveBuilderStepper({
         return (
           <Fragment key={step.id}>
             {index > 0 && (
-              <li
-                {...css("curve-builder-step-link", previousDone && "done")}
-                aria-hidden="true"
-              />
+              <li {...css("curve-builder-step-link", previousDone && "done")} aria-hidden="true" />
             )}
             <li {...css("curve-builder-step", state)}>
               <span {...css("curve-builder-step-bubble")} aria-hidden="true">
@@ -173,6 +157,40 @@ const DEFAULT_DRAFT = {
   },
 };
 
+function usdOisExample() {
+  const deposits = [
+    ["2026-02-16", "1M", "0.038"],
+    ["2026-04-16", "3M", "0.0375"],
+    ["2026-07-16", "6M", "0.0365"],
+  ];
+  const swaps = [
+    ["2027-01-16", "0.035"],
+    ["2028-01-16", "0.0355"],
+    ["2029-01-16", "0.0365"],
+    ["2031-01-16", "0.037"],
+  ];
+  const base = { ...DEFAULT_DRAFT.instruments[0], start_date: "2026-01-16", source: "EXAMPLE" };
+  return {
+    ...DEFAULT_DRAFT,
+    market_snapshot_id: "usd-example-20260115",
+    instruments: [
+      ...deposits.map(([maturity_date, forecast_tenor, raw_quote]) => ({
+        ...base,
+        maturity_date,
+        raw_quote,
+        terms: { ...base.terms, forecast_tenor },
+      })),
+      ...swaps.map(([maturity_date, raw_quote]) => ({
+        ...base,
+        instrument_type: "OIS",
+        maturity_date,
+        raw_quote,
+        terms: { ...calibrationTerms(COMPONENT_KEY, "USD", "OIS"), float_forecast_tenor: "12M" },
+      })),
+    ],
+  };
+}
+
 const DEFAULT_TRADES = [
   {
     trade_id: "00000000000000000000000000000001",
@@ -199,13 +217,14 @@ function calibrationTerms(
   instrumentType: CurveLabSuccessFamily,
 ): Record<string, unknown> {
   const domesticCurrency = currencyOrPair.replace("/", "-").split("-")[0] || "USD";
+  const projection = componentKey.startsWith("clab/v1/local/projection/");
   const indexTerms = {
     component_key: componentKey,
     index_name: `${domesticCurrency}-SOFR`,
     forecast_tenor: "3M",
     day_basis: "ACT_365F",
     collateral: "OIS",
-    use_projection_curve: false,
+    use_projection_curve: projection,
   };
   if (instrumentType === "DEPOSIT" || instrumentType === "FRA") return indexTerms;
   if (instrumentType === "FUTURE") {
@@ -220,7 +239,7 @@ function calibrationTerms(
       float_day_basis: "ACT_365F",
       float_forecast_tenor: "3M",
       float_collateral: "OIS",
-      float_use_projection_curve: false,
+      float_use_projection_curve: projection,
       index_name:
         instrumentType === "OIS" ? `${domesticCurrency}-SOFR` : `${domesticCurrency}-IBOR-3M`,
     };
@@ -420,100 +439,6 @@ function editableDocument(document: Record<string, unknown>): Record<string, unk
   return { ...document, instruments };
 }
 
-function AxisTable({ title, rows }: { title: string; rows: CurveLabBuildRun["quote_axis"] }) {
-  return (
-    <section {...css("panel", "curve-lab-axis")}>
-      <div {...css("curve-lab-section-heading")}>
-        <h3>{title}</h3>
-        <span {...css("tag")}>{rows.length} coordinates</span>
-      </div>
-      {rows.length === 0 ? (
-        <p {...css("muted")}>No coordinates were persisted for this axis.</p>
-      ) : (
-        <div {...css("table-container")}>
-          <table>
-            <thead>
-              <tr>
-                <th {...css("num")}>#</th>
-                <th>Label</th>
-                <th>Component</th>
-                <th>Coordinate</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row, index) => (
-                <tr key={row.quote_id ?? row.parameter_id ?? index}>
-                  <td {...css("mono", "num")}>
-                    {row.global_quote_index ?? row.global_parameter_index}
-                  </td>
-                  <td>{row.display_label}</td>
-                  <td {...css("mono")}>{row.component_key}</td>
-                  <td {...css("mono")}>
-                    {row.normalized_quote ?? `${row.coordinate_kind ?? ""} ${row.node_date ?? ""}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function MatrixTable({ matrix }: { matrix: CurveLabMatrix }) {
-  const rows = matrix.values?.map((values, rowIndex) => ({
-    id: `${matrix.matrix_id}:row:${rowIndex}`,
-    cells: values.map((value, columnIndex) => ({
-      id: `${matrix.matrix_id}:row:${rowIndex}:column:${columnIndex}`,
-      value,
-    })),
-  }));
-  return (
-    <section {...css("panel", "curve-lab-matrix")}>
-      <div {...css("curve-lab-section-heading")}>
-        <div>
-          <span {...css("eyebrow")}>{matrix.orientation}</span>
-          <h3>{matrix.mathematical_name}</h3>
-        </div>
-        <span {...css("run-status", matrix.availability === "AVAILABLE" ? "completed" : "failed")}>
-          {matrix.availability}
-        </span>
-      </div>
-      <p {...css("muted", "mono")}>
-        {matrix.method} · {matrix.rows} × {matrix.columns}
-      </p>
-      {rows && (
-        <div {...css("table-container")}>
-          <table>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  {row.cells.map((cell) => (
-                    <td key={cell.id} {...css("mono", "num")}>
-                      {cell.value}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {matrix.availability_reason && <p {...css("error")}>{matrix.availability_reason}</p>}
-    </section>
-  );
-}
-
-function aggregateSucceededPv(risk: CurveLabRiskRun | null): number {
-  const pricing = risk?.result?.pricing;
-  if (!pricing) return 0;
-  return pricing.reduce((total, row) => {
-    if (row.status !== "SUCCEEDED") return total;
-    return total + Number(row.pv ?? 0);
-  }, 0);
-}
-
 function parsedDraft(source: string): Record<string, unknown> {
   try {
     return parseJson(source) as Record<string, unknown>;
@@ -532,11 +457,17 @@ function parsedTrades(source: string): Record<string, unknown>[] {
 }
 
 const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceProps>(
-  function CurveLabWorkspace({ onCanonicalTargetChange }, ref) {
+  function CurveLabWorkspace({ onCanonicalTargetChange, initialDraft }, ref) {
     const [tab, setTab] = useState<WorkspaceTab>("build");
-    const [draftSource, setDraftSource] = useState(JSON.stringify(DEFAULT_DRAFT, null, 2));
+    const [draftSource, setDraftSource] = useState(() =>
+      JSON.stringify(
+        initialDraft ? editableDocument(initialDraft.document) : DEFAULT_DRAFT,
+        null,
+        2,
+      ),
+    );
     const [tradeSource, setTradeSource] = useState(JSON.stringify(DEFAULT_TRADES, null, 2));
-    const [draft, setDraft] = useState<CurveLabDraft | null>(null);
+    const [draft, setDraft] = useState<CurveLabDraft | null>(initialDraft ?? null);
     const [build, setBuild] = useState<CurveLabBuildRun | null>(null);
     const [versions, setVersions] = useState<CurveLabVersion[]>([]);
     const [selectedVersionId, setSelectedVersionId] = useState("");
@@ -547,7 +478,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
     const [status, setStatus] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [importManifest, setImportManifest] = useState<Record<string, unknown> | null>(null);
-    const [curveView, setCurveView] = useState<CurveView>("discount");
+    const [baseline, setBaseline] = useState<CurveLabBuildRun | null>(null);
     const [selectedInstrumentIndex, setSelectedInstrumentIndex] = useState<number | null>(null);
     const canonicalTargetTokenRef = useRef(0);
     const [canonicalTargetToken, setCanonicalTargetToken] = useState(0);
@@ -555,10 +486,27 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
     const [fixingSnapshotId, setFixingSnapshotId] = useState("curve-lab-ui-fixings");
     const [baseCurrency, setBaseCurrency] = useState("USD");
     const [compareVersionId, setCompareVersionId] = useState("");
+    const [reviewing, setReviewing] = useState(false);
+    const [editedAfterBuild, setEditedAfterBuild] = useState(false);
+    const [undelivered, setUndelivered] = useState<{
+      id: string;
+      revision: number;
+      fingerprint: string;
+      key: string;
+    } | null>(null);
+    const retry =
+      draft &&
+      !editedAfterBuild &&
+      undelivered?.id === draft.id &&
+      undelivered.revision === draft.revision &&
+      undelivered.fingerprint === draft.fingerprint
+        ? undelivered
+        : null;
+    const [checks, setChecks] = useState<DraftChecks | null>(null);
+    const operationPending = useRef(false);
     const [busy, setBusy] = useState(false);
     const [selectedDeclarationIndex, setSelectedDeclarationIndex] = useState(0);
     const [depListOpen, setDepListOpen] = useState(false);
-    const [editedAfterBuild, setEditedAfterBuild] = useState(false);
     const [bannerDismissedKey, setBannerDismissedKey] = useState<string | null>(null);
     const [lastSuccess, setLastSuccess] = useState<string | null>(null);
     const selectedVersion = useMemo(
@@ -569,7 +517,6 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
       () => versions.find((item) => item.id === compareVersionId) ?? null,
       [compareVersionId, versions],
     );
-    const aggregatePv = useMemo(() => aggregateSucceededPv(risk), [risk]);
     const visualDraft = useMemo(() => parsedDraft(draftSource), [draftSource]);
     const visualInstruments = Array.isArray(visualDraft.instruments)
       ? (visualDraft.instruments as Record<string, unknown>[])
@@ -592,6 +539,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
     };
     const replaceDraftSource = (next: string) => {
       invalidateCanonicalTarget();
+      setChecks(null);
       setDraftSource(next);
     };
     const updateVisualDraft = (
@@ -735,6 +683,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
     const applyCanonicalQuote = useCallback(
       (quote: CurveLabCanonicalQuote, expectedTargetToken: number): boolean => {
         if (
+          operationPending.current ||
           expectedTargetToken !== canonicalTargetTokenRef.current ||
           selectedInstrumentIndex === null ||
           selectedInstrumentFamily === null ||
@@ -744,6 +693,8 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
         }
         const selected = itemAt(visualInstruments, selectedInstrumentIndex);
         if (!selected) return false;
+        setEditedAfterBuild(true);
+        setChecks(null);
         setDraftSource(
           JSON.stringify(
             {
@@ -822,6 +773,8 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
     }, [refreshVersions]);
 
     const execute = async (action: () => Promise<void>) => {
+      if (operationPending.current) return;
+      operationPending.current = true;
       setBusy(true);
       setError(null);
       try {
@@ -829,14 +782,70 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
       } catch (reason) {
         setError(curveLabErrorMessage(reason));
       } finally {
+        operationPending.current = false;
         setBusy(false);
       }
+    };
+
+    const loadExample = () => {
+      if (
+        (draft || editedAfterBuild) &&
+        !window.confirm(
+          "Start a separate example? Unsaved edits will be lost. Saved drafts stay unchanged.",
+        )
+      )
+        return;
+      setDraft(null);
+      setBuild(null);
+      setBaseline(null);
+      setSelectedInstrumentIndex(null);
+      setSelectedDeclarationIndex(0);
+      setEditedAfterBuild(false);
+      replaceDraftSource(JSON.stringify(usdOisExample(), null, 2));
+      setError(null);
+      setStatus(
+        "Seven synthetic USD quotes loaded. Build & Validate, then open Runs to inspect repricing.",
+      );
+    };
+
+    const reloadDraft = () =>
+      execute(async () => {
+        if (!draft) return;
+        if (
+          editedAfterBuild &&
+          !window.confirm("Replace your unsaved edits with the latest saved revision?")
+        )
+          return;
+        const latest = await api.getCurveLabDraft(draft.id);
+        setDraft(latest);
+        setBuild(null);
+        setEditedAfterBuild(false);
+        setSelectedInstrumentIndex(null);
+        setSelectedDeclarationIndex(0);
+        replaceDraftSource(JSON.stringify(editableDocument(latest.document), null, 2));
+        setStatus(`Loaded saved revision ${latest.revision}.`);
+      });
+
+    const checkInputs = async () => {
+      setChecks(null);
+      setStatus(null);
+      const result = await api.checkCurveLabDraft(parseJson(draftSource));
+      setChecks(result);
+      return result;
+    };
+    const applyPreview = (candidate: Record<string, unknown>) => {
+      if (operationPending.current || editedAfterBuild) return;
+      setEditedAfterBuild(true);
+      replaceDraftSource(JSON.stringify(candidate, null, 2));
+      setError(null);
+      setStatus("Quotes applied locally. Save changes or use Build & Validate.");
     };
 
     const createDraft = () =>
       execute(async () => {
         const created = await api.createCurveLabDraft(parseJson(draftSource));
         setDraft(created);
+        setBaseline(null);
         replaceDraftSource(JSON.stringify(editableDocument(created.document), null, 2));
         setBuild(null);
         setEditedAfterBuild(false);
@@ -854,11 +863,38 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
       }
     };
 
+    async function submitBuild(saved: CurveLabDraft) {
+      const { id, revision, fingerprint } = saved;
+      const key =
+        retry?.key ??
+        Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("");
+      try {
+        const response = await api.createCurveLabBuildRun(id, revision, { key, fingerprint });
+        if (
+          response.draft_id !== id ||
+          response.draft_revision !== revision ||
+          response.draft_fingerprint !== fingerprint
+        )
+          throw new Error("The admitted build does not match the saved revision.");
+        setUndelivered(null);
+        return response;
+      } catch (reason) {
+        if (!(reason instanceof ApiClientError) || reason.status >= 500) {
+          setUndelivered({ id, revision, fingerprint, key });
+        } else {
+          setUndelivered(null);
+        }
+        throw reason;
+      }
+    }
+
     const buildCurve = () =>
       execute(async () => {
         if (!draft) throw new Error("Create a draft before building.");
-        setEditedAfterBuild(false);
-        const created = await api.createCurveLabBuildRun(draft.id);
+        if (editedAfterBuild || !(await checkInputs()).can_build) return;
+        const created = await submitBuild(draft);
         setBuild(created);
         setStatus(`Build ${created.id.slice(0, 8)} admitted ${created.state}.`);
         await pollBuild(created);
@@ -868,14 +904,19 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
     // leaving the builder screen (preview and status strip update in place).
     const buildAndValidate = () =>
       execute(async () => {
+        const report = await checkInputs();
+        if (!report.can_build) return;
         const persisted =
-          draft === null
-            ? await api.createCurveLabDraft(parseJson(draftSource))
-            : await api.updateCurveLabDraft(draft.id, draft.revision, parseJson(draftSource));
+          draft && retry
+            ? draft
+            : draft === null
+              ? await api.createCurveLabDraft(parseJson(draftSource))
+              : await api.updateCurveLabDraft(draft.id, draft.revision, parseJson(draftSource));
         setDraft(persisted);
         replaceDraftSource(JSON.stringify(editableDocument(persisted.document), null, 2));
         setEditedAfterBuild(false);
-        const created = await api.createCurveLabBuildRun(persisted.id);
+        setChecks(report);
+        const created = await submitBuild(persisted);
         setBuild(created);
         setStatus(`Build ${created.id.slice(0, 8)} admitted ${created.state}.`);
         await pollBuild(created, { switchToRuns: false });
@@ -923,22 +964,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
 
     const pollRisk = async (initial: CurveLabRiskRun) => {
       const terminal = await waitForTerminal(initial, api.getCurveLabRiskRun, setRisk);
-      const matrixIds = [
-        "trade-to-node",
-        "calibration-jacobian",
-        "composed-quote-diagnostic",
-        "key-rate-dv01",
-      ];
-      const fetched = await Promise.all(
-        matrixIds.map(async (matrixId) => {
-          try {
-            return await api.getCurveLabMatrix(terminal.id, matrixId);
-          } catch {
-            return null;
-          }
-        }),
-      );
-      setMatrices(fetched.filter((item): item is CurveLabMatrix => item !== null));
+      setMatrices(await loadRiskMatrices(terminal));
       setStatus(`Risk run ${terminal.id.slice(0, 8)} finished ${terminal.state}.`);
     };
 
@@ -970,6 +996,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
             jacobian_replay_fallback: "ALLOW",
           },
         });
+        setMatrices([]);
         setRisk(created);
         setStatus(`Risk run ${created.id.slice(0, 8)} admitted ${created.state}.`);
         await pollRisk(created);
@@ -992,6 +1019,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
       execute(async () => {
         const cloned = await api.cloneCurveLabVersion(version.id);
         setDraft(cloned);
+        setBaseline(null);
         replaceDraftSource(JSON.stringify(editableDocument(cloned.document), null, 2));
         setSelectedInstrumentIndex(null);
         setSelectedDeclarationIndex(0);
@@ -1047,30 +1075,31 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
         ? 0
         : Math.min(selectedDeclarationIndex, visualDeclarations.length - 1);
     const activeDeclaration = itemAt(visualDeclarations, activeDeclarationIndex);
+    const rebuildRequired =
+      build !== null &&
+      (editedAfterBuild ||
+        build.stale ||
+        (draft !== null && build.draft_revision !== draft.revision));
+    const previewBuild = rebuildRequired ? null : build;
     const fitState =
-      build?.diagnostics && typeof build.diagnostics.fit_state === "string"
-        ? build.diagnostics.fit_state
+      previewBuild?.diagnostics && typeof previewBuild.diagnostics.fit_state === "string"
+        ? previewBuild.diagnostics.fit_state
         : null;
     const steps = stepperStates({
       declarationCount: visualDeclarations.length,
       dependencyCount: dependencyVersionIds.length,
       dependencyAvailable: versions.length,
       includedInstrumentCount: includedInstruments.length,
-      buildState: build?.state ?? null,
+      buildState: previewBuild?.state ?? null,
       fitState,
       mode: String(visualDraft.mode ?? "SINGLE"),
     });
-    const rebuildRequired =
-      build !== null &&
-      (editedAfterBuild ||
-        build.stale ||
-        (draft !== null && build.draft_revision !== draft.revision));
     const bannerKey = `${build?.id ?? "none"}:${draft?.revision ?? 0}:${editedAfterBuild ? "edited" : "clean"}`;
     const showRebuildBanner = rebuildRequired && bannerDismissedKey !== bannerKey;
     const previewPoints = quoteSeries(
       visualInstruments,
       asOfDate,
-      build?.state === "SUCCEEDED" ? build.quote_axis : null,
+      previewBuild?.state === "SUCCEEDED" ? previewBuild.quote_axis : null,
     );
 
     return (
@@ -1099,7 +1128,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
         {status && <div {...css("curve-lab-success", "curve-lab-workspace-message")}>{status}</div>}
 
         {tab === "build" && (
-          <div {...css("curve-builder")}>
+          <fieldset disabled={busy} {...css("curve-builder")}>
             <div {...css("curve-builder-header")}>
               <div {...css("curve-builder-header-fields")}>
                 <label>
@@ -1124,16 +1153,25 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                   />
                 </label>
               </div>
+              <button type="button" {...css("ghost")} disabled={busy} onClick={loadExample}>
+                Load USD example
+              </button>
               <button
                 type="button"
                 {...css("curve-builder-primary")}
-                disabled={busy}
+                disabled={busy || reviewing}
                 onClick={() => void buildAndValidate()}
               >
-                Build &amp; Validate
+                {retry ? "Retry submission" : "Build & Validate"}
               </button>
             </div>
 
+            {retry && (
+              <p role="status" {...css("warn")}>
+                No confirmation for revision {retry.revision}. Retry with the same submission key to
+                recover the original run.
+              </p>
+            )}
             <div {...css("curve-builder-mode-tabs")} role="tablist" aria-label="Build mode">
               {BUILD_MODES.map((item, index) => (
                 <button
@@ -1155,6 +1193,24 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
               ))}
             </div>
 
+            <CurveDraftTools
+              key={[draft?.id, draft?.revision, editedAfterBuild, selectedInstrumentIndex].join(
+                "-",
+              )}
+              draft={draft}
+              dirty={editedAfterBuild}
+              checks={checks}
+              target={selectedInstrumentIndex}
+              onReview={setReviewing}
+              onChoose={selectCanonicalTarget}
+              onApply={applyPreview}
+              onCheck={() =>
+                void execute(async () => {
+                  await checkInputs();
+                })
+              }
+              onReload={() => void reloadDraft()}
+            />
             <CurveBuilderStepper steps={steps} />
 
             {showRebuildBanner && (
@@ -1340,7 +1396,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                     <button
                       type="button"
                       {...css("ghost")}
-                      disabled={busy}
+                      disabled={busy || reviewing}
                       onClick={() => void createDraft()}
                     >
                       Create draft
@@ -1348,7 +1404,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                     <button
                       type="button"
                       {...css("ghost")}
-                      disabled={busy || !draft}
+                      disabled={busy || reviewing || !draft}
                       onClick={() => void saveDraft()}
                     >
                       Save draft changes
@@ -1358,7 +1414,12 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                     <button
                       type="button"
                       {...css("ghost")}
-                      disabled={busy || !draft}
+                      disabled={busy || reviewing || !draft || editedAfterBuild}
+                      title={
+                        editedAfterBuild
+                          ? "Save changes or use Build & Validate"
+                          : "Build the saved draft"
+                      }
                       onClick={() => void buildCurve()}
                     >
                       Build curve
@@ -1386,7 +1447,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                   </label>
                   <button
                     type="button"
-                    disabled={busy || build?.state !== "SUCCEEDED"}
+                    disabled={busy || reviewing || rebuildRequired || build?.state !== "SUCCEEDED"}
                     onClick={() => void publishVersion()}
                   >
                     Publish version
@@ -1424,6 +1485,7 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                           <th>Include</th>
                           <th>Type</th>
                           <th>Tenor</th>
+                          {visualDeclarations.length > 1 && <th>Component</th>}
                           <th>Maturity</th>
                           <th {...css("num")}>Quote</th>
                           <th>Day count</th>
@@ -1485,8 +1547,19 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                               <td {...css("mono", "muted")}>
                                 {formatTenor(asOfDate, String(instrument.maturity_date ?? ""))}
                               </td>
+                              {visualDeclarations.length > 1 && (
+                                <td {...css("mono")}>
+                                  {String(
+                                    terms?.component_key ?? visualDeclarations[0].component_key,
+                                  )
+                                    .split("/")
+                                    .slice(-2)
+                                    .join("/")}
+                                </td>
+                              )}
                               <td>
                                 <input
+                                  id={`curve-maturity-${index}`}
                                   aria-label={`Maturity ${index + 1}`}
                                   type="date"
                                   value={String(instrument.maturity_date ?? "")}
@@ -1571,8 +1644,9 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
               </section>
 
               <CurvePreview
+                key={previewBuild?.id ?? "draft"}
                 points={previewPoints}
-                buildState={build?.state ?? null}
+                buildState={previewBuild?.state ?? null}
                 fitState={fitState}
                 includedCount={includedInstruments.length}
                 totalCount={visualInstruments.length}
@@ -1615,114 +1689,21 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                 Last success: <strong {...css("mono")}>{lastSuccess ?? "—"}</strong>
               </span>
             </footer>
-          </div>
+          </fieldset>
         )}
 
         {tab === "runs" && (
           <div {...css("curve-lab-run-evidence")}>
+            <BuildHistory draftId={draft?.id} current={build} />
             {!build ? (
               <section {...css("panel")}>
                 <h3>No build selected</h3>
-                <p {...css("muted")}>Create a draft and run a build to inspect immutable axes.</p>
+                <p {...css("muted")}>
+                  Open a saved build above or create a new build from the Build tab.
+                </p>
               </section>
             ) : (
-              <>
-                <div {...css("cards", "result-cards")}>
-                  <div {...css("card")}>
-                    <h3>State</h3>
-                    <div {...css("metric")}>{build.state}</div>
-                  </div>
-                  <div {...css("card")}>
-                    <h3>Draft revision</h3>
-                    <div {...css("metric")}>{build.draft_revision}</div>
-                  </div>
-                  <div {...css("card")}>
-                    <h3>Quotes</h3>
-                    <div {...css("metric")}>{build.quote_axis.length}</div>
-                  </div>
-                  <div {...css("card")}>
-                    <h3>Parameters</h3>
-                    <div {...css("metric")}>{build.parameter_axis.length}</div>
-                  </div>
-                </div>
-                <p {...css("muted", "mono")}>
-                  {String(build.diagnostics?.fit_state ?? "NO_DIAGNOSTICS")} ·{" "}
-                  {String(build.resolved_plan.mode ?? "UNKNOWN_MODE")} ·{" "}
-                  {build.dependency_manifest.length} dependencies
-                </p>
-                <div {...css("matrix-grid")}>
-                  <AxisTable title="Quote axis" rows={build.quote_axis} />
-                  <AxisTable title="Parameter axis" rows={build.parameter_axis} />
-                </div>
-                {build.stale && (
-                  <div {...css("error")}>
-                    Stale build evidence: this run no longer matches the current draft revision.
-                  </div>
-                )}
-                <section {...css("panel")}>
-                  <div {...css("curve-lab-section-heading")}>
-                    <h3>Curve views</h3>
-                    <div {...css("curve-lab-row-actions")}>
-                      {(
-                        [
-                          ["discount", "Discount factors"],
-                          ["zero", "Zero rates"],
-                          ["forward", "Forwards"],
-                        ] as const
-                      ).map(([id, label]) => (
-                        <button
-                          key={id}
-                          type="button"
-                          {...css(curveView === id ? "active" : "ghost")}
-                          onClick={() => {
-                            setCurveView(id);
-                          }}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <p {...css("muted")}>
-                    {curveView === "discount" &&
-                      "Native discount factors from valuation date to each persisted node."}
-                    {curveView === "zero" &&
-                      "Continuously compounded ACT/365F zero rates on the persisted node axis."}
-                    {curveView === "forward" &&
-                      "One-day continuously compounded ACT/365F forwards; LEFT samples the preceding interval."}
-                  </p>
-                  <div {...css("table-container")}>
-                    <table aria-label={`${curveViewLabel(curveView)} curve values`}>
-                      <thead>
-                        <tr>
-                          <th>Node</th>
-                          <th>Component</th>
-                          <th>Side</th>
-                          <th {...css("num")}>Value</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(build.curve_views ?? []).map((point) => (
-                          <tr key={point.parameter_id}>
-                            <td {...css("mono")}>{point.node_date}</td>
-                            <td {...css("mono")}>{point.component_key}</td>
-                            <td>{point.side ?? "—"}</td>
-                            <td {...css("mono", "num")}>{curveViewValue(point, curveView)}</td>
-                          </tr>
-                        ))}
-                        {(build.curve_views ?? []).length === 0 && (
-                          <tr>
-                            <td colSpan={4} {...css("muted")}>
-                              Numeric curve views are unavailable for this run. Rebuild the curve to
-                              populate them.
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              </>
+              <BuildEvidence key={build.id} build={build} baseline={baseline} onPin={setBaseline} />
             )}
             {risk && (
               <section {...css("panel")}>
@@ -1907,52 +1888,13 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                 </button>
               )}
             </aside>
-            {risk?.result?.pricing && (
-              <section {...css("panel", "curve-lab-risk-results")}>
-                <div {...css("curve-lab-section-heading")}>
-                  <h3>Trade results</h3>
-                  <span {...css("tag")}>Aggregate PV {aggregatePv.toLocaleString()}</span>
-                </div>
-                <div {...css("table-container")}>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Trade</th>
-                        <th>Status</th>
-                        <th>PV</th>
-                        <th>DV01</th>
-                        <th>KRD sum</th>
-                        <th>Failure</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {risk.result.pricing.map((row, index) => (
-                        <tr key={String(row.trade_id)}>
-                          <td {...css("mono")}>{String(row.trade_id).slice(0, 8)}</td>
-                          <td>{String(row.status)}</td>
-                          <td {...css("mono", "num")}>{String(row.pv ?? "—")}</td>
-                          <td {...css("mono", "num")}>
-                            {String(itemAt(risk.result?.dv01, index)?.value ?? "—")}
-                          </td>
-                          <td {...css("mono", "num")}>
-                            {String(itemAt(risk.result?.key_rate_sum, index)?.value ?? "—")}
-                          </td>
-                          <td {...css("error")}>
-                            {String((row.error as { code?: string } | undefined)?.code ?? "—")}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
-            {matrices.length > 0 && (
-              <div {...css("matrix-grid", "curve-lab-matrices")}>
-                {matrices.map((matrix) => (
-                  <MatrixTable key={matrix.matrix_id} matrix={matrix} />
-                ))}
-              </div>
+            {risk && (
+              <RiskResults
+                risk={risk}
+                matrices={matrices}
+                selectedVersionId={selectedVersionId}
+                loadingMatrices={busy}
+              />
             )}
           </div>
         )}
@@ -2093,6 +2035,17 @@ const CurveLabWorkspace = forwardRef<CurveLabWorkspaceHandle, CurveLabWorkspaceP
                       </td>
                       <td>
                         <span {...css("tag")}>{version.source_kind}</span>
+                        {version.build_run_id && (
+                          <div {...css("evidence-actions")}>
+                            <a
+                              href={`/curves/build-runs/${version.build_run_id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Source run ↗
+                            </a>
+                          </div>
+                        )}
                       </td>
                       <td {...css("mono")}>{version.root_kind}</td>
                       <td {...css("mono", "num")}>{version.native_payload_length} B</td>

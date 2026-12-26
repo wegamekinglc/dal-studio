@@ -59,5 +59,5 @@ test("debugs, saves and reloads a scripted product", async ({ page }) => {
   await expect(page.getByPlaceholder(/event script/).nth(1)).toHaveValue(
     "call pays MAX(spot() - STRIKE, 0.0)",
   );
-  await expect(page.locator('input[type="date"]')).toHaveValue("2025-09-15");
+  await expect(page.getByLabel("Row 2 date")).toHaveValue("2025-09-15");
 });

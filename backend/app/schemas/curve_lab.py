@@ -675,6 +675,50 @@ class CurveLabDependencyManifestEntryV2(CurveLabWireModel):
     root_kind: Literal["DISCOUNT_CURVE", "CURVE_SET"]
 
 
+class CurveFitRow(CurveLabWireModel, frozen=True):
+    instrument_id: str
+    component_key: str
+    native_index: Annotated[int, Field(ge=0)]
+    instrument_type: Literal["DEPOSIT", "OIS", "IRS", "XCCY"]
+    maturity_date: date
+    market_rate: CanonicalQuoteDecimalV1
+    model_rate: FiniteFloat
+    native_residual: FiniteFloat
+    error_bp: FiniteFloat
+    passed: bool
+
+
+class CurveFitEvidence(CurveLabWireModel, frozen=True):
+    status: Literal["PASS", "OUT_OF_TOLERANCE", "UNAVAILABLE"]
+    reason: str | None = None
+    tolerance_bp: PositiveFiniteFloat | None = None
+    used_approximate_fit: bool | None = None
+    max_abs_error_bp: FiniteFloat | None = None
+    passed_count: int = 0
+    rows: tuple[CurveFitRow, ...] = ()
+
+
+class CurveFitResponse(CurveLabWireModel):
+    schema_version: Literal[1] = 1
+    run_id: str
+    draft_fingerprint: str
+    quote_count: int
+    fit: CurveFitEvidence
+
+
+class CurveBuildSummary(CurveLabWireModel):
+    id: str
+    draft_id: str
+    draft_revision: int
+    state: str
+    created_at: datetime
+
+
+class CurveBuildPage(CurveLabWireModel):
+    items: tuple[CurveBuildSummary, ...]
+    next_cursor: str | None
+
+
 class CurveBuildRunResponse(CurveLabWireModel):
     id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     draft_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]

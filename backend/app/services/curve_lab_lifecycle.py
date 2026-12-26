@@ -10,7 +10,9 @@ from uuid import uuid4
 
 from app.schemas.curve_lab import (
     CURVE_LAB_V1_SUCCESS_REGISTRY,
+    CurveBuildPage,
     CurveDraftDocumentInputV2,
+    CurveFitResponse,
     CurveRuntimeManifestV1,
     CurveVersionCreateRequest,
 )
@@ -20,6 +22,7 @@ from app.services.archive_preflight import (
     preflight_archive,
 )
 from app.services.canonical_json import canonical_json_hash
+from app.services.curve_lab_fit import unavailable_fit
 from app.services.curve_lab_jobs import (
     CURVE_LAB_JOBS,
     CurveLabQueueFullError,
@@ -310,8 +313,66 @@ def _revision_conflict(
     )
 
 
-def create_build_run(store: StoreProtocol, gateway: DalGateway, draft_id: str) -> dict:
+def _replayed_build(
+    store: StoreProtocol, run_id: str, draft_id: str, revision: int | None, fingerprint: str | None
+) -> dict | None:
+    try:
+        run = store.get_curve_lab_build_run(run_id)
+    except NotFoundError:
+        return None
+    if (run["draft_id"], run["draft_revision"], run["draft_fingerprint"]) != (
+        draft_id,
+        revision,
+        fingerprint,
+    ):
+        raise CurveLabLifecycleError(
+            409,
+            "BUILD_KEY_CONFLICT",
+            "This submission key belongs to a different draft snapshot.",
+            "Idempotency-Key",
+            resource_id=draft_id,
+        )
+    return _build_public(store, run)
+
+
+def create_build_run(
+    store: StoreProtocol,
+    gateway: DalGateway,
+    draft_id: str,
+    *,
+    expected_revision: int | None = None,
+    expected_fingerprint: str | None = None,
+    submission_key: str | None = None,
+) -> dict:
+    if (submission_key is None) != (expected_fingerprint is None) or (
+        submission_key and expected_revision is None
+    ):
+        raise CurveLabLifecycleError(
+            422,
+            "BUILD_IDENTITY_REQUIRED",
+            "Supply Idempotency-Key, If-Match and X-Draft-Fingerprint together.",
+            "Idempotency-Key",
+            resource_id=draft_id,
+        )
+    # The primary key is the durable uniqueness constraint in both stores. Each
+    # intentional new solve gets a fresh client key even on the same revision.
+    run_id = uuid4().hex
+    if submission_key:
+        run_id = hashlib.sha256(f"curve-build-v1/{submission_key}".encode()).hexdigest()[:32]
+        prior = _replayed_build(store, run_id, draft_id, expected_revision, expected_fingerprint)
+        if prior is not None:
+            return prior
     draft = get_draft(store, draft_id)
+    if expected_fingerprint and draft["fingerprint"] != expected_fingerprint:
+        raise CurveLabLifecycleError(
+            409,
+            "DRAFT_FINGERPRINT_CONFLICT",
+            "Draft contents have changed. Reload the latest revision.",
+            "X-Draft-Fingerprint",
+            resource_id=draft_id,
+        )
+    if expected_revision is not None and draft["revision"] != expected_revision:
+        raise _revision_conflict(draft_id, expected_revision, draft["revision"])
     document = draft["document"]
     quote_coordinates = quote_axis(document)
     parameter_coordinates: list[dict] = []
@@ -339,10 +400,10 @@ def create_build_run(store: StoreProtocol, gateway: DalGateway, draft_id: str) -
         "quote_count": len(quote_coordinates),
         "parameter_count": 0,
         "parameter_axis_source": "PENDING_NATIVE_CALIBRATION",
+        "engine": gateway.engine_identity(),
     }
     now = _now()
     reservation = _reserve_job()
-    run_id = uuid4().hex
     queued = {
         "id": run_id,
         "draft_id": draft_id,
@@ -367,7 +428,19 @@ def create_build_run(store: StoreProtocol, gateway: DalGateway, draft_id: str) -
         "finished_at": None,
     }
     try:
-        store.add_curve_lab_build_run(queued)
+        try:
+            store.add_curve_lab_build_run(queued, guard_snapshot=True)
+        except ConflictError as exc:
+            if submission_key:
+                prior = _replayed_build(
+                    store, run_id, draft_id, expected_revision, expected_fingerprint
+                )
+                if prior is not None:
+                    reservation.cancel()
+                    return prior
+            raise _revision_conflict(
+                draft_id, draft["revision"], get_draft(store, draft_id)["revision"]
+            ) from exc
         future = reservation.submit(
             _execute_build_run,
             store,
@@ -463,10 +536,8 @@ def _execute_build_run(
     }
     store.update_curve_lab_build_run(run_id, running)
     try:
-        native_payload = gateway.build_curve_lab_archive(
-            document,
-            dependency_records,
-        )
+        archive = gateway.build_curve_lab_archive(document, dependency_records)
+        native_payload = archive.payload
         if deadline_expired(queued["deadline_at"]):
             store.update_curve_lab_build_run(
                 run_id,
@@ -559,6 +630,7 @@ def _execute_build_run(
             "parameter_count": len(parameter_coordinates),
             "payload_bytes": len(native_payload),
             "curve_views": curve_views,
+            "repricing": archive.fit.model_dump(mode="json"),
         },
         "error": None,
         "created_at": queued["created_at"],
@@ -731,7 +803,11 @@ def _build_public(store: StoreProtocol, record: dict) -> dict:
     diagnostics = record.get("diagnostics")
     curve_views = diagnostics.get("curve_views", []) if diagnostics else []
     public_diagnostics = (
-        {key: value for key, value in diagnostics.items() if key != "curve_views"}
+        {
+            key: value
+            for key, value in diagnostics.items()
+            if key not in {"curve_views", "repricing"}
+        }
         if diagnostics is not None
         else None
     )
@@ -754,8 +830,46 @@ def _build_public(store: StoreProtocol, record: dict) -> dict:
 
 
 def get_build_run(store: StoreProtocol, run_id: str) -> dict:
+    return _build_public(store, _build_record(store, run_id))
+
+
+def list_build_runs(
+    store: StoreProtocol, draft_id: str | None, cursor: str | None, limit: int
+) -> CurveBuildPage:
     try:
-        return _build_public(store, store.get_curve_lab_build_run(run_id))
+        rows = store.list_curve_lab_build_runs(draft_id, cursor, limit + 1)
+    except NotFoundError as exc:
+        raise CurveLabLifecycleError(
+            422, "INVALID_BUILD_CURSOR", "Unknown cursor for this build history.", "cursor", cursor
+        ) from exc
+    return CurveBuildPage(
+        items=tuple(rows[:limit]),
+        next_cursor=rows[limit - 1]["id"] if len(rows) > limit else None,
+    )
+
+
+def get_build_fit(store: StoreProtocol, run_id: str) -> CurveFitResponse:
+    """Read only the immutable build, never the latest draft or a fresh solve."""
+    return _stored_fit(_build_record(store, run_id))
+
+
+def _stored_fit(run: dict) -> CurveFitResponse:
+    run_id = run["id"]
+    fit = (run.get("diagnostics") or {}).get("repricing")
+    if fit is None:
+        reason = "NOT_RECORDED" if run["state"] == "SUCCEEDED" else "BUILD_NOT_SUCCESSFUL"
+        fit = unavailable_fit(reason)
+    return CurveFitResponse(
+        run_id=run_id,
+        draft_fingerprint=run["draft_fingerprint"],
+        quote_count=len(run["quote_axis"]),
+        fit=fit,
+    )
+
+
+def _build_record(store: StoreProtocol, run_id: str) -> dict:
+    try:
+        return store.get_curve_lab_build_run(run_id)
     except NotFoundError as exc:
         raise CurveLabLifecycleError(
             404,
@@ -978,14 +1092,7 @@ def clone_version(store: StoreProtocol, version_id: str) -> dict:
             "curve_version_id",
             version_id,
         )
-    authored = {
-        **document,
-        "instruments": [
-            {key: value for key, value in item.items() if key not in _DERIVED_FOR_CLONE}
-            for item in document["instruments"]
-        ],
-    }
-    request = CurveDraftDocumentInputV2.model_validate(authored)
+    request = CurveDraftDocumentInputV2.model_validate(editable_document(document))
     cloned = _canonical_document(request, rekey=True)
     now = _now()
     record = {
@@ -1003,7 +1110,18 @@ def clone_version(store: StoreProtocol, version_id: str) -> dict:
     return stored
 
 
-_DERIVED_FOR_CLONE = frozenset(
+def editable_document(document: dict) -> dict:
+    """Strip server-derived fields for clone and quote editing without changing IDs."""
+    return {
+        **document,
+        "instruments": [
+            {key: value for key, value in item.items() if key not in _DERIVED_FIELDS}
+            for item in document["instruments"]
+        ],
+    }
+
+
+_DERIVED_FIELDS = frozenset(
     (
         "quote_coordinate_kind",
         "canonical_raw_unit",

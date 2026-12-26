@@ -169,6 +169,116 @@ resume action that polls that same build run, import job, or risk run. This
 client recovery does not create a replacement job or imply recovery of
 in-memory UI state after a page reload.
 
+### Reconcile a USD discount curve
+
+1. In **Build**, choose **Load USD example**. It starts a separate draft with
+   three deposits and four OIS quotes for 2026-01-15. All seven quotes are
+   synthetic. **Check inputs** shows seven included quotes. **Build & Validate**
+   checks the inputs, saves the draft and runs DAL.
+2. Open **Runs**. Check that all seven rows are within the 0.01 bp limit.
+   **Exceptions only** filters the display. **Export fit CSV** downloads every
+   included input from the selected run, with decimal market and model rates,
+   the native residual, the signed error in bp, the tolerance and the run identity.
+3. Choose **Pin as baseline**. In **Build**, pick **#4** (1Y OIS) from the
+   quote selector and click **+1 bp**. Review the change from `0.035` to
+   `0.0351`, choose **Apply to editor**, then **Build & Validate** again.
+4. In **Runs**, choose **Zero rates**. With dal-python 2026.12.14, the market
+   rate moved by +1 bp and the 2027-01-16 zero rate by approximately +0.974124 bp.
+   Rates are compared in bp and discount factors in absolute units. The plot
+   connects dated samples within one component. The table preserves every node
+   and displays unavailable values as a dash.
+5. **Open saved run** opens a read-only view, for example
+   `/curves/build-runs/{runId}?base={baselineId}&view=zero`. A fresh **Runs**
+   tab lists saved builds. **Show build history** also works from a run, and
+   **Source run** opens the originating build of a published version. Existing
+   JSON calibration links under `/curves/runs/{runId}` remain separate.
+
+The archive and the repricing observations come from one native solve. For
+**Multi-Curve**, the backend matches each native stage by component name.
+Within each component it checks the native order against unique maturities,
+instrument names, rates and residuals, then restores the input IDs and order.
+Filter **Result component** to review one curve's fit and nodes. The reported error
+is `(model_rate - market_rate) * 10000`. The acceptance test is
+`abs(model_rate - market_rate) <= solver.fit_tolerance` in decimal rate units.
+Archive validation and fit acceptance are distinct. Missing native diagnostics,
+ambiguous mappings, builds before this feature and unsupported instrument sets
+produce `UNAVAILABLE` with a reason. Loading history never starts a new solve.
+Detailed repricing covers eligible USD discount and projection curves in single
+and multi-curve builds using DEPOSIT, OIS and IRS. In **Staged XCCY** and
+**Joint XCCY**, review local DEPOSIT, OIS and IRS instruments and the XCCY
+basis spreads on their own components. Local rows use maturity order while
+DAL keeps the basis spreads in input order. For joint runs, Studio also checks
+the domestic, foreign and basis residual ranges and their values against the
+combined native result. The native index is local to the component. The two
+USD/EUR templates have three inputs each. Select the USD-EUR basis component
+to isolate the spread. Missing or ambiguous evidence prevents a partial pass.
+
+Comparison requires two successful runs of one draft. Instrument identities,
+terms, input order, solver, dependencies and valuation context must agree.
+The browser matches nodes by component, coordinate type, date and side.
+A previous revision remains readable after editing the draft. Stale builds
+cannot be published. A memory store loses all runs on server restart.
+
+Use **Inspect quote** to review dates, source, raw and normalized values, and
+the raw bump in the selected snapshot. **Terms and dependencies** lists the
+contract terms and the build's dependency versions. The count of nodes on the
+same date does not imply a pricing dependency. **Export quotes CSV** and
+**Export nodes CSV** download the saved quote axis and unrounded node values
+for all components, including run ID and draft fingerprint. Missing values are
+empty. Use the editable draft template below for imports.
+
+**Download review ZIP** works on successful builds. The package includes
+`manifest.json`, the saved input and plan, axes, diagnostics, fit status and
+the quotes and nodes CSV files. Verified fit rows also produce `fit.csv`.
+The manifest records units, dependencies, the archive hash, per-file SHA-256
+digests and the DAL version recorded at build time. Older runs may have no
+recorded engine. Reading the package never fetches current draft edits. Native
+archives, dependency payloads, fixing snapshots and risk runs are excluded.
+Use the version export workflow for importing curves.
+
+### Check and edit quotes
+
+**Check inputs** accepts unsaved inputs. It checks the draft schema, component
+order and dependency versions without saving or calibrating. It also reports
+included quotes, excluded quotes and distinct maturities by component. A shared
+maturity within one component triggers a warning with links to the affected
+rows. No quotes are silently removed. A static pass cannot predict convergence.
+
+1. Choose **Create draft** or save edits. **Download CSV** exports this saved
+   revision. Preserve the header and column order, and keep IDs as text.
+
+   ```csv
+   draft_id,revision,instrument_id,instrument_type,maturity_date,input_convention,input_lexeme,included
+   ```
+
+2. Update `input_lexeme`, its compatible `input_convention`, or `included`
+   (`true` or `false`). For example, change `DECIMAL,0.035,true` on the 1Y
+   OIS to `PERCENT,3.51,true`. Omitted instruments retain their saved values.
+   Use UTF-8 with an optional BOM, at most 2 MiB and 500 data rows.
+3. Choose **Preview CSV**. Duplicate or unknown IDs, changed terms, incorrect
+   units and stale revisions block the whole batch. Review old and new raw
+   quotes, inclusion changes and any row issues. For a single quote, **+1 bp**
+   and **−1 bp** use the same preview. The bump is in normalized rate units,
+   so +1 bp on a futures rate reduces its quoted price by 0.01 points.
+4. **Cancel preview** leaves the editor untouched. **Apply to editor** updates
+   local inputs only. Save or build to persist the edits. On a revision
+   conflict, preserve any local work before using **Reload saved** and
+   downloading a fresh template. **Open latest draft** from a historical build
+   opens `/curves?tab=build&draft={draftId}` at the current saved revision.
+
+### Trace a key-rate DV01 to its quote
+
+Publish a successful build and choose **Run pricing & risk** in **Pricing &
+Risk**. When a trade-by-quote matrix is available, select a trade under
+**Key-rate DV01 by quote** to inspect the signed PV changes, original quote
+units, raw bumps, parallel DV01, key-rate sum and their difference. **View
+quote** opens the original build with its matching quote highlighted. Imported
+versions without a source build have no such link.
+
+**Open saved risk** opens `/curves?tab=risk&version={versionId}&riskRun={riskRunId}`.
+It checks the version and loads persisted results and matrices without submitting
+another risk request.
+
 ## REST and OpenAPI
 
 All Curve Lab endpoints are under `/api/curve-lab`:
@@ -177,13 +287,42 @@ All Curve Lab endpoints are under `/api/curve-lab`:
 |-------------------------|------------------------------------------------------------------------------------------------------|
 | Capabilities and quotes | `GET /capabilities`, `POST /quote-canonicalizations`, `POST /quote-renderings`                       |
 | Drafts                  | `POST /drafts`, `GET /drafts/{id}`, `PUT /drafts/{id}`                                               |
+| Input checks and edits  | `POST /draft-checks`, `GET /drafts/{id}/quotes.csv`, `POST /drafts/{id}/quote-previews`               |
 | Build runs              | `POST /drafts/{id}/build-runs`, `GET /build-runs/{id}`                                               |
+| History and repricing   | `GET /build-runs`, `GET /build-runs/{id}/fit`                                                        |
+| Review files            | `GET /build-runs/{id}/exports/{kind}` for `quotes`, `nodes`, `fit` or `bundle`                         |
 | Versions                | `POST /versions`, `GET /versions`, `GET /versions/{id}`, `POST /versions/{id}/archive`               |
 | Version portability     | `POST /versions/{id}/clone`, `GET /versions/{id}/native-json`, `GET /versions/{id}/runtime-manifest` |
 | Imports                 | `POST /import-jobs`, `GET /import-jobs/{id}`                                                         |
 | Fixing snapshots        | `POST /fixing-snapshots`, `GET /fixing-snapshots/{id}`                                               |
 | Pricing and risk        | `POST /risk-runs`, `GET /risk-runs/{id}`                                                             |
 | Materialized matrices   | `GET /risk-runs/{id}/matrices/{matrix_id}`                                                           |
+
+Send the editable draft document to `/draft-checks`. Supply `revision` and
+`fingerprint` as query parameters for CSV download and in the body for quote
+previews. For operation `CSV` include `csv_text`. For `BUMP` include
+`instrument_id` and `direction` (`UP` or `DOWN`). Preview does not write a
+revision. Persist the returned editable document with the usual conditional
+PUT. The workspace sends the saved revision as an `If-Match` header on build
+submission too. A stale revision returns 409 before the build is queued.
+
+The build endpoint accepts an optional `Idempotency-Key` with the quoted
+revision in `If-Match` and saved fingerprint in `X-Draft-Fingerprint`. Use
+a fresh unique key for each intentional solve. After a lost admission response,
+**Retry submission** reuses the same key and saved revision without repeating
+the draft save. The browser holds this pending key until an edit, successful
+submission or reload. Replaying the same key and identity returns the original
+run, including its current state and stale flag, even after the draft changes.
+Reusing a key for a different identity returns 409. Both stores guard the
+draft revision at insert time and enforce a single run for that key using
+the build primary key. No client key is required for legacy requests.
+
+The build list accepts optional `draft_id`, `cursor` and `limit` (1–100, default
+25). It orders summaries by creation time and ID, newest first. Pass
+`next_cursor` back with the same filter until it is null. A cursor outside the
+filter returns 422. The fit endpoint returns the stored run ID, draft
+fingerprint, quote count and repricing evidence. It uses the existing build
+diagnostics JSON, so no database migration is needed.
 
 The live Swagger UI is served at `/docs`. The committed contract is
 `backend/openapi/dal-studio.openapi.json`; regenerate it from

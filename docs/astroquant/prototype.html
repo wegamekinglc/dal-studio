@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DAL Studio · 新版工作区交互原型</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1419;--panel:#161b22;--raised:#21262d;--edge:#303a45;--ink:#d9e1ea;--muted:#a1afbe;--gold:#edbc41;--green:#61d29a;--blue:#75c6ef;--num:"JetBrains Mono",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.55 "DM Sans","Segoe UI",system-ui,"PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif}button,select{font:inherit;font-size:13px;min-height:34px;cursor:pointer;border:1px solid var(--edge);background:var(--raised);color:var(--ink);border-radius:4px;padding:6px 12px}button:hover,select:hover{border-color:var(--gold)}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button:disabled{opacity:.48;cursor:default}.primary{background:var(--gold);border-color:var(--gold);font-weight:700;color:#261e0a}.primary:hover{background:#ffd166}button.active{color:var(--gold);border-color:#a08037;background:#362d1d}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.line,header,nav,.head,.toolbar,.action,.badge{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.line,.head,.toolbar{justify-content:space-between}.ml{margin-left:auto}header{min-height:56px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--edge);position:sticky;z-index:4;top:0;gap:28px}nav{gap:20px}nav button{font-size:14px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 4px;height:55px;color:var(--muted)}nav button[aria-current=true]{color:var(--gold);border-color:var(--gold)}.brand{font-size:19px;font-weight:700;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}.brand svg{width:28px}.badge{font-size:12px;color:var(--muted)}.badge b{font:12px var(--num);border-right:1px solid var(--edge);padding-right:12px;color:var(--green)}main{padding:20px 24px}.head{margin-bottom:16px}.eyebrow,.caption{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}.eyebrow{color:var(--gold)}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.5px;line-height:1.45}h2{font-size:16px}h3{font-size:14px}.navbar,.panel,.stats{border:1px solid var(--edge);background:var(--panel);border-radius:6px;overflow:hidden}.navbar{padding:12px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}.set{display:flex;gap:4px;flex-wrap:wrap}.set button{background:var(--bg);padding:5px 11px}.set button.active{color:var(--gold);border-color:#a08037;background:#362d1d}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.stats>div{padding:12px 18px;border-right:1px solid var(--edge)}.stats>div:last-child{border:0}.value{font:600 clamp(18px,1.65vw,26px)/1.45 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.7px}.muted,.small{color:var(--muted)}.small{font-size:12px}.good{color:var(--green)}.gold{color:var(--gold)}.blue{color:var(--blue)}.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,26vw,380px);gap:16px;align-items:start}.stack{display:grid;gap:16px;min-width:0}.toolbar{padding:12px 16px;border-bottom:1px solid var(--edge);min-height:54px}.pad{padding:16px}.chart{padding:8px 12px 0}.chart svg{width:100%;display:block;height:auto;font-family:var(--num);font-size:12px}.chart svg g[role=button]{cursor:pointer}.chart svg g[role=button]:focus circle,.chart svg g[role=button]:hover circle{r:7;stroke:white;stroke-width:2px}.legend{display:flex;flex-wrap:wrap;gap:6px 20px;padding:0 16px 10px;color:var(--muted);font-size:12px}.legend b{font:700 14px var(--num)}.scroller{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:9px 14px;line-height:1.5;border-bottom:1px solid #28303a}th:first-child,td:first-child{text-align:left}th{font-size:11px;font-weight:600;background:var(--raised);color:#b3bfce;text-transform:uppercase;letter-spacing:.3px}td,.mono{font:13px/1.45 var(--num);font-variant-numeric:tabular-nums}tr:last-child td{border:0}tr[data-i]{cursor:pointer}tr[data-i]:hover{background:#1e2b36}tr.chosen{background:#2c281f}tr.chosen td:first-child{box-shadow:inset 3px 0 var(--gold);color:var(--gold)}td button{font:inherit;color:inherit;border:0;background:transparent;min-height:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#5a6772}dl{margin:0}dl>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:9px 0}dt{color:var(--muted)}dd{margin:0;text-align:right;overflow-wrap:anywhere;font:13px/1.5 var(--num)}.hint{padding:12px;background:#172632;border-left:2px solid var(--blue);font-size:13px;color:#c2d6e5}.hint b{display:block;color:#d7eaf7;margin-bottom:4px}.one{width:100%;display:block}.gap{margin-top:12px}.space{margin:16px 0}.big{font:600 24px var(--num);letter-spacing:-.6px}.sep{border-top:1px solid var(--edge);margin:16px 0}.kpi{padding:14px;background:var(--bg);border:1px solid var(--edge);border-radius:4px}.tag{font-size:11px;border:1px solid currentColor;border-radius:4px;padding:2px 6px;display:inline-block}.field{display:grid;gap:5px;color:var(--muted);font-size:12px}.field select{color:var(--ink);background:var(--bg);max-width:100%}.controls{display:flex;gap:12px 20px;flex-wrap:wrap}.days{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:18px 0}.day{padding:12px 4px;border:1px solid var(--edge);text-align:center;background:var(--bg);border-radius:4px}.day .big{font-size:16px;display:block;margin:6px 0}.day.rest{background:var(--raised)}.day.from{border-color:var(--blue)}.day.to{border:1px solid var(--gold);color:var(--gold);background:#322c1f}.notice{font-size:12px;color:var(--muted);margin:16px 0}summary{cursor:pointer;color:var(--blue)}details p{margin:8px 0;font-size:13px;color:var(--muted)}.tabbar{display:flex;gap:18px}td select{padding:5px;min-height:30px;background:var(--bg);font:inherit}th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}th:first-child{background:var(--raised)}tr.chosen td:first-child{background:#2c281f}.small{overflow-wrap:anywhere}button:focus-visible{outline-offset:-2px}.tabbar button{border:0;background:none;padding:0 2px;color:var(--muted);border-bottom:2px solid transparent;border-radius:0}.tabbar .on{color:var(--gold);border-color:var(--gold)}.matrix{font-size:12px;color:var(--muted);margin:8px 0;display:flex;gap:12px;flex-wrap:wrap}#announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.right{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.badge{display:none}.layout .right{order:0}.stats>div{padding:12px}.toolbar{padding:10px 12px}}
+@media(max-width:720px){header{padding:8px 12px 0;gap:2px;position:static}.brand{width:100%;font-size:16px}.brand:after{content:"离线原型";font-size:11px;color:var(--muted);margin-left:auto}nav{gap:14px}nav button{height:38px;font-size:13px}main{padding:14px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:nth-child(even){border-right:0}.stats>div:nth-child(-n+2){border-bottom:1px solid var(--edge)}.value{font-size:17px}.stats>div{padding:10px}.right{grid-template-columns:1fr}.days{grid-template-columns:repeat(4,1fr)}.head{gap:12px}.chart{padding:0 4px}.small{font-size:11px}.chart svg{min-width:560px}.chart{overflow:auto}.action{gap:6px}.set button{padding:5px 8px}h1{font-size:21px}.pad{padding:12px}.head .action{width:100%}.gap{margin-top:10px}.ml{margin-left:0}.tabbar{gap:10px}.value{overflow-wrap:anywhere}td,th{padding:9px 12px}}
+header{gap:20px}nav{gap:14px}header .badge{margin-left:auto}header .badge b{display:none}
+.pb-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr);align-items:start;gap:16px;margin:16px 0}
+.pb-grid input,.pb-grid textarea{background:var(--bg);color:var(--ink);font:13px/1.45 var(--num);border:1px solid var(--edge);border-radius:4px;padding:8px;min-width:0;width:100%}
+.pb-grid input:focus,.pb-grid textarea:focus{outline:1px solid var(--gold)}
+.pb-grid input[type=date]{min-height:37px}
+.pb-grid textarea{resize:vertical;min-height:52px;overflow-wrap:anywhere}
+.pb-grid select{background:var(--bg);font:13px var(--num);width:100%;min-width:0;padding:8px 4px}
+.pb-grid .field input{font-size:14px;font-family:inherit}
+.pb-grid .fields{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+.pb-grid .event{display:grid;grid-template-columns:23px 76px minmax(141px,1fr) minmax(160px,1.72fr) 33px;gap:7px;align-items:start;margin-top:8px}
+.pb-grid .event .index{margin-top:9px;color:var(--muted);font:12px var(--num)}
+.pb-grid .event button{min-height:33px;padding:0;color:#f1aba2;font-size:18px}
+.pb-grid .event:focus-within .index{color:var(--gold)}
+.pb-grid .event-head{margin-top:20px;font-size:12px;color:var(--muted)}
+.pb-debug{background:var(--bg);margin:14px 0 0;max-height:460px;overflow:auto;white-space:pre-wrap;tab-size:2;overflow-wrap:anywhere;font:13px/1.55 var(--num);padding:14px;border-radius:4px;border:1px solid var(--edge)}
+.pb-message:not(:empty){padding:10px 14px;margin:12px 0;border-left:2px solid currentColor;background:var(--panel);overflow-wrap:anywhere}
+.pb-err{color:#ffada3}.pb-summary{overflow-wrap:anywhere;font:13px/1.55 var(--num)}
+.pb-list td{font-family:inherit;max-width:400px;white-space:normal;overflow-wrap:anywhere}
+.pb-list td:first-child{min-width:126px}.pb-list td:nth-child(2){min-width:225px;text-align:left}.pb-list th:nth-child(2){text-align:left}
+.pb-list td:last-child{min-width:160px;white-space:nowrap}.pb-list td button{padding:5px 8px;text-decoration:none;border:1px solid var(--edge);margin:0 2px}
+.pb-list td button:last-child{color:#ffada3}.pb-list td button:hover{border-color:currentColor}
+.pb-grid label,.pb-grid .fields>*{min-width:0}
+.legacy-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:9px 24px;border-bottom:1px solid var(--edge);font-size:13px}
+body.reading .legacy-nav{display:none}
+.map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.map-grid h2 code{margin-left:8px;font-weight:400;font-size:13px;color:var(--muted)}
+.map-grid .pad{padding-top:10px}
+.map-grid p{margin:5px 0}
+@media(max-width:1120px){.pb-grid{grid-template-columns:minmax(0,1fr)}.map-grid{grid-template-columns:1fr}header{gap:8px}nav{gap:8px}}
+@media(max-width:860px){header{position:static;flex-wrap:wrap;padding:10px 12px}nav{order:5;width:100%;overflow:auto;flex-wrap:nowrap;white-space:nowrap;gap:12px}nav button{height:36px}.brand{width:auto}.brand:after{content:none}.legacy-nav{padding:10px 12px}.pb-grid .fields{grid-template-columns:1fr}.pb-grid .event{grid-template-columns:20px 70px minmax(0,1fr) 30px;border-top:1px solid var(--edge);padding-top:10px}.pb-grid .event textarea{grid-row:2;grid-column:2/-1}.pb-grid .event button{grid-row:1;grid-column:4}.pb-grid .event-head{display:none}.pb-debug{max-height:310px}.pb-list td:first-child{max-width:125px}.pb-list td:nth-child(2){min-width:173px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 32 28" aria-hidden="true" fill="none"><path d="M2 24 V4 H12 A10 10 0 0 1 12 24Z" stroke="#edbc41" stroke-width="3"/><path d="M9 20 16 13 21 16 30 5" stroke="#edbc41" stroke-width="2.5"/></svg>DAL Studio</div>
+<nav id="nav"></nav><div class="badge ml"><b>DAL 2026.9.5</b>离线评审原型 · 原生预计算</div>
+<a id="openPlan" href="#plan">实施方案 ↗</a></header>
+<main id="root"></main>
+<div id="announcement" aria-live="polite"></div>
+<script>
+const DB={"draft":{"schema_version":2,"mode":"SINGLE","as_of_date":"2026-01-15","market_snapshot_id":"usd-demo-20260115","declarations":[{"component_key":"clab/v1/local/discount/USD/OIS","role":"DISCOUNT","currency":"USD","parameterization":"PIECEWISE_CONSTANT_FWD"}],"instruments":[{"instrument_type":"DEPOSIT","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2026-02-16","currency_or_pair":"USD","raw_quote":"0.038","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"forecast_tenor":"1M","day_basis":"ACT_365F","collateral":"OIS"},"instrument_id":"00000000000000000000000000000001"},{"instrument_type":"DEPOSIT","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2026-04-16","currency_or_pair":"USD","raw_quote":"0.0375","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"forecast_tenor":"3M","day_basis":"ACT_365F","collateral":"OIS"},"instrument_id":"00000000000000000000000000000002"},{"instrument_type":"DEPOSIT","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2026-07-16","currency_or_pair":"USD","raw_quote":"0.0365","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"forecast_tenor":"6M","day_basis":"ACT_365F","collateral":"OIS"},"instrument_id":"00000000000000000000000000000003"},{"instrument_type":"OIS","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2027-01-16","currency_or_pair":"USD","raw_quote":"0.035","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"fixed_payment_frequency":"12M","fixed_day_basis":"ACT_365F","float_payment_frequency":"12M","float_forecast_tenor":"12M","float_day_basis":"ACT_365F","float_collateral":"OIS"},"instrument_id":"00000000000000000000000000000005"},{"instrument_type":"OIS","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2028-01-16","currency_or_pair":"USD","raw_quote":"0.0355","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"fixed_payment_frequency":"12M","fixed_day_basis":"ACT_365F","float_payment_frequency":"12M","float_forecast_tenor":"12M","float_day_basis":"ACT_365F","float_collateral":"OIS"},"instrument_id":"00000000000000000000000000000006"},{"instrument_type":"OIS","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2029-01-16","currency_or_pair":"USD","raw_quote":"0.0365","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"fixed_payment_frequency":"12M","fixed_day_basis":"ACT_365F","float_payment_frequency":"12M","float_forecast_tenor":"12M","float_day_basis":"ACT_365F","float_collateral":"OIS"},"instrument_id":"00000000000000000000000000000007"},{"instrument_type":"OIS","trade_date":"2026-01-15","start_date":"2026-01-16","maturity_date":"2031-01-16","currency_or_pair":"USD","raw_quote":"0.037","source":"TEST","observed_at":"2026-01-15T00:00:00Z","included":true,"terms":{"fixed_payment_frequency":"12M","fixed_day_basis":"ACT_365F","float_payment_frequency":"12M","float_forecast_tenor":"12M","float_day_basis":"ACT_365F","float_collateral":"OIS"},"instrument_id":"00000000000000000000000000000008"}],"dependency_version_ids":[],"solver":{"solve_mode":"EXACT","parameterization":"PIECEWISE_CONSTANT_FWD"}},"curves":{"base":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000667"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002694"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000127"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000101"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000093"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000081"}],"maximum":"0.00002694","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811019307286,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":0.0}},{"date":"2026-02-16","df":0.9966793831475995,"zero":3.7938811019323664,"fwd":3.700658860065014,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}},{"date":"2026-04-16","df":0.990735156349086,"zero":3.7334403077548974,"fwd":3.5032204668459355,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}},{"date":"2026-07-16","df":0.9821196982279159,"zero":3.6183303873003205,"fwd":3.2641076459844673,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}},{"date":"2027-01-16","df":0.9660914645942709,"zero":3.4402511949454713,"fwd":3.5383409600548443,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}},{"date":"2028-01-16","df":0.9325055506824504,"zero":3.4892289846378524,"fwd":3.78905943784799,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}},{"date":"2029-01-16","df":0.8977401846319116,"zero":3.589263575225872,"fwd":3.7126109532409233,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}},{"date":"2031-01-16","df":0.8334956478852555,"zero":3.6385485155383144,"fwd":4.356331289333629,"side":"RIGHT","delta":{"df":0.0,"zero":0.0,"fwd":0.0}}]},"0/-1":{"quotes":[{"raw":"0.0379","percent":"3.79","model":"3.78999999","err":"-0.00000053"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000667"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002694"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000126"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000100"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000092"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000081"}],"maximum":"0.00002694","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.783913229722722,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-0.9967872208006767}},{"date":"2026-02-16","df":0.9966880931233889,"zero":3.783913229723053,"fwd":3.705896216635604,"side":"RIGHT","delta":{"df":8.709975789389368e-06,"zero":-0.99678722,"fwd":0.5237356570590102}},{"date":"2026-04-16","df":0.9907354269113778,"zero":3.733330770688,"fwd":3.503220466801355,"side":"RIGHT","delta":{"df":2.705622917931194e-07,"zero":-0.01095371,"fwd":-4.4580339420008386e-09}},{"date":"2026-07-16","df":0.9821199664375014,"zero":3.618275618744345,"fwd":3.2641076458264133,"side":"RIGHT","delta":{"df":2.682095855410793e-07,"zero":-0.00547686,"fwd":-1.580540143208964e-08}},{"date":"2027-01-16","df":0.9660917284274386,"zero":3.440223960228489,"fwd":3.538340959969738,"side":"RIGHT","delta":{"df":2.6383316775735466e-07,"zero":-0.00272347,"fwd":-8.51061443540857e-09}},{"date":"2028-01-16","df":0.9325058053443399,"zero":3.4892153486074893,"fwd":3.7890594377628832,"side":"RIGHT","delta":{"df":2.54661889464991e-07,"zero":-0.0013636,"fwd":-8.510658844329555e-09}},{"date":"2029-01-16","df":0.8977404298003636,"zero":3.5892544886533537,"fwd":3.7126109531558162,"side":"RIGHT","delta":{"df":2.4516845198441217e-07,"zero":-0.00090866,"fwd":-8.51070325325054e-09}},{"date":"2031-01-16","df":0.8334958755102543,"zero":3.6385430595820827,"fwd":4.356331269564081,"side":"RIGHT","delta":{"df":2.276249987387402e-07,"zero":-0.0005456,"fwd":-1.976954777660467e-06}}]},"0/1":{"quotes":[{"raw":"0.0381","percent":"3.81","model":"3.81000000","err":"-0.00000050"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000667"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002694"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000128"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000102"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000094"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000080"}],"maximum":"0.00002694","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.80384888975137,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":0.9967787820641227}},{"date":"2026-02-16","df":0.9966706733216645,"zero":3.803848889752648,"fwd":3.695421547837031,"side":"RIGHT","delta":{"df":-8.709825935038218e-06,"zero":0.99677878,"fwd":-0.5237312227983182}},{"date":"2026-04-16","df":0.9907348857891578,"zero":3.7335498438948247,"fwd":3.5032204668905145,"side":"RIGHT","delta":{"df":-2.705599282393223e-07,"zero":0.01095361,"fwd":4.4579007152378836e-09}},{"date":"2026-07-16","df":0.9821194300206697,"zero":3.6183851553935567,"fwd":3.2641076461506278,"side":"RIGHT","delta":{"df":-2.6820724619014413e-07,"zero":0.00547681,"fwd":1.6616041875749943e-08}},{"date":"2027-01-16","df":0.9660912007633828,"zero":3.4402784294345623,"fwd":3.538340960144004,"side":"RIGHT","delta":{"df":-2.638308880253959e-07,"zero":0.00272345,"fwd":8.915979066159707e-09}},{"date":"2028-01-16","df":0.9325052960227384,"zero":3.489242620555351,"fwd":3.7890594379371505,"side":"RIGHT","delta":{"df":-2.546597120955951e-07,"zero":0.00136359,"fwd":8.916067884001677e-09}},{"date":"2029-01-16","df":0.897739939465533,"zero":3.5892726617240287,"fwd":3.712610953330083,"side":"RIGHT","delta":{"df":-2.451663786429137e-07,"zero":0.00090865,"fwd":8.915979066159707e-09}},{"date":"2031-01-16","df":0.8334954202621414,"zero":3.638553971450864,"fwd":4.356331308689791,"side":"RIGHT","delta":{"df":-2.276231141351559e-07,"zero":0.00054559,"fwd":1.935616200654522e-06}}]},"0/10":{"quotes":[{"raw":"0.039","percent":"3.90","model":"3.90000000","err":"-0.00000037"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000666"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002691"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000138"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000112"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000104"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000070"}],"maximum":"0.00002691","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.8935551828725186,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":9.967408094178998}},{"date":"2026-02-16","df":0.9965922916310543,"zero":3.893555182871274,"fwd":3.6482877329683645,"side":"RIGHT","delta":{"df":-8.70915165451791e-05,"zero":9.96740809,"fwd":-5.2371127096649595}},{"date":"2026-04-16","df":0.990732450856162,"zero":3.734535627440985,"fwd":3.5032204673727865,"side":"RIGHT","delta":{"df":-2.7054929240266645e-06,"zero":0.10953197,"fwd":5.2685100726534984e-08}},{"date":"2026-07-16","df":0.9821170162607379,"zero":3.6188780474066347,"fwd":3.2641076478041193,"side":"RIGHT","delta":{"df":-2.681967178008726e-06,"zero":0.05476601,"fwd":1.8196519846469528e-07}},{"date":"2027-01-16","df":0.966088826388047,"zero":3.4405235295741154,"fwd":3.5383409610558636,"side":"RIGHT","delta":{"df":-2.638206223815054e-06,"zero":0.02723346,"fwd":1.0010192674769769e-07}},{"date":"2028-01-16","df":0.9325030041834361,"zero":3.4893653387272163,"fwd":3.7890594388490157,"side":"RIGHT","delta":{"df":-2.5464990143220234e-06,"zero":0.01363541,"fwd":1.0010259288151246e-07}},{"date":"2029-01-16","df":0.8977377330616325,"zero":3.5893544368534718,"fwd":3.712610954217631,"side":"RIGHT","delta":{"df":-2.451570279116133e-06,"zero":0.00908616,"fwd":9.767076036837352e-08}},{"date":"2031-01-16","df":0.833493371739234,"zero":3.6386030726906124,"fwd":4.356331463887626,"side":"RIGHT","delta":{"df":-2.2761460215514617e-06,"zero":0.00545572,"fwd":1.745539970343657e-05}}]},"1/-1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000051"},{"raw":"0.0374","percent":"3.74","model":"3.73999993","err":"-0.00000682"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002694"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000125"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000100"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000092"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000082"}],"maximum":"0.00002694","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101938833,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":8.104628079763643e-10}},{"date":"2026-02-16","df":0.9966793831475931,"zero":3.7938811019397356,"fwd":3.685544193026865,"side":"RIGHT","delta":{"df":-6.439293542825908e-15,"zero":0.0,"fwd":-1.5114667038149232}},{"date":"2026-04-16","df":0.9907593622143313,"zero":3.723640688468014,"fwd":3.5130200861581438,"side":"RIGHT","delta":{"df":2.420586524520818e-05,"zero":-0.97996193,"fwd":0.9799619312208296}},{"date":"2026-07-16","df":0.982119698227858,"zero":3.618330387312132,"fwd":3.2641076457007805,"side":"RIGHT","delta":{"df":-5.784261958297066e-14,"zero":0.0,"fwd":-2.836868517874791e-08}},{"date":"2027-01-16","df":0.9660914645956108,"zero":3.4402511948071544,"fwd":3.5383409599292106,"side":"RIGHT","delta":{"df":1.3399281684201014e-12,"zero":-1e-08,"fwd":-1.2563372564500241e-08}},{"date":"2028-01-16","df":0.9325055506849385,"zero":3.4892289845046305,"fwd":3.789059437718303,"side":"RIGHT","delta":{"df":2.488009798184976e-12,"zero":-1e-08,"fwd":-1.2968692786330394e-08}},{"date":"2029-01-16","df":0.8977401846354758,"zero":3.5892635750937756,"fwd":3.712610953107183,"side":"RIGHT","delta":{"df":3.56414897595414e-12,"zero":-1e-08,"fwd":-1.3374013008160546e-08}},{"date":"2031-01-16","df":0.8334956478908123,"zero":3.638548515405124,"fwd":4.356331270800185,"side":"RIGHT","delta":{"df":5.556777260551371e-12,"zero":-1e-08,"fwd":-1.8533444112733832e-06}}]},"1/1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0376","percent":"3.76","model":"3.75999993","err":"-0.00000652"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002694"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000128"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000103"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000095"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000079"}],"maximum":"0.00002694","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101926676,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-4.0527581290916714e-10}},{"date":"2026-02-16","df":0.9966793831476056,"zero":3.793881101925378,"fwd":3.715773157804087,"side":"RIGHT","delta":{"df":6.106226635438361e-15,"zero":-0.0,"fwd":1.5114297739073024}},{"date":"2026-04-16","df":0.9907109516666334,"zero":3.7432396876062346,"fwd":3.49342108698439,"side":"RIGHT","delta":{"df":-2.4204682452677595e-05,"zero":0.97993799,"fwd":-0.9799379861545443}},{"date":"2026-07-16","df":0.9821196982279425,"zero":3.618330387294879,"fwd":3.2641076463167877,"side":"RIGHT","delta":{"df":2.6645352591003757e-14,"zero":-0.0,"fwd":3.32320393425789e-08}},{"date":"2027-01-16","df":0.9660914645926907,"zero":3.4402511951085892,"fwd":3.538340960204795,"side":"RIGHT","delta":{"df":-1.5801804309489853e-12,"zero":2e-08,"fwd":1.499507185087623e-08}},{"date":"2028-01-16","df":0.9325055506795152,"zero":3.4892289847950195,"fwd":3.7890594380019946,"side":"RIGHT","delta":{"df":-2.935207632503989e-12,"zero":2e-08,"fwd":1.540048089054835e-08}},{"date":"2029-01-16","df":0.8977401846277085,"zero":3.5892635753816493,"fwd":3.7126109533989795,"side":"RIGHT","delta":{"df":-4.203082326625918e-12,"zero":2e-08,"fwd":1.5805623476694564e-08}},{"date":"2031-01-16","df":0.8334956478787267,"zero":3.638548515694806,"fwd":4.356331307299682,"side":"RIGHT","delta":{"df":-6.528888540913158e-12,"zero":2e-08,"fwd":1.796605264559048e-06}}]},"1/10":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0385","percent":"3.85","model":"3.84999995","err":"-0.00000526"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002692"},{"raw":"0.035","percent":"3.50","model":"3.50000002","err":"+0.00000155"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000128"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000120"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000054"}],"maximum":"0.00002692","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101890201,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-4.0527581290916714e-09}},{"date":"2026-02-16","df":0.9966793831476376,"zero":3.793881101888786,"fwd":3.8517852219729796,"side":"RIGHT","delta":{"df":3.808064974464287e-14,"zero":-0.0,"fwd":15.112636190796547}},{"date":"2026-04-16","df":0.9904931627359375,"zero":3.831423333592496,"fwd":3.405237441464454,"side":"RIGHT","delta":{"df":-0.00024199361314858336,"zero":9.79830258,"fwd":-9.798302538148151}},{"date":"2026-07-16","df":0.982119698226803,"zero":3.6183303875275734,"fwd":3.264107651127314,"side":"RIGHT","delta":{"df":-1.112887559884257e-12,"zero":2e-08,"fwd":5.142846593031436e-07}},{"date":"2027-01-16","df":0.9660914645681271,"zero":3.4402511976442147,"fwd":3.5383409625594173,"side":"RIGHT","delta":{"df":-2.614375382847811e-11,"zero":2.7e-07,"fwd":2.5045729934447536e-07}},{"date":"2028-01-16","df":0.9325055506338475,"zero":3.489228987240326,"fwd":3.789059440372844,"side":"RIGHT","delta":{"df":-4.860289948283025e-11,"zero":2.6e-07,"fwd":2.524854103569396e-07}},{"date":"2029-01-16","df":0.8977401845623955,"zero":3.58926357780232,"fwd":3.7126109557941414,"side":"RIGHT","delta":{"df":-6.951617059769433e-11,"zero":2.6e-07,"fwd":2.5532180814025196e-07}},{"date":"2031-01-16","df":0.8334956477781742,"zero":3.6385485181049533,"fwd":4.356331440738046,"side":"RIGHT","delta":{"df":-1.0708134379200374e-10,"zero":2.6e-07,"fwd":1.5140441700367546e-05}}]},"2/-1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000051"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000665"},{"raw":"0.0364","percent":"3.64","model":"3.63999973","err":"-0.00002731"},{"raw":"0.035","percent":"3.50","model":"3.50000002","err":"+0.00000155"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000128"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000120"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000054"}],"maximum":"0.00002731","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811019753085,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":4.4579895330798536e-09}},{"date":"2026-02-16","df":0.9966793831475621,"zero":3.793881101975184,"fwd":3.7006588603203356,"side":"RIGHT","delta":{"df":-3.7414515929867775e-14,"zero":0.0,"fwd":2.5532154168672605e-08}},{"date":"2026-04-16","df":0.9907351563486408,"zero":3.733440307935137,"fwd":3.4836834843347737,"side":"RIGHT","delta":{"df":-4.4519943287468777e-13,"zero":2e-08,"fwd":-1.953698251116176}},{"date":"2026-07-16","df":0.9821675371086686,"zero":3.608561896135534,"fwd":3.2737699633227355,"side":"RIGHT","delta":{"df":4.783888075265974e-05,"zero":-0.97684912,"fwd":0.9662317338268167}},{"date":"2027-01-16","df":0.9660914645678511,"zero":3.440251197672705,"fwd":3.538340962591839,"side":"RIGHT","delta":{"df":-2.6419755272399925e-11,"zero":2.7e-07,"fwd":2.536994614388277e-07}},{"date":"2028-01-16","df":0.9325055506332863,"zero":3.4892289872703772,"fwd":3.7890594403931077,"side":"RIGHT","delta":{"df":-4.916411722177827e-11,"zero":2.6e-07,"fwd":2.5451178942148545e-07}},{"date":"2029-01-16","df":0.8977401845616882,"zero":3.5892635778285316,"fwd":3.7126109557536133,"side":"RIGHT","delta":{"df":-7.022338266438055e-11,"zero":2.6e-07,"fwd":2.512690056022393e-07}},{"date":"2031-01-16","df":0.8334956477781946,"zero":3.6385485181044634,"fwd":4.356331127294671,"side":"RIGHT","delta":{"df":-1.0706091568835063e-10,"zero":2.6e-07,"fwd":-1.620389582512871e-05}}]},"2/1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000669"},{"raw":"0.0366","percent":"3.66","model":"3.65999973","err":"-0.00002657"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000099"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000075"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000067"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000107"}],"maximum":"0.00002657","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101890201,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-4.0527581290916714e-09}},{"date":"2026-02-16","df":0.9966793831476373,"zero":3.7938811018891667,"fwd":3.700658859809692,"side":"RIGHT","delta":{"df":3.774758283725532e-14,"zero":-0.0,"fwd":-2.553219857759359e-08}},{"date":"2026-04-16","df":0.9907351563495305,"zero":3.7334403075749734,"fwd":3.5227564978035755,"side":"RIGHT","delta":{"df":4.4442227675745016e-13,"zero":-2e-08,"fwd":1.9536030957640005}},{"date":"2026-07-16","df":0.9820718640071001,"zero":3.6280984026898646,"fwd":3.2544457993812346,"side":"RIGHT","delta":{"df":-4.783422081577893e-05,"zero":0.97680154,"fwd":-0.9661846603232771}},{"date":"2027-01-16","df":0.9660914646200637,"zero":3.4402511922829557,"fwd":3.538340957578641,"side":"RIGHT","delta":{"df":2.57928123303941e-11,"zero":-2.7e-07,"fwd":-2.476203242451902e-07}},{"date":"2028-01-16","df":0.9325055507304485,"zero":3.4892289820677664,"fwd":3.7890594353677165,"side":"RIGHT","delta":{"df":4.799804997901447e-11,"zero":-2.6e-07,"fwd":-2.480273320060178e-07}},{"date":"2029-01-16","df":0.8977401847004675,"zero":3.589263572685017,"fwd":3.712610950789024,"side":"RIGHT","delta":{"df":6.855582768139357e-11,"zero":-2.5e-07,"fwd":-2.451899128175228e-07}},{"date":"2031-01-16","df":0.8334956479897551,"zero":3.6385485130335593,"fwd":4.356331453232822,"side":"RIGHT","delta":{"df":1.0449952014823793e-10,"zero":-2.5e-07,"fwd":1.63899192884287e-05}}]},"2/10":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000056"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000685"},{"raw":"0.0375","percent":"3.75","model":"3.74999977","err":"-0.00002319"},{"raw":"0.035","percent":"3.50","model":"3.49999999","err":"-0.00000119"},{"raw":"0.0355","percent":"3.55","model":"3.54999999","err":"-0.00000135"},{"raw":"0.0365","percent":"3.65","model":"3.64999999","err":"-0.00000141"},{"raw":"0.037","percent":"3.70","model":"3.69999997","err":"-0.00000311"}],"maximum":"0.00002319","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101484928,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-4.4580072966482476e-08}},{"date":"2026-02-16","df":0.9966793831479895,"zero":3.793881101486016,"fwd":3.700658857580694,"side":"RIGHT","delta":{"df":3.900213485508175e-13,"zero":-4e-08,"fwd":-2.4843203050295415e-07}},{"date":"2026-04-16","df":0.9907351563534527,"zero":3.7334403059870738,"fwd":3.6985379714221147,"side":"RIGHT","delta":{"df":4.366618178153203e-12,"zero":-1.8e-07,"fwd":19.531750457617925}},{"date":"2026-07-16","df":0.9816415656058403,"zero":3.7159891387054245,"fwd":3.167510355749344,"side":"RIGHT","delta":{"df":-0.00047813262207563323,"zero":9.76587514,"fwd":-9.659729023512353}},{"date":"2027-01-16","df":0.9660914648231606,"zero":3.440251171317864,"fwd":3.5383409380648567,"side":"RIGHT","delta":{"df":2.288896849833577e-10,"zero":-2.36e-06,"fwd":-2.1989987608606043e-06}},{"date":"2028-01-16","df":0.9325055511084307,"zero":3.48922896182847,"fwd":3.78905941582543,"side":"RIGHT","delta":{"df":4.259802510730992e-10,"zero":-2.28e-06,"fwd":-2.2022559775791706e-06}},{"date":"2029-01-16","df":0.8977401852402749,"zero":3.589263552678365,"fwd":3.712610931542627,"side":"RIGHT","delta":{"df":6.083632486664214e-10,"zero":-2.25e-06,"fwd":-2.1698296492900226e-06}},{"date":"2031-01-16","df":0.8334956488117594,"zero":3.638548493330889,"fwd":4.356332994633378,"side":"RIGHT","delta":{"df":9.26503873621698e-10,"zero":-2.22e-06,"fwd":0.00017052997494104716}}]},"3/-1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000672"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002726"},{"raw":"0.0349","percent":"3.49","model":"3.49000001","err":"+0.00000111"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000086"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000079"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000092"}],"maximum":"0.00002726","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811019145176,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-1.6211032516366686e-09}},{"date":"2026-02-16","df":0.9966793831476168,"zero":3.7938811019125454,"fwd":3.700658859290943,"side":"RIGHT","delta":{"df":1.7319479184152442e-14,"zero":-0.0,"fwd":-7.740710294967812e-08}},{"date":"2026-04-16","df":0.9907351563503456,"zero":3.7334403072449693,"fwd":3.503220461115413,"side":"RIGHT","delta":{"df":1.25954802143724e-12,"zero":-5e-08,"fwd":-5.7305222789239e-07}},{"date":"2026-07-16","df":0.9821196982431913,"zero":3.618330384181064,"fwd":3.244729165160843,"side":"RIGHT","delta":{"df":1.5275447573515066e-11,"zero":-3.1e-07,"fwd":-1.9378480823624145}},{"date":"2027-01-16","df":0.9661858455157936,"zero":3.4305090063129393,"fwd":3.5484567167457772,"side":"RIGHT","delta":{"df":9.43809215226965e-05,"zero":-0.97421886,"fwd":1.0115756690932898}},{"date":"2028-01-16","df":0.9325023160395534,"zero":3.4894021859416453,"fwd":3.789069937332705,"side":"RIGHT","delta":{"df":-3.234642897087525e-06,"zero":0.01732013,"fwd":0.0010499484714987517}},{"date":"2029-01-16","df":0.8977369760659147,"zero":3.5893824931513088,"fwd":3.712613733046381,"side":"RIGHT","delta":{"df":-3.208565996892787e-06,"zero":0.01189179,"fwd":0.00027798054578198617}},{"date":"2031-01-16","df":0.8334926225932989,"zero":3.6386210290706775,"fwd":4.356333160684606,"side":"RIGHT","delta":{"df":-3.0252919566153835e-06,"zero":0.00725135,"fwd":0.000187135097728941}}]},"3/1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000051"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000662"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002662"},{"raw":"0.0351","percent":"3.51","model":"3.51000001","err":"+0.00000141"},{"raw":"0.0355","percent":"3.55","model":"3.55000001","err":"+0.00000116"},{"raw":"0.0365","percent":"3.65","model":"3.65000001","err":"+0.00000107"},{"raw":"0.037","percent":"3.70","model":"3.69999999","err":"-0.00000069"}],"maximum":"0.00002662","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101950992,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":2.0263346556248507e-09}},{"date":"2026-02-16","df":0.9966793831475828,"zero":3.793881101951552,"fwd":3.7006588608390842,"side":"RIGHT","delta":{"df":-1.6764367671839864e-14,"zero":0.0,"fwd":7.740701413183615e-08}},{"date":"2026-04-16","df":0.9907351563478278,"zero":3.733440308264286,"fwd":3.503220472576457,"side":"RIGHT","delta":{"df":-1.25821575380769e-12,"zero":5e-08,"fwd":5.73052139074548e-07}},{"date":"2026-07-16","df":0.9821196982126379,"zero":3.618330390420098,"fwd":3.283484244195666,"side":"RIGHT","delta":{"df":-1.5278001086471704e-11,"zero":3.1e-07,"fwd":1.9376598211198637}},{"date":"2027-01-16","df":0.9659971020599967,"zero":3.4499924371267325,"fwd":3.528226220932536,"side":"RIGHT","delta":{"df":-9.436253427419494e-05,"zero":0.97412422,"fwd":-1.0114739122308425}},{"date":"2028-01-16","df":0.9325087846975751,"zero":3.4890558175492066,"fwd":3.7890489404707,"side":"RIGHT","delta":{"df":3.2340151246978976e-06,"zero":-0.01731671,"fwd":-0.0010497377289642174}},{"date":"2029-01-16","df":0.8977433925752524,"zero":3.58914468080261,"fwd":3.71260817396232,"side":"RIGHT","delta":{"df":3.207943340743924e-06,"zero":-0.01188944,"fwd":-0.00027792786032598826}},{"date":"2031-01-16","df":0.8334986725906427,"zero":3.6384760163286165,"fwd":4.356329429845191,"side":"RIGHT","delta":{"df":3.024705387155713e-06,"zero":-0.00724992,"fwd":-0.00018594884378941856}}]},"3/10":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.80000000","err":"-0.00000050"},{"raw":"0.0375","percent":"3.75","model":"3.74999994","err":"-0.00000615"},{"raw":"0.0365","percent":"3.65","model":"3.64999976","err":"-0.00002374"},{"raw":"0.036","percent":"3.60","model":"3.60000003","err":"+0.00000251"},{"raw":"0.0355","percent":"3.55","model":"3.55000002","err":"+0.00000232"},{"raw":"0.0365","percent":"3.65","model":"3.65000002","err":"+0.00000224"},{"raw":"0.037","percent":"3.70","model":"3.70000000","err":"+0.00000020"}],"maximum":"0.00002374","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881102113102,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":1.823732276307055e-08}},{"date":"2026-02-16","df":0.9966793831474409,"zero":3.79388110211393,"fwd":3.7006588677935603,"side":"RIGHT","delta":{"df":-1.5865087021893487e-13,"zero":2e-08,"fwd":7.728546247420809e-07}},{"date":"2026-04-16","df":0.990735156336555,"zero":3.7334403128281046,"fwd":3.503220524199788,"side":"RIGHT","delta":{"df":-1.2531087278944142e-11,"zero":5.1e-07,"fwd":5.735385233407442e-06}},{"date":"2026-07-16","df":0.9821196980750534,"zero":3.6183304185149376,"fwd":3.4577889706984557,"side":"RIGHT","delta":{"df":-1.528625004354467e-10,"zero":3.12e-06,"fwd":19.368132471398837}},{"date":"2027-01-16","df":0.9651486657927141,"zero":3.5376210567710786,"fwd":3.437239325444453,"side":"RIGHT","delta":{"df":-0.0009427988015567879,"zero":9.73698618,"fwd":-10.110163461039123}},{"date":"2028-01-16","df":0.9325378626159142,"zero":3.4874988516626333,"fwd":3.7889545586376867,"side":"RIGHT","delta":{"df":3.2311933463757825e-05,"zero":-0.1730133,"fwd":-0.010487921030311043}},{"date":"2029-01-16","df":0.8977722360780858,"zero":3.588075687352958,"fwd":3.7125831840620322,"side":"RIGHT","delta":{"df":3.205144617413058e-05,"zero":-0.11878879,"fwd":-0.0027769178891023927}},{"date":"2031-01-16","df":0.8335258685760853,"zero":3.637824167154701,"fwd":4.356313212558914,"side":"RIGHT","delta":{"df":3.0220690829807495e-05,"zero":-0.07243484,"fwd":-0.0018076774715325428}}]},"4/-1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000669"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002706"},{"raw":"0.035","percent":"3.50","model":"3.50000001","err":"+0.00000057"},{"raw":"0.0354","percent":"3.54","model":"3.54000000","err":"+0.00000033"},{"raw":"0.0365","percent":"3.65","model":"3.65000000","err":"+0.00000026"},{"raw":"0.037","percent":"3.70","model":"3.69999998","err":"-0.00000191"}],"maximum":"0.00002706","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101898307,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-3.242162094352352e-09}},{"date":"2026-02-16","df":0.9966793831476293,"zero":3.793881101898315,"fwd":3.7006588596962153,"side":"RIGHT","delta":{"df":2.9753977059954195e-14,"zero":-0.0,"fwd":-3.6879876930129285e-08}},{"date":"2026-04-16","df":0.9907351563497051,"zero":3.733440307504271,"fwd":3.5032204646817915,"side":"RIGHT","delta":{"df":6.190603585309873e-13,"zero":-3e-08,"fwd":-2.1641439751363123e-07}},{"date":"2026-07-16","df":0.9821196982338237,"zero":3.6183303860939384,"fwd":3.2643234614454877,"side":"RIGHT","delta":{"df":5.9078297809378455e-12,"zero":-1.2e-07,"fwd":0.02158154610203411}},{"date":"2027-01-16","df":0.9660904135449045,"zero":3.440359691734371,"fwd":3.5184848087722367,"side":"RIGHT","delta":{"df":-1.0510493663185017e-06,"zero":0.01084968,"fwd":-1.9856151282607648}},{"date":"2028-01-16","df":0.9326897140679522,"zero":3.4793688131009,"fwd":3.8094691642004768,"side":"RIGHT","delta":{"df":0.0001841633855017566,"zero":-0.98601715,"fwd":2.0409726352486945}},{"date":"2029-01-16","df":0.8977337363114859,"zero":3.5895025674335987,"fwd":3.7126165238630966,"side":"RIGHT","delta":{"df":-6.4483204257337334e-06,"zero":0.02389922,"fwd":0.0005570622173323159}},{"date":"2031-01-16","df":0.8334895681617125,"zero":3.638694241320823,"fwd":4.356334144720104,"side":"RIGHT","delta":{"df":-6.079723543050974e-06,"zero":0.01457258,"fwd":0.00028553864748204205}}]},"4/1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000051"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000664"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002682"},{"raw":"0.035","percent":"3.50","model":"3.50000002","err":"+0.00000197"},{"raw":"0.0356","percent":"3.56","model":"3.56000002","err":"+0.00000169"},{"raw":"0.0365","percent":"3.65","model":"3.65000002","err":"+0.00000159"},{"raw":"0.037","percent":"3.70","model":"3.70000000","err":"+0.00000031"}],"maximum":"0.00002682","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101967203,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":3.6474379072615193e-09}},{"date":"2026-02-16","df":0.9966793831475704,"zero":3.793881101965655,"fwd":3.7006588604297592,"side":"RIGHT","delta":{"df":-2.90878432451791e-14,"zero":0.0,"fwd":3.647451229937815e-08}},{"date":"2026-04-16","df":0.9907351563484705,"zero":3.733440308004085,"fwd":3.503220469006026,"side":"RIGHT","delta":{"df":-6.155076448521868e-13,"zero":2e-08,"fwd":2.160090328828801e-07}},{"date":"2026-07-16","df":0.9821196982220143,"zero":3.6183303885054334,"fwd":3.263891829633135,"side":"RIGHT","delta":{"df":-5.901612531999945e-12,"zero":1.2e-07,"fwd":-0.021581635133216537}},{"date":"2027-01-16","df":0.9660925156491511,"zero":3.440142697705425,"fwd":3.558197195809433,"side":"RIGHT","delta":{"df":1.0510548802411535e-06,"zero":-0.01084972,"fwd":1.9856235754588614}},{"date":"2028-01-16","df":0.9323214228774458,"zero":3.499089198126132,"fwd":3.768649770576255,"side":"RIGHT","delta":{"df":-0.00018412780500465242,"zero":0.98602135,"fwd":-2.0409667271734655}},{"date":"2029-01-16","df":0.8977466317125178,"zero":3.5890246306853557,"fwd":3.712605384174998,"side":"RIGHT","delta":{"df":6.447080606153399e-06,"zero":-0.02389445,"fwd":-0.0005569065925303818}},{"date":"2031-01-16","df":0.8335017264331238,"zero":3.638402818998374,"fwd":4.35632843549127,"side":"RIGHT","delta":{"df":6.078547868271222e-06,"zero":-0.01456965,"fwd":-0.00028538423588742035}}]},"4/10":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.80000000","err":"-0.00000049"},{"raw":"0.0375","percent":"3.75","model":"3.74999994","err":"-0.00000643"},{"raw":"0.0365","percent":"3.65","model":"3.64999974","err":"-0.00002573"},{"raw":"0.035","percent":"3.50","model":"3.50000008","err":"+0.00000830"},{"raw":"0.0365","percent":"3.65","model":"3.65000007","err":"+0.00000740"},{"raw":"0.0365","percent":"3.65","model":"3.65000007","err":"+0.00000714"},{"raw":"0.037","percent":"3.70","model":"3.70000011","err":"+0.00001076"}],"maximum":"0.00002573","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881102210367,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":2.7963853455048593e-08}},{"date":"2026-02-16","df":0.996679383147356,"zero":3.7938811022110017,"fwd":3.700658863542252,"side":"RIGHT","delta":{"df":-2.4347190930029683e-13,"zero":3e-08,"fwd":3.4772380530512237e-07}},{"date":"2026-04-16","df":0.9907351563432761,"zero":3.7334403101070377,"fwd":3.5032204882077327,"side":"RIGHT","delta":{"df":-5.809908110165907e-12,"zero":2.4e-07,"fwd":2.136179722000975e-06}},{"date":"2026-07-16","df":0.9821196981698517,"zero":3.61833039915707,"fwd":3.2619494413087953,"side":"RIGHT","delta":{"df":-5.806422009868584e-11,"zero":1.19e-06,"fwd":-0.21582046756720707}},{"date":"2027-01-16","df":0.9661019753957968,"zero":3.4391662017691025,"fwd":3.736907182157149,"side":"RIGHT","delta":{"df":1.0510801525920321e-05,"zero":-0.10849932,"fwd":19.856622210230455}},{"date":"2028-01-16","df":0.9306658720611786,"zero":3.58783303876121,"fwd":3.5849653528185934,"side":"RIGHT","delta":{"df":-0.0018396786212718785,"zero":9.86040541,"fwd":-20.40940850293964}},{"date":"2029-01-16","df":0.8978045997163371,"zero":3.5868762720745373,"fwd":3.7125553325885026,"side":"RIGHT","delta":{"df":6.441508442545096e-05,"zero":-0.23873032,"fwd":-0.005562065242070702}},{"date":"2031-01-16","df":0.8335563805233497,"zero":3.6370928643977383,"fwd":4.356302826052979,"side":"RIGHT","delta":{"df":6.073263809414087e-05,"zero":-0.14556511,"fwd":-0.002846328064975978}}]},"5/-1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000051"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000662"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002670"},{"raw":"0.035","percent":"3.50","model":"3.50000003","err":"+0.00000269"},{"raw":"0.0355","percent":"3.55","model":"3.55000002","err":"+0.00000238"},{"raw":"0.0364","percent":"3.64","model":"3.64000002","err":"+0.00000228"},{"raw":"0.037","percent":"3.70","model":"3.70000002","err":"+0.00000151"}],"maximum":"0.00002670","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811019834136,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":5.268496749977203e-09}},{"date":"2026-02-16","df":0.9966793831475559,"zero":3.7938811019822993,"fwd":3.7006588607458717,"side":"RIGHT","delta":{"df":-4.363176486776865e-14,"zero":0.0,"fwd":6.808575925276728e-08}},{"date":"2026-04-16","df":0.9907351563479527,"zero":3.73344030821372,"fwd":3.503220471125589,"side":"RIGHT","delta":{"df":-1.1333156635373598e-12,"zero":5e-08,"fwd":4.279653520455895e-07}},{"date":"2026-07-16","df":0.9821196982163092,"zero":3.618330389670419,"fwd":3.264106770265931,"side":"RIGHT","delta":{"df":-1.1606715588641237e-11,"zero":2.4e-07,"fwd":-8.757185363528208e-05}},{"date":"2027-01-16","df":0.9660914688477426,"zero":3.4402507558721207,"fwd":3.5384238281195746,"side":"RIGHT","delta":{"df":4.253471685977672e-09,"zero":-4.391e-05,"fwd":0.00828680647302349}},{"date":"2028-01-16","df":0.9325047820390684,"zero":3.48927014215172,"fwd":3.7589829628628726,"side":"RIGHT","delta":{"df":-7.686433820541794e-07,"zero":0.00411575,"fwd":-3.007647498511723}},{"date":"2029-01-16","df":0.8980102336047158,"zero":3.579256370393157,"fwd":3.728490126645688,"side":"RIGHT","delta":{"df":0.00027004897280413775,"zero":-1.00072048,"fwd":1.5879173404764746}},{"date":"2031-01-16","df":0.8334816294539288,"zero":3.6388845269685914,"fwd":4.364270761297928,"side":"RIGHT","delta":{"df":-1.401843132675662e-05,"zero":0.03360114,"fwd":0.7939471964299116}}]},"5/1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000672"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002719"},{"raw":"0.035","percent":"3.50","model":"3.50000000","err":"-0.00000017"},{"raw":"0.0355","percent":"3.55","model":"3.55000000","err":"-0.00000037"},{"raw":"0.0366","percent":"3.66","model":"3.66000000","err":"-0.00000043"},{"raw":"0.037","percent":"3.70","model":"3.69999997","err":"-0.00000315"}],"maximum":"0.00002719","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811018618317,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-6.8896888194558414e-09}},{"date":"2026-02-16","df":0.9966793831476611,"zero":3.79388110186185,"fwd":3.700658859307154,"side":"RIGHT","delta":{"df":6.161737786669619e-14,"zero":-1e-08,"fwd":-7.578599969804145e-08}},{"date":"2026-04-16","df":0.9907351563503634,"zero":3.7334403072377778,"fwd":3.5032204624001198,"side":"RIGHT","delta":{"df":1.2773115898312426e-12,"zero":-5e-08,"fwd":-4.445815715570234e-07}},{"date":"2026-07-16","df":0.9821196982400704,"zero":3.618330384818364,"fwd":3.2641085216705834,"side":"RIGHT","delta":{"df":1.2154499628991289e-11,"zero":-2.5e-07,"fwd":8.756861160641449e-05}},{"date":"2027-01-16","df":0.9660914603414967,"zero":3.4402516339468185,"fwd":3.5382580829446604,"side":"RIGHT","delta":{"df":-4.2527741328513e-09,"zero":4.39e-05,"fwd":-0.008287711018395427}},{"date":"2028-01-16","df":0.9325063194115136,"zero":3.4891878225700634,"fwd":3.819139155960681,"side":"RIGHT","delta":{"df":7.687290631830379e-07,"zero":-0.00411621,"fwd":3.007971811269128}},{"date":"2029-01-16","df":0.8974701877640242,"zero":3.5992718590526067,"fwd":3.696730288204867,"side":"RIGHT","delta":{"df":-0.00026999686788742316,"zero":1.00082838,"fwd":-1.5880665036056119}},{"date":"2031-01-16","df":0.8335096643882937,"zero":3.638212555977799,"fwd":4.348391071063505,"side":"RIGHT","delta":{"df":1.4016503038116745e-05,"zero":-0.03359596,"fwd":-0.7940218270124255}}]},"5/10":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000068"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000747"},{"raw":"0.0365","percent":"3.65","model":"3.64999970","err":"-0.00002997"},{"raw":"0.035","percent":"3.50","model":"3.49999987","err":"-0.00001335"},{"raw":"0.0355","percent":"3.55","model":"3.54999987","err":"-0.00001309"},{"raw":"0.0375","percent":"3.75","model":"3.74999987","err":"-0.00001267"},{"raw":"0.037","percent":"3.70","model":"3.69999975","err":"-0.00002528"}],"maximum":"0.00002997","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881100269107,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-1.6616215070541784e-07}},{"date":"2026-02-16","df":0.9966793831490514,"zero":3.7938811002708452,"fwd":3.7006588488794927,"side":"RIGHT","delta":{"df":1.4518386493023172e-12,"zero":-1.7e-07,"fwd":-1.1185521398004994e-06}},{"date":"2026-04-16","df":0.9907351563684451,"zero":3.7334402999173824,"fwd":3.5032204154617137,"side":"RIGHT","delta":{"df":1.9359069902691317e-11,"zero":-7.8e-07,"fwd":-5.138422176642621e-06}},{"date":"2026-07-16","df":0.9821196983729219,"zero":3.618330357690004,"fwd":3.2641164064606114,"side":"RIGHT","delta":{"df":1.4500600720168677e-10,"zero":-2.96e-06,"fwd":0.0008760476144065166}},{"date":"2027-01-16","df":0.9660914220719973,"zero":3.440255584394608,"fwd":3.537511783378737,"side":"RIGHT","delta":{"df":-4.2522273591139026e-08,"zero":0.00043894,"fwd":-0.08291766761074904}},{"date":"2028-01-16","df":0.9325132417886958,"zero":3.488817161179172,"fwd":4.090002876924566,"side":"RIGHT","delta":{"df":7.69110624532221e-06,"zero":-0.04118235,"fwd":30.094343907657617}},{"date":"2029-01-16","df":0.89504255809113,"zero":3.689395075457005,"fwd":3.5537370175317204,"side":"RIGHT","delta":{"df":-0.00269762654078165,"zero":10.01315002,"fwd":-15.887393570920283}},{"date":"2031-01-16","df":0.8336357261393523,"zero":3.6351912537355013,"fwd":4.276895444687246,"side":"RIGHT","delta":{"df":0.0001400782540967871,"zero":-0.33572618,"fwd":-7.94358446463832}}]},"6/-1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000052"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000671"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002709"},{"raw":"0.035","percent":"3.50","model":"3.50000000","err":"+0.00000048"},{"raw":"0.0355","percent":"3.55","model":"3.55000000","err":"+0.00000026"},{"raw":"0.0365","percent":"3.65","model":"3.65000000","err":"+0.00000018"},{"raw":"0.0369","percent":"3.69","model":"3.68999998","err":"-0.00000220"}],"maximum":"0.00002709","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.793881101865885,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":-6.484368597625689e-09}},{"date":"2026-02-16","df":0.9966793831476567,"zero":3.793881101866932,"fwd":3.7006588595543706,"side":"RIGHT","delta":{"df":5.717648576819556e-14,"zero":-1e-08,"fwd":-5.1064352746266195e-08}},{"date":"2026-04-16","df":0.9907351563499638,"zero":3.733440307399544,"fwd":3.5032204642481526,"side":"RIGHT","delta":{"df":8.777423232686488e-13,"zero":-4e-08,"fwd":-2.597782877700183e-07}},{"date":"2026-07-16","df":0.9821196982351492,"zero":3.6183303858232705,"fwd":3.264107632464739,"side":"RIGHT","delta":{"df":7.23332505003782e-12,"zero":-1.5e-07,"fwd":-1.3519728447874968e-06}},{"date":"2027-01-16","df":0.9660914646672368,"zero":3.4402511874134096,"fwd":3.538340953051767,"side":"RIGHT","delta":{"df":7.296596660211208e-11,"zero":-7.5e-07,"fwd":-7.003077229228438e-07}},{"date":"2028-01-16","df":0.9325055508182029,"zero":3.489228977368904,"fwd":3.789059430820548,"side":"RIGHT","delta":{"df":1.3575240931373855e-10,"zero":-7.3e-07,"fwd":-7.027441739637652e-07}},{"date":"2029-01-16","df":0.8977401848258711,"zero":3.5892635680372336,"fwd":3.6870706389380454,"side":"RIGHT","delta":{"df":1.9395951511569365e-10,"zero":-7.2e-07,"fwd":-2.5540314302877842}},{"date":"2031-01-16","df":0.8339215116394253,"zero":3.6283435689986425,"fwd":4.343561368436333,"side":"RIGHT","delta":{"df":0.00042586375416975297,"zero":-1.02049465,"fwd":-1.2769920897295783}}]},"6/1":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.79999999","err":"-0.00000051"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000664"},{"raw":"0.0365","percent":"3.65","model":"3.64999973","err":"-0.00002681"},{"raw":"0.035","percent":"3.50","model":"3.50000002","err":"+0.00000198"},{"raw":"0.0355","percent":"3.55","model":"3.55000002","err":"+0.00000170"},{"raw":"0.0365","percent":"3.65","model":"3.65000002","err":"+0.00000161"},{"raw":"0.0371","percent":"3.71","model":"3.71000000","err":"+0.00000043"}],"maximum":"0.00002681","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811019874668,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":5.673816971807355e-09}},{"date":"2026-02-16","df":0.9966793831475523,"zero":3.7938811019863654,"fwd":3.7006588605148663,"side":"RIGHT","delta":{"df":-4.718447854656915e-14,"zero":1e-08,"fwd":4.498521555262869e-08}},{"date":"2026-04-16","df":0.9907351563483219,"zero":3.7334403080642695,"fwd":3.5032204691802917,"side":"RIGHT","delta":{"df":-7.641665078494952e-13,"zero":3e-08,"fwd":2.3343562638444837e-07}},{"date":"2026-07-16","df":0.9821196982214428,"zero":3.61833038862212,"fwd":3.264107658332973,"side":"RIGHT","delta":{"df":-6.473044322774513e-12,"zero":1.3e-07,"fwd":1.2348505773474017e-06}},{"date":"2027-01-16","df":0.9660914645277756,"zero":3.4402512018095806,"fwd":3.5383409664378576,"side":"RIGHT","delta":{"df":-6.649525374768928e-11,"zero":6.9e-07,"fwd":6.38301322908319e-07}},{"date":"2028-01-16","df":0.9325055505587397,"zero":3.4892289912620207,"fwd":3.789059444255364,"side":"RIGHT","delta":{"df":-1.2371070834404918e-10,"zero":6.6e-07,"fwd":6.407374186778725e-07}},{"date":"2029-01-16","df":0.8977401844551509,"zero":3.589263581777079,"fwd":3.7381568484627232,"side":"RIGHT","delta":{"df":-1.7676071717431796e-10,"zero":6.6e-07,"fwd":2.5545895221799952}},{"date":"2031-01-16","df":0.8330699086395893,"zero":3.6487556916182036,"fwd":4.369103988920687,"side":"RIGHT","delta":{"df":-0.00042573924566624566,"zero":1.02071761,"fwd":1.2772699587057623}}]},"6/10":{"quotes":[{"raw":"0.038","percent":"3.80","model":"3.80000000","err":"-0.00000049"},{"raw":"0.0375","percent":"3.75","model":"3.74999993","err":"-0.00000650"},{"raw":"0.0365","percent":"3.65","model":"3.64999974","err":"-0.00002617"},{"raw":"0.035","percent":"3.50","model":"3.50000006","err":"+0.00000550"},{"raw":"0.0355","percent":"3.55","model":"3.55000005","err":"+0.00000510"},{"raw":"0.0365","percent":"3.65","model":"3.65000005","err":"+0.00000497"},{"raw":"0.038","percent":"3.80","model":"3.80000006","err":"+0.00000594"}],"maximum":"0.00002617","points":[{"date":"2026-01-15","df":1.0,"zero":null,"fwd":3.7938811021698395,"side":"RIGHT","delta":{"df":0.0,"zero":null,"fwd":2.391109532595692e-08}},{"date":"2026-02-16","df":0.9966793831473911,"zero":3.793881102170852,"fwd":3.7006588624236993,"side":"RIGHT","delta":{"df":-2.0838886172214188e-13,"zero":2e-08,"fwd":2.3586852471169095e-07}},{"date":"2026-04-16","df":0.9907351563450997,"zero":3.7334403093687767,"fwd":3.5032204802076965,"side":"RIGHT","delta":{"df":-3.986366792219087e-12,"zero":1.6e-07,"fwd":1.3361761030949992e-06}},{"date":"2026-07-16","df":0.9821196981912514,"zero":3.618330394787224,"fwd":3.264107719816127,"side":"RIGHT","delta":{"df":-3.666444925443102e-11,"zero":7.5e-07,"fwd":7.383165945284986e-06}},{"date":"2027-01-16","df":0.9660914641986422,"zero":3.440251235785051,"fwd":3.5383409980327607,"side":"RIGHT","delta":{"df":-3.956286409589893e-10,"zero":4.08e-06,"fwd":3.7977916367282205e-06}},{"date":"2028-01-16","df":0.9325055499464524,"zero":3.4892290240473343,"fwd":3.789059475968013,"side":"RIGHT","delta":{"df":-7.359980402910082e-10,"zero":3.94e-06,"fwd":3.8120023138077386e-06}},{"date":"2029-01-16","df":0.8977401835802093,"zero":3.589263614204665,"fwd":3.968321761014335,"side":"RIGHT","delta":{"df":-1.0517022808187448e-09,"zero":3.9e-06,"fwd":25.57108077734118}},{"date":"2031-01-16","df":0.8292438515732874,"zero":3.740720892349747,"fwd":4.484183639338413,"side":"RIGHT","delta":{"df":-0.004251796311968148,"zero":10.21723768,"fwd":12.785235000478412}}]}},"dates":{"CN.SSE":{"2026-01-31":{"days":[["2026-01-28",true],["2026-01-29",true],["2026-01-30",true],["2026-01-31",false],["2026-02-01",false],["2026-02-02",true],["2026-02-03",true],["2026-02-04",true]],"rules":{"FOLLOWING":"2026-02-02","MODIFIED_FOLLOWING":"2026-01-30","PRECEDING":"2026-01-30","UNADJUSTED":"2026-01-31"}},"2026-02-01":{"days":[["2026-01-29",true],["2026-01-30",true],["2026-01-31",false],["2026-02-01",false],["2026-02-02",true],["2026-02-03",true],["2026-02-04",true],["2026-02-05",true]],"rules":{"FOLLOWING":"2026-02-02","MODIFIED_FOLLOWING":"2026-02-02","PRECEDING":"2026-01-30","UNADJUSTED":"2026-02-01"}},"2026-03-02":{"days":[["2026-02-27",true],["2026-02-28",false],["2026-03-01",false],["2026-03-02",true],["2026-03-03",true],["2026-03-04",true],["2026-03-05",true],["2026-03-06",true]],"rules":{"FOLLOWING":"2026-03-02","MODIFIED_FOLLOWING":"2026-03-02","PRECEDING":"2026-03-02","UNADJUSTED":"2026-03-02"}},"2026-05-31":{"days":[["2026-05-28",true],["2026-05-29",true],["2026-05-30",false],["2026-05-31",false],["2026-06-01",true],["2026-06-02",true],["2026-06-03",true],["2026-06-04",true]],"rules":{"FOLLOWING":"2026-06-01","MODIFIED_FOLLOWING":"2026-05-29","PRECEDING":"2026-05-29","UNADJUSTED":"2026-05-31"}},"2026-10-31":{"days":[["2026-10-28",true],["2026-10-29",true],["2026-10-30",true],["2026-10-31",false],["2026-11-01",false],["2026-11-02",true],["2026-11-03",true],["2026-11-04",true]],"rules":{"FOLLOWING":"2026-11-02","MODIFIED_FOLLOWING":"2026-10-30","PRECEDING":"2026-10-30","UNADJUSTED":"2026-10-31"}}},"CN.IB":{"2026-01-31":{"days":[["2026-01-28",true],["2026-01-29",true],["2026-01-30",true],["2026-01-31",false],["2026-02-01",false],["2026-02-02",true],["2026-02-03",true],["2026-02-04",true]],"rules":{"FOLLOWING":"2026-02-02","MODIFIED_FOLLOWING":"2026-01-30","PRECEDING":"2026-01-30","UNADJUSTED":"2026-01-31"}},"2026-02-01":{"days":[["2026-01-29",true],["2026-01-30",true],["2026-01-31",false],["2026-02-01",false],["2026-02-02",true],["2026-02-03",true],["2026-02-04",true],["2026-02-05",true]],"rules":{"FOLLOWING":"2026-02-02","MODIFIED_FOLLOWING":"2026-02-02","PRECEDING":"2026-01-30","UNADJUSTED":"2026-02-01"}},"2026-03-02":{"days":[["2026-02-27",true],["2026-02-28",true],["2026-03-01",false],["2026-03-02",true],["2026-03-03",true],["2026-03-04",true],["2026-03-05",true],["2026-03-06",true]],"rules":{"FOLLOWING":"2026-03-02","MODIFIED_FOLLOWING":"2026-03-02","PRECEDING":"2026-03-02","UNADJUSTED":"2026-03-02"}},"2026-05-31":{"days":[["2026-05-28",true],["2026-05-29",true],["2026-05-30",false],["2026-05-31",false],["2026-06-01",true],["2026-06-02",true],["2026-06-03",true],["2026-06-04",true]],"rules":{"FOLLOWING":"2026-06-01","MODIFIED_FOLLOWING":"2026-05-29","PRECEDING":"2026-05-29","UNADJUSTED":"2026-05-31"}},"2026-10-31":{"days":[["2026-10-28",true],["2026-10-29",true],["2026-10-30",true],["2026-10-31",false],["2026-11-01",false],["2026-11-02",true],["2026-11-03",true],["2026-11-04",true]],"rules":{"FOLLOWING":"2026-11-02","MODIFIED_FOLLOWING":"2026-10-30","PRECEDING":"2026-10-30","UNADJUSTED":"2026-10-31"}}}},"options":{"15":[{"spot":70,"PV":0.05250657718671202,"d_STRIKE":-0.00987681840327232,"d_div":-1.040188417513944,"d_rate":0.9876818403272326,"d_spot":0.014859834535913493,"d_vol":2.6235956879845777},{"spot":75,"PV":0.18818836008752263,"d_STRIKE":-0.03053373245509371,"d_div":-3.241561605596898,"d_rate":3.053373245509376,"d_spot":0.04322082140795864,"d_vol":6.865246628571271},{"spot":80,"PV":0.5313646140437049,"d_STRIKE":-0.0741871967022406,"d_div":-7.950084284267744,"d_rate":7.418719670224037,"d_spot":0.09937605355334683,"d_vol":13.934452109407589},{"spot":85,"PV":1.238093457949541,"d_STRIKE":-0.14813746822539237,"d_div":-16.051840280488722,"d_rate":14.813746822539178,"d_spot":0.18884517977045553,"d_vol":22.88688172639367},{"spot":90,"PV":2.4690067888133336,"d_STRIKE":-0.25207358272699476,"d_div":-27.67636506151269,"d_rate":25.20735827269936,"d_spot":0.30751516735014117,"d_vol":31.456961076404525},{"spot":95,"PV":4.340503962405772,"d_STRIKE":-0.37685911298842856,"d_div":-42.026415261248445,"d_rate":37.68591129884267,"d_spot":0.4423833185394573,"d_vol":37.18261377563534},{"spot":100,"PV":6.891828068668071,"d_STRIKE":-0.5077898900824823,"d_div":-57.67081707691613,"d_rate":50.778989008248054,"d_spot":0.5767081707691611,"d_vol":38.64273349269768},{"spot":105,"PV":10.08245499853967,"d_STRIKE":-0.6301617450819327,"d_div":-73.09862950673411,"d_rate":63.016174508194446,"d_spot":0.6961774238736582,"d_vol":35.96220897989523},{"spot":110,"PV":13.81484741651622,"d_STRIKE":-0.7337276639911965,"d_div":-87.18761381563819,"d_rate":73.37276639912199,"d_spot":0.7926146710512563,"d_vol":30.42752038647384},{"spot":115,"PV":17.966858478657137,"d_STRIKE":-0.814134146644514,"d_div":-99.38027314311172,"d_rate":81.41341466445458,"d_spot":0.8641762882009718,"d_vol":23.706961523650936},{"spot":120,"PV":22.419496261443598,"d_STRIKE":-0.8720623529317657,"d_div":-109.62573155462404,"d_rate":87.20623529318043,"d_spot":0.9135477629552006,"d_vol":17.193468638105514},{"spot":125,"PV":27.07338598601898,"d_STRIKE":-0.9111846231288313,"d_div":-118.19184829890642,"d_rate":91.1184623128874,"d_spot":0.9455347863912514,"d_vol":11.711234602261603},{"spot":130,"PV":31.854262514403594,"d_STRIKE":-0.9361358060516374,"d_div":-125.46784311957204,"d_rate":93.61358060516845,"d_spot":0.9651372547659383,"d_vol":7.55104196456109}],"20":[{"spot":70,"PV":0.3106018508353535,"d_STRIKE":-0.03616070545845728,"d_div":-3.9266723966810826,"d_rate":3.6160705458457296,"d_spot":0.056095319952586896,"d_vol":7.888746547370407},{"spot":75,"PV":0.7088143831013436,"d_STRIKE":-0.07292853168833031,"d_div":-8.001667551934357,"d_rate":7.2928531688330125,"d_spot":0.1066889006924581,"d_vol":13.753103451496818},{"spot":80,"PV":1.4124248822532754,"d_STRIKE":-0.1283542157714615,"d_div":-14.247846459399378,"d_rate":12.8354215771461,"d_spot":0.17809808074249225,"d_vol":20.769895635509187},{"spot":85,"PV":2.5197634532749142,"d_STRIKE":-0.20206756211552426,"d_div":-22.726519664827254,"d_rate":20.206756211552342,"d_spot":0.267370819586203,"d_vol":27.82230377971336},{"spot":90,"PV":4.105435300535657,"d_STRIKE":-0.29032219132617404,"d_div":-33.137654433152925,"d_rate":29.03221913261727,"d_spot":0.3681961603683658,"d_vol":33.692024301145295},{"spot":95,"PV":6.207805032815079,"d_STRIKE":-0.3870024722181762,"d_div":-44.9080522546325,"d_rate":38.70024722181742,"d_spot":0.4727163395224473,"d_vol":37.45496790255568},{"spot":100,"PV":8.826214515239677,"d_STRIKE":-0.48522276677425674,"d_div":-57.34849119266508,"d_rate":48.522276677425424,"d_spot":0.573484911926651,"d_vol":38.70694879888526},{"spot":105,"PV":11.926650020012062,"d_STRIKE":-0.5787341733959342,"d_div":-69.80006735960609,"d_rate":57.87341733959404,"d_spot":0.6647625462819631,"d_vol":37.57159739775085},{"spot":110,"PV":15.452239464917303,"d_STRIKE":-0.6629610745620609,"d_div":-81.74834692112498,"d_rate":66.29610745620766,"d_spot":0.7431667901920455,"d_vol":34.550581764360714},{"spot":115,"PV":19.334752506835912,"d_STRIKE":-0.7352676776552745,"d_div":-92.86152027236575,"d_rate":73.52676776552981,"d_spot":0.8074914806292675,"d_vol":30.318226873590707},{"spot":120,"PV":23.50439087607412,"d_STRIKE":-0.7947951289013772,"d_div":-102.98390376621488,"d_rate":79.4795128901408,"d_spot":0.8581991980517905,"d_vol":25.542835863642093},{"spot":125,"PV":27.896616541872646,"d_STRIKE":-0.8420765099533185,"d_div":-112.10426753720806,"d_rate":84.20765099533541,"d_spot":0.8968341402976646,"d_vol":20.76623425772409},{"spot":130,"PV":32.45593577121452,"d_STRIKE":-0.8784445249434745,"d_div":-120.30038826556594,"d_rate":87.84445249435142,"d_spot":0.9253876020428151,"d_vol":16.365860182434798}],"25":[{"spot":70,"PV":0.8390354105689938,"d_STRIKE":-0.0684565689330256,"d_div":-7.684692303871535,"d_rate":6.845656893302541,"d_spot":0.10978131862673621,"d_vol":13.10158633468927},{"spot":75,"PV":1.5337335641674041,"d_STRIKE":-0.11246542094880596,"d_div":-12.780275659047959,"d_rate":11.246542094880555,"d_spot":0.17040367545397278,"d_vol":18.93363488624362},{"spot":80,"PV":2.5638024742330927,"d_STRIKE":-0.16907573092738207,"d_div":-19.471375566971222,"d_rate":16.907573092738133,"d_spot":0.2433921945871404,"d_vol":24.937999880683464},{"spot":85,"PV":3.9818005754304227,"d_STRIKE":-0.2363032504938838,"d_div":-27.612125624818695,"d_rate":23.630325049388265,"d_spot":0.32484853676257275,"d_vol":30.398517227980907},{"spot":90,"PV":5.818702260315334,"d_STRIKE":-0.3109642975543026,"d_div":-36.91513201574543,"d_rate":31.096429755430098,"d_spot":0.4101681335082826,"d_vol":34.715480655312525},{"spot":95,"PV":8.082561231296367,"d_STRIKE":-0.38935691618537277,"d_div":-47.01825284983348,"d_rate":38.935691618537106,"d_spot":0.49492897736666813,"d_vol":37.51297650392106},{"spot":100,"PV":10.760839211371117,"d_STRIKE":-0.46779395828752257,"d_div":-57.540235040123136,"d_rate":46.77939582875201,"d_spot":0.5754023504012314,"d_vol":38.666178459426305},{"spot":105,"PV":13.825000476499001,"d_STRIKE":-0.543136165237817,"d_div":-68.13861700028095,"d_rate":54.31361652378194,"d_spot":0.6489392095264852,"d_vol":38.27057835690411},{"spot":110,"PV":17.235944846332245,"d_STRIKE":-0.6129846695979826,"d_div":-78.5344118061315,"d_rate":61.29846695979926,"d_spot":0.7139491982375591,"d_vol":36.576142328430116},{"spot":115,"PV":20.949184329684226,"d_STRIKE":-0.6757994577039446,"d_div":-88.52913010008035,"d_rate":67.57994577039615,"d_spot":0.7698185226093942,"d_vol":33.91230102430856},{"spot":120,"PV":24.919113438475836,"d_STRIKE":-0.7308401383710494,"d_div":-98.00312727558313,"d_rate":73.08401383710729,"d_spot":0.8166927272965258,"d_vol":30.621786594274347},{"spot":125,"PV":29.102119427774266,"d_STRIKE":-0.7779586333623673,"d_div":-106.89798276401382,"d_rate":77.79586333623958,"d_spot":0.8551838621121104,"d_vol":27.020513968650505},{"spot":130,"PV":33.458557064573185,"d_STRIKE":-0.8175103304465314,"d_div":-115.20959010922962,"d_rate":81.75103304465642,"d_spot":0.886227616224843,"d_vol":23.365098958912338}]}};
+const pages=['Curve Lab','金融日期','期权试算','Product Builder','功能全景'];
+let page=3, idx=3,scenario='3/1', metric='zero',view=0,help=false,cal='CN.SSE',day='2026-01-31',rule='MODIFIED_FOLLOWING', vol=20,spot=6,optionMetric='PV';
+const $=id=>document.getElementById(id),tenors=['1M','3M','6M','1Y','2Y','3Y','5Y'];
+const title=i=>tenors[i]+' '+(i<3?'DEP':'OIS'), metrics={zero:'零率',df:'折现因子',fwd:'单日远期'};
+const ruleNames={FOLLOWING:'顺延',MODIFIED_FOLLOWING:'修正顺延',PRECEDING:'提前',UNADJUSTED:'不调整'};
+const stat=(label,value,note,color='')=>'<div><div class="caption">'+label+'</div><div class="value '+color+'">'+value+'</div><div class="small">'+note+'</div></div>';
+const kv=rows=>'<dl>'+rows.map(([key,v])=>'<div><dt>'+key+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>';
+const box=(title,body,action='')=>'<section class="panel"><div class="toolbar"><h2>'+title+'</h2>'+action+'</div><div class="pad">'+body+'</div></section>';
+const intro=(label,h,ops)=>'<div class="head"><div><div class="eyebrow">'+label+'</div><h1>'+h+'</h1></div><div class="action">'+ops+'</div></div>';
+const select=(label,values,chosen,js)=>'<label class="field">'+label+'<select onchange="'+js+';paint()">'+values.map(([v,l])=>'<option value="'+v+'" '+(String(v)===String(chosen)?'selected':'')+'>'+l+'</option>').join('')+'</select></label>';
+const btn=(s,run,kind='')=>'<button class="'+kind+'" onclick="'+run+'">'+s+'</button>';
+const set=(items,value,js)=>'<div class="set">'+items.map(([k,v])=>btn(v,js+"='"+k+"';paint()",value===k?'active':'')).join('')+'</div>';
+const table=(cols,rows)=>'<div class="scroller"><table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+const tr=(i,selected,run,cells)=>'<tr data-i="'+i+'" class="'+(selected?'chosen':'')+'" onclick="'+run+'">'+cells.map((v,k)=>'<td>'+(k===0?'<button>'+v+'</button>':v)+'</td>').join('')+'</tr>';
+const num=(n,d=6)=>n==null?'—':n.toFixed(d);
+const signed=(n,d=6)=>n==null?'—':(n>0?'+':'')+n.toFixed(d);
+function saveAs(name,content,type){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+function csv(name,rows){saveAs(name,'\uFEFF'+rows.map(row=>row.join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function plot(series,base,focus,unit,act,desc){
+ const w=880,h=248, ys=series.concat(base).map(o=>o.y),min=Math.min(...ys),max=Math.max(...ys),span=(max-min)||1;
+ const x=v=>104+730*(v-series[0].x)/(series.at(-1).x-series[0].x),y=v=>204-(v-min)*164/span;
+ let markup='';
+ for(let j=0;j<5;j++){const yy=40+j*41;markup+='<path stroke="#303a45" d="M98 '+yy+' H854"/><text x="88" y="'+(yy+4)+'" fill="#a1afbe" text-anchor="end">'+num(max-span*j/4,unit==='%'?4:5)+unit+'</text>'}
+ const line=(a,color,extra='')=>'<polyline fill="none" stroke-width="2.3" stroke="'+color+'" '+extra+' points="'+a.map(v=>x(v.x)+','+y(v.y)).join(' ')+'"/>';
+ if(base.length)markup+=line(base,'#75c6ef','stroke-dasharray="6 4"');
+ markup+=line(series,'#edbc41');
+ const f=series.find(o=>o.id===focus);
+ if(f){const xx=x(f.x),tx=Math.max(156,Math.min(793,xx));markup+='<path d="M'+xx+' 30 V212" stroke="#8a793e" stroke-dasharray="3 3"/><rect x="'+(tx-60)+'" y="3" width="120" height="23" rx="3" fill="#3a301a"/><text x="'+tx+'" y="19" text-anchor="middle" fill="#ffda75">'+num(f.y,6)+unit+'</text>'}
+ series.forEach((v,i)=>{
+  let xx=x(v.x),yy=y(v.y);
+  const is=v.id===focus;
+  if(base.length)markup+='<circle cx="'+xx+'" cy="'+y(base[i].y)+'" r="4" fill="#161b22" stroke="#75c6ef" stroke-width="2"/>';
+  markup+='<g tabindex="0" role="button" aria-label="'+v.label+' '+num(v.y,6)+unit+'" onclick="'+act+'('+v.id+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.dispatchEvent(new MouseEvent(\'click\'))}"><title>'+v.label+' · '+num(v.y,8)+unit+'</title><circle cx="'+xx+'" cy="'+yy+'" r="13" fill="transparent"/><circle cx="'+xx+'" cy="'+yy+'" r="'+(is?6:4)+'" stroke="#161b22" stroke-width="1.5" fill="#edbc41"/></g>';
+  if(!v.hide)markup+='<text x="'+xx+'" y="231" fill="'+(is?'#edbc41':'#a1afbe')+'" text-anchor="middle">'+v.label+'</text>'
+ });
+ return '<div class="chart"><svg role="group" aria-label="'+desc+'" viewBox="0 0 '+w+' '+h+'">'+markup+'</svg></div>'
+}
+function choose(i){idx=i;paint()}
+function changeScenario(shift){const next=shift===0?'base':idx+'/'+shift;if(draftKey===scenario){draftKey=next;draftIdx=idx}scenario=next;paint();$('announcement').textContent='已载入 '+scenarioLabel()}
+function scenarioLabel(key=scenario){if(key==='base')return '基准 A';const [k,b]=key.split('/');return title(+k)+' '+(+b>0?'+':'')+b+' bp'}
+function exportDraft(){const data=JSON.parse(JSON.stringify(DB.draft));data.instruments.forEach((q,i)=>q.raw_quote=DB.curves[scenario].quotes[i].raw);saveAs('curve-input.json',JSON.stringify(data,null,2),'application/json')}
+function exportFit(){csv('usd-fit.csv',[['instrument_id','maturity','type','market_decimal','model_percent','residual_bp'],...DB.curves[scenario].quotes.map((q,i)=>[DB.draft.instruments[i].instrument_id,DB.draft.instruments[i].maturity_date,DB.draft.instruments[i].instrument_type,q.raw,q.model,q.err])])}
+function exportNodes(){csv('usd-nodes.csv',[['node_date','side','discount_factor','zero_pct','forward_1d_pct','delta_zero_bp','delta_discount_factor','delta_forward_1d_bp'],...DB.curves[scenario].points.map(p=>[p.date,p.side,p.df,p.zero,p.fwd,p.delta.zero,p.delta.df,p.delta.fwd])])}
+let difference=false;
+const blue=s=>'<span class="blue">'+s+'</span>',gold=s=>'<span class="gold">'+s+'</span>';
+const legend=items=>'<div class="legend">'+items.map(t=>'<span>'+t+'</span>').join('')+'</div>';
+const hint=(heading,s)=>'<div class="hint gap"><b>'+heading+'</b>'+s+'</div>';
+const line=(a,b)=>'<div class="line">'+a+b+'</div>';
+const aside=(left,right)=>'<div class="layout"><div class="stack">'+left+'</div><div class="stack right">'+right+'</div></div>';
+const report=(h,buttons,graph,notes)=>'<section class="panel"><div class="toolbar"><h2>'+h+'</h2>'+buttons+'</div>'+graph+legend(notes)+'</section>';
+const grid=(title,actions,t)=>'<section class="panel"><div class="toolbar">'+title+actions+'</div>'+t+'</section>';
+const tag=(s,color='good')=>'<span class="tag '+color+'">'+s+'</span>';
+const node=(run,i)=>run.points.find(p=>p.date===DB.draft.instruments[i].maturity_date);
+let editing=false,draftKey='3/1',draftIdx=3;
+function previewDraft(i,shift){
+ draftIdx=i;draftKey=shift===0?'base':i+'/'+shift;paint();
+ $('announcement').textContent='草稿已更新为 '+scenarioLabel(draftKey)+'，尚未载入结果'
+}
+function editQuotes(on,apply=false){
+ if(apply){scenario=draftKey;idx=draftIdx;view=0;difference=false}
+ editing=on;paint();window.scrollTo(0,0);
+}
+function buildPage(){
+ const a=DB.curves.base,preview=DB.curves[draftKey];
+ const i=draftIdx,ref=DB.draft.instruments[i],q=preview.quotes[i];
+ const pending=scenario!==draftKey;
+ const heading=intro('Curve Lab　/　Build　/　SINGLE　·　2026-01-15','USD 报价编辑',btn('返回已算结果','editQuotes(false)')+btn('载入试算结果','editQuotes(false,true)','primary'));
+ const summary='<div class="stats">'+stat('工具数量','7 / 7','3 笔存款 · 4 笔 OIS')+stat('相对基准 A 变动',draftKey==='base'?'0':'1',scenarioLabel(draftKey),'gold')+stat('估值日','2026-01-15','USD · 折现')+stat('试算状态',pending?'待载入':'已载入','当前结果　'+scenarioLabel(),pending?'gold':'good')+'</div>';
+ const inputs=table(['工具','到期日','基准 %','草稿报价 %','变动 bp','原始小数'],a.quotes.map((o,j)=>{
+  const js='draftIdx='+j+';paint()';
+  const opts=[0,-1,1,10].map(shift=>{
+   const key=shift?j+'/'+shift:'base';
+   return '<option value="'+shift+'" '+((shift?draftKey===key:draftKey.split('/')[0]!==String(j))?'selected':'')+'>'+DB.curves[key].quotes[j].percent+'　'+(shift===0?'基准':signed(shift,0)+' bp')+'</option>'
+  });
+  const field='<select aria-label="'+title(j)+' 报价" onclick="event.stopPropagation()" onchange="previewDraft('+j+',+this.value)">'+opts.join('')+'</select>';
+  const shift=preview.quotes[j].raw!==o.raw?gold(signed(+draftKey.split('/')[1],0)):'—';
+  return tr(j,i===j,js,[title(j),DB.draft.instruments[j].maturity_date,o.percent,field,shift,preview.quotes[j].raw])
+ }));
+ const main=grid('<h2>市场报价</h2>',tag('USD · DISCOUNT','blue'),inputs+'<div class="pad"><div class="line"><span class="small">固定 7 笔合约 · 每次只改基准 A 的一笔。更换改价合约会还原上一笔。</span>'+btn('全部还原为 A','previewDraft(draftIdx,0)')+'</div></div>')+
+ box('输入检查',line(tag('7 个唯一到期日'),' <span class="small">测试来源　usd-demo-20260115</span>')+hint('原型范围','仅提供 22 组已计算的报价组合。这里可以核对报价和单位。正式版将增加任意值输入、文件预览、冲突定位与服务端检查。'));
+ const details=box(title(i)+' · 合约详情',kv([['工具类型',ref.instrument_type],['交易日',ref.trade_date],['起息日',ref.start_date],['到期日',ref.maturity_date],['计息基础',ref.terms.day_basis||ref.terms.fixed_day_basis],['来源',ref.source]])+'<div class="kpi gap">'+line('<span class="small">基准 A</span>','<span class="small">草稿</span>')+line('<span class="big">'+a.quotes[i].percent+'%</span>','→ <span class="big gold">'+q.percent+'%</span>')+'</div>'+kv([['原始小数',q.raw],['工具 ID','<details><summary>…'+ref.instrument_id.slice(-8)+'</summary>'+ref.instrument_id+'</details>']]));
+ const previewState=box('结果与草稿',kv([['已算结果',scenarioLabel()],['编辑中的草稿',scenarioLabel(draftKey)]])+hint(pending?'结果尚未同步':'结果已对应草稿','返回时保留本次编辑。载入结果后，进入曲线页核对回价和节点。刷新浏览器会恢复初始样本。'));
+ return heading+summary+aside(main,details+previewState)
+}
+
+function curvePage(){
+ if(editing)return buildPage();
+ const a=DB.curves.base,b=DB.curves[scenario],p=node(b,idx),q=b.quotes[idx],orig=a.quotes[idx],pa=node(a,idx);
+ const unit=metric==='df'?'':'%',du=metric==='df'?'':' bp',digits=metric==='df'?9:6;
+ const heading=intro('Curve Lab　/　Runs　/　SINGLE　·　2026-01-15','USD 折现曲线',btn(draftKey===scenario?'编辑报价':'编辑报价 · 有待载入草稿','editQuotes(true)','primary')+btn('下载输入 JSON','exportDraft()')+btn('回价 CSV','exportFit()')+btn('节点 CSV','exportNodes()'));
+ const n=b.quotes.filter(o=>Math.abs(+o.err)<=.01).length;
+ const stats='<div class="stats">'+stat('逐笔回价合格',n+' / 7','示例阈值 ±0.01 bp','good')+stat('最大绝对误差 · bp',b.maximum,'同次求解 · EXACT')+stat(title(idx)+' · 市场报价',q.percent+'%', '基准 A　'+orig.percent+'%')+stat(tenors[idx]+' · '+metrics[metric]+'变化'+(du?' · bp':''),signed(p.delta[metric],digits),'按同日节点匹配 · '+p.side,'gold')+'</div>';
+ const getPoints=r=>r.quotes.map((o,i)=>{const x=node(r,i);return {x:Date.parse(x.date),y:difference?x.delta[metric]:x[metric],label:tenors[i],id:i,hide:i===1&&idx!==1||i===0&&idx===1}});
+ const caption=difference?gold('━　相对 A 的变化'+du):gold('━　'+(scenario==='base'?'基准 A':'当前 B'));
+ const chart=report(metrics[metric]+(difference?'变化'+(du?' · bp':''):'对比'),'<div class="action">'+set(Object.entries(metrics),metric,'metric')+btn(difference?'查看绝对值':'查看差值','difference=!difference;paint()',difference?'active':'')+'</div>',plot(getPoints(b),difference||scenario==='base'?[]:getPoints(a),idx,difference?'':unit,'choose','七个合约到期日的'+metrics[metric]),[caption,...(!difference&&scenario!=='base'?[blue('┄　基准 A')]:[]),scenario==='base'?'未改动报价':'变更项　'+scenarioLabel(),'按实际日期绘制 · 点击节点查看详情']);
+ const fit=()=>table(['工具','到期日','市场 %','模型 %','误差 bp','判定'],b.quotes.map((x,i)=>tr(i,i===idx,'choose('+i+')',[title(i),DB.draft.instruments[i].maturity_date,x.percent,x.model,x.err,Math.abs(+x.err)<=.01?'<span class="good">合格</span>':'超限'])));
+ const nodes=()=>table(['节点','日期','基准 A'+unit,'当前'+unit,'差值'+du,'取值侧'],b.points.map(x=>{
+   const i=DB.draft.instruments.findIndex(o=>o.maturity_date===x.date),z=a.points.find(t=>t.date===x.date&&t.side===x.side);
+   const cells=[i<0?'锚点':tenors[i],x.date,num(z[metric],digits),num(x[metric],digits),signed(x.delta[metric],digits),x.side];
+   return i<0?'<tr>'+cells.map(s=>'<td>'+s+'</td>').join('')+'</tr>':tr(i,i===idx,'choose('+i+')',cells)
+ }));
+ const changes=()=>table(['工具','基准 A %','当前 %','变化 bp','原始小数','来源'],b.quotes.map((x,i)=>tr(i,i===idx,'choose('+i+')',[title(i),a.quotes[i].percent,x.percent,signed((+x.percent-a.quotes[i].percent)*100,2),x.raw,DB.draft.instruments[i].source])));
+ const tabs='<div class="tabbar">'+['逐笔回价','节点变化','输入差异'].map((s,i)=>btn(s,'view='+i+';paint()',i===view?'on':'')).join('')+'</div>';
+ const results=grid(tabs,'<span class="small">'+['模型 − 市场 · bp','8 个节点含估值日','当前与基准 A 比较'][view]+'</span>',[fit,nodes,changes][view]());
+ const form=select('当前选中合约',tenors.map((t,i)=>[i,title(i)]),idx,'idx=+this.value')+'<div class="kpi space">'+line('<span class="small">基准 A</span>','<span class="small">当前报价</span>')+line('<span class="big">'+orig.percent+'%</span>', '<span class="muted">→</span><span class="big gold">'+q.percent+'%</span>')+'</div><div class="line">'+[-1,1,10].map(d=>btn((d>0?'+':'−')+Math.abs(d)+' bp','changeScenario('+d+')',scenario===idx+'/'+d?'primary':'')).join('')+btn('还原 A','changeScenario(0)',scenario==='base'?'active':'')+'</div><p class="small gap">选择幅度即载入场景。每次只改基准 A 的一笔报价，连续选择不会累加。</p>';
+ const entry=box('改价试算',form,tag(scenarioLabel(),'gold'));
+ const details=kv([['节点日期',p.date],['报价小数',q.raw],['零率',num(p.zero)+'%'],['折现因子',num(p.df,9)],['单日远期',num(p.fwd)+'%'],['回价误差',q.err+' bp']]);
+ const rules=hint('如何读回价','误差按模型值减市场报价计算，乘 10,000 转成 bp。合格阈值仅用于此示例。')+hint('如何读曲线','以实际到期日匹配唯一样本节点。连线只辅助读数。折现因子差为绝对值，零率和单日远期差为 bp。锚点不显示零率。')+hint('如何读状态','示例仅检查拟合。正式版还需独立判断归档与发布条件。');
+ const info=box(title(idx)+' · '+(help?'规则':'详情'),help?rules:details+hint('同日节点 · '+metrics[metric],'<span class="mono">'+blue(num(pa[metric],digits)+unit)+' → '+gold(num(p[metric],digits)+unit)+'</span><br>变化　'+signed(p.delta[metric],digits)+du),btn(help?'查看详情':'查看规则','help=!help;paint()'));
+ return heading+stats+aside(chart+results,entry+info);
+}
+const offset=(from,to)=>(Date.parse(to)-Date.parse(from))/86400000;
+const weekday=x=>'周'+'日一二三四五六'[new Date(x).getUTCDay()];
+function exportDates(){csv('adjustments.csv',[['calendar','input','convention','adjusted','calendar_days'],...Object.entries(DB.dates[cal][day].rules).map(([k,d])=>[cal,day,k,d,offset(day,d)])])}
+function datePage(){
+ const sample=DB.dates[cal][day],out=sample.rules[rule],raw=sample.days.find(x=>x[0]===day)[1],cross=day.slice(0,7)!==sample.rules.FOLLOWING.slice(0,7);
+ const explain=rule==='UNADJUSTED'?'保留原始日期，即使当天休市也不移动。':raw?'输入日本身是营业日，结果保持不变。':rule==='FOLLOWING'?'从输入日向后查找首个营业日，允许跨月。':rule==='PRECEDING'?'从输入日向前查找最近的营业日。':cross?'顺延会到 '+sample.rules.FOLLOWING+'，跨出原月份。改为从输入日向前寻找最近的营业日。':'顺延日期仍在同月，采用顺延结果。';
+ const heading=intro('工具　/　Dates　/　DAL Adjust','营业日调整',btn('导出比较 CSV','exportDates()'));
+ const stats='<div class="stats">'+stat('原始日期',day,weekday(day)+' · '+(raw?'营业':'休市'),'blue')+stat(ruleNames[rule]+'结果',out,weekday(out)+' · '+rule,'gold')+stat('移动天数',signed(offset(day,out),0),'自然日 · 相对原始日')+stat('日历',cal,'DAL · Is_BizDay')+'</div>';
+ const fields=select('选择日历',Object.keys(DB.dates).map(k=>[k,k]),cal,'cal=this.value')+select('原始日期',Object.keys(DB.dates[cal]).map(k=>[k,k+'　'+weekday(k)]),day,'day=this.value')+select('营业日规则',Object.entries(ruleNames),rule,'rule=this.value');
+ const timeline='<div class="days">'+sample.days.map(([dt,biz])=>'<div class="day '+(biz?'':'rest ')+(dt===day?'from ':'')+(dt===out?'to':'')+'"><span class="small">'+weekday(dt)+'</span><span class="big">'+dt.slice(5)+'</span><span class="small">'+(biz?'营业':'休市')+'</span><div>'+(dt===day&&out===day?'原日＝结果':dt===day?'原始日':dt===out?'结果日':'　')+'</div></div>').join('')+'</div>';
+ const days=box('日期时间线',line(blue('原始日　'+day),gold(ruleNames[rule]+'　'+out))+timeline+hint(ruleNames[rule]+'的判断依据',explain),tag(cal,'blue'));
+ const compare=grid('<h2>规则比较</h2>','<span class="small">选取一行查看调整过程</span>',table(['规则','DAL 枚举','调整结果','星期','移动天数'],Object.entries(ruleNames).map(([k,v],i)=>tr(i,rule===k,"rule='"+k+"';paint()",[v,k,sample.rules[k],weekday(sample.rules[k]),signed(offset(day,sample.rules[k]),0)]))));
+ const form=box('调整条件','<div class="stack">'+fields+'</div>',tag('40 组样本','gold'));
+ const source=box('数据来源',kv([['版本','DAL 2026.9.5'],['日历版本','未提供'],['完整覆盖区间','未验证']])+hint('样本范围','两类日历各取五个输入日、四条调整规则。营业状态和结果来自本机 DAL，判断依据由页面说明。'));
+ return heading+stats+aside(days+compare,form+source)
+}
+const optionNames={PV:'单位现值',d_spot:'Delta',d_vol:'Vega'};
+function chooseSpot(i){spot=i;paint()}
+function exportOptions(){const cols=['spot','PV','d_spot','d_vol','d_rate','d_div','d_STRIKE'];csv('call-scan.csv',[['vol_decimal',...cols],...DB.options[vol].map(r=>[vol/100,...cols.map(c=>r[c])])])}
+function optionsPage(){
+ const now=DB.options[vol],s=now[spot],anchor=DB.options[20][spot];
+ const heading=intro('工具　/　Option Pricer　/　2026-01-15','欧式看涨期权',btn('导出当前扫描 CSV','exportOptions()'));
+ const stats='<div class="stats">'+stat('单位现值 · PV',num(s.PV),'现价 '+s.spot+' · 行权价 100','gold')+stat('Delta',num(s.d_spot),'∂PV / ∂现价')+stat('Vega',num(s.d_vol),'∂PV / ∂波动率 · 每 1.0')+stat('现值变化',signed(s.PV-anchor.PV),'相对同现价、20% 波动率','blue')+'</div>';
+ const pts=v=>DB.options[v].map((r,i)=>({x:r.spot,y:r[optionMetric],label:r.spot,id:i}));
+ const chart=report('现价扫描',set(Object.entries(optionNames),optionMetric,'optionMetric'),plot(pts(vol),vol===20?[]:pts(20),spot,'','chooseSpot',optionNames[optionMetric]+'随现价变化'),[gold('━　波动率 '+vol+'%'),...(vol===20?[]:[blue('┄　20% 基准')]),'横轴为现价 · 点击样本点核对敏感度']);
+ const scan=grid('<h2>逐点估值</h2>','<span class="small">13 个试算点 · 导数按原始参数单位</span>',table(['现价','PV','d_spot','d_vol','d_rate','d_div','d_STRIKE'],now.map((r,i)=>tr(i,i===spot,'chooseSpot('+i+')',[r.spot,...['PV','d_spot','d_vol','d_rate','d_div','d_STRIKE'].map(c=>num(r[c]))]))));
+ const form=box('市场参数',select('现价',now.map((r,i)=>[i,r.spot]),spot,'spot=+this.value')+'<div class="small gap">年化波动率</div><div class="gap set">'+[15,20,25].map(v=>btn(v+'%','vol='+v+';paint()',vol===v?'active':'')).join('')+'</div><div class="sep"></div>'+kv([['到期日','2027-01-15'],['行权价','100'],['无风险利率','3%'],['连续收益率','1%']]),tag('39 组样本','gold'));
+ const source=box('模型与单位',kv([['模型','BSModelData_'],['路径','Sobol × 65,536'],['导数','AAD · smooth 0.01'],['布朗桥','关闭']])+hint('Vega 的单位','按波动率变化 1.0 计。上升 1 个百分点时，一阶估计的现值变化为 '+signed(s.d_vol*.01)+'。表格和导出保留原始导数。')+'<p class="small gap">单份合约，计价单位未指定。示例未返回 Gamma。</p>');
+ return heading+stats+aside(chart+scan,form+source)
+}
+const review=document.documentElement.dataset.review==='memory';
+const originalTemplates=[{"key": "european_call", "name": "European Call", "description": "Vanilla European call paying MAX(spot-K, 0) at maturity.", "rows": [{"date_kind": "label", "label": "STRIKE", "event": "120.00"}, {"date_kind": "date", "date": "2025-09-15", "event": "call pays MAX(spot() - STRIKE, 0.0)"}], "debug": "EventTime_: 2025-09-15\tEvent_: 1\nStatement_: 1\nPAYS(\n\tVAR[call,-1,0.000000]\n,\n\tMAX(\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[STRIKE,-1,120.000000]\n\t\t)\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\n"}, {"key": "up_and_out_call", "name": "Up-and-Out Call", "description": "Barrier call knocked out when spot crosses the barrier.", "rows": [{"date_kind": "label", "label": "STRIKE", "event": "120.00"}, {"date_kind": "label", "label": "BARRIER", "event": "150.00"}, {"date_kind": "date", "date": "2022-09-25", "event": "alive = 1"}, {"date_kind": "label", "label": "START: 2022-09-25 END: 2025-09-25 FREQ: 1W", "event": "IF spot() > BARRIER:0.1 THEN alive = 0 END"}, {"date_kind": "date", "date": "2025-09-25", "event": "IF spot() > BARRIER:0.1 THEN alive = 0 END uoc pays alive * MAX(spot() - STRIKE, 0.0)"}], "debug": "EventTime_: 2022-09-25\tEvent_: 1\nStatement_: 1\nASSIGN(\n\tVAR[alive,-1,0.000000]\n,\n\tCONST[1.000000]\n)\n\nEventTime_: 2022-10-02\tEvent_: 2\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-10-09\tEvent_: 3\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-10-16\tEvent_: 4\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-10-23\tEvent_: 5\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-10-30\tEvent_: 6\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-11-06\tEvent_: 7\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-11-13\tEvent_: 8\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-11-20\tEvent_: 9\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-11-27\tEvent_: 10\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-12-04\tEvent_: 11\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-12-11\tEvent_: 12\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-12-18\tEvent_: 13\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2022-12-25\tEvent_: 14\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-01-01\tEvent_: 15\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-01-08\tEvent_: 16\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-01-15\tEvent_: 17\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-01-22\tEvent_: 18\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-01-29\tEvent_: 19\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-02-05\tEvent_: 20\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-02-12\tEvent_: 21\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-02-19\tEvent_: 22\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-02-26\tEvent_: 23\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-03-05\tEvent_: 24\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-03-12\tEvent_: 25\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-03-19\tEvent_: 26\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-03-26\tEvent_: 27\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-04-02\tEvent_: 28\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-04-09\tEvent_: 29\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-04-16\tEvent_: 30\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-04-23\tEvent_: 31\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-04-30\tEvent_: 32\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-05-07\tEvent_: 33\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-05-14\tEvent_: 34\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-05-21\tEvent_: 35\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-05-28\tEvent_: 36\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-06-04\tEvent_: 37\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-06-11\tEvent_: 38\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-06-18\tEvent_: 39\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-06-25\tEvent_: 40\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-07-02\tEvent_: 41\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-07-09\tEvent_: 42\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-07-16\tEvent_: 43\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-07-23\tEvent_: 44\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-07-30\tEvent_: 45\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-08-06\tEvent_: 46\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-08-13\tEvent_: 47\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-08-20\tEvent_: 48\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-08-27\tEvent_: 49\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-09-03\tEvent_: 50\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-09-10\tEvent_: 51\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-09-17\tEvent_: 52\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-09-24\tEvent_: 53\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-10-01\tEvent_: 54\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-10-08\tEvent_: 55\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-10-15\tEvent_: 56\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-10-22\tEvent_: 57\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-10-29\tEvent_: 58\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-11-05\tEvent_: 59\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-11-12\tEvent_: 60\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-11-19\tEvent_: 61\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-11-26\tEvent_: 62\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-12-03\tEvent_: 63\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-12-10\tEvent_: 64\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-12-17\tEvent_: 65\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-12-24\tEvent_: 66\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-12-31\tEvent_: 67\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-01-07\tEvent_: 68\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-01-14\tEvent_: 69\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-01-21\tEvent_: 70\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-01-28\tEvent_: 71\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-02-04\tEvent_: 72\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-02-11\tEvent_: 73\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-02-18\tEvent_: 74\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-02-25\tEvent_: 75\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-03-03\tEvent_: 76\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-03-10\tEvent_: 77\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-03-17\tEvent_: 78\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-03-24\tEvent_: 79\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-03-31\tEvent_: 80\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-04-07\tEvent_: 81\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-04-14\tEvent_: 82\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-04-21\tEvent_: 83\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-04-28\tEvent_: 84\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-05-05\tEvent_: 85\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-05-12\tEvent_: 86\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-05-19\tEvent_: 87\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-05-26\tEvent_: 88\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-06-02\tEvent_: 89\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-06-09\tEvent_: 90\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-06-16\tEvent_: 91\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-06-23\tEvent_: 92\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-06-30\tEvent_: 93\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-07-07\tEvent_: 94\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-07-14\tEvent_: 95\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-07-21\tEvent_: 96\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-07-28\tEvent_: 97\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-08-04\tEvent_: 98\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-08-11\tEvent_: 99\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-08-18\tEvent_: 100\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-08-25\tEvent_: 101\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-09-01\tEvent_: 102\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-09-08\tEvent_: 103\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-09-15\tEvent_: 104\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-09-22\tEvent_: 105\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-09-29\tEvent_: 106\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-10-06\tEvent_: 107\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-10-13\tEvent_: 108\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-10-20\tEvent_: 109\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-10-27\tEvent_: 110\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-11-03\tEvent_: 111\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-11-10\tEvent_: 112\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-11-17\tEvent_: 113\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-11-24\tEvent_: 114\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-12-01\tEvent_: 115\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-12-08\tEvent_: 116\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-12-15\tEvent_: 117\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-12-22\tEvent_: 118\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-12-29\tEvent_: 119\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-01-05\tEvent_: 120\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-01-12\tEvent_: 121\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-01-19\tEvent_: 122\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-01-26\tEvent_: 123\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-02-02\tEvent_: 124\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-02-09\tEvent_: 125\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-02-16\tEvent_: 126\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-02-23\tEvent_: 127\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-03-02\tEvent_: 128\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-03-09\tEvent_: 129\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-03-16\tEvent_: 130\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-03-23\tEvent_: 131\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-03-30\tEvent_: 132\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-04-06\tEvent_: 133\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-04-13\tEvent_: 134\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-04-20\tEvent_: 135\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-04-27\tEvent_: 136\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-05-04\tEvent_: 137\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-05-11\tEvent_: 138\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-05-18\tEvent_: 139\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-05-25\tEvent_: 140\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-06-01\tEvent_: 141\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-06-08\tEvent_: 142\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-06-15\tEvent_: 143\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-06-22\tEvent_: 144\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-06-29\tEvent_: 145\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-07-06\tEvent_: 146\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-07-13\tEvent_: 147\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-07-20\tEvent_: 148\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-07-27\tEvent_: 149\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-08-03\tEvent_: 150\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-08-10\tEvent_: 151\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-08-17\tEvent_: 152\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-08-24\tEvent_: 153\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-08-31\tEvent_: 154\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-09-07\tEvent_: 155\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-09-14\tEvent_: 156\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-09-21\tEvent_: 157\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-09-25\tEvent_: 158\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.100000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[BARRIER,-1,150.000000]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nStatement_: 3\nPAYS(\n\tVAR[uoc,-1,0.000000]\n,\n\tMULT(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tMAX(\n\t\t\tSUBTRACT(\n\t\t\t\tSPOT\n\t\t\t,\n\t\t\t\tCONST_VAR[STRIKE,-1,120.000000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.000000]\n\t\t)\n\t)\n)\n\n"}, {"key": "snowball", "name": "Snowball", "description": "Autocallable snowball with knock-in / knock-out coupons.", "rows": [{"date_kind": "label", "label": "KI", "event": "0.88"}, {"date_kind": "label", "label": "KO", "event": "1.00"}, {"date_kind": "label", "label": "STRIKE", "event": "1.00"}, {"date_kind": "label", "label": "COUPON", "event": "0.069"}, {"date_kind": "date", "date": "2023-03-01", "event": "alive = 1 is_ki = 0"}, {"date_kind": "label", "label": "START: 2023-06-01 END: 2025-02-01 FREQ: 1M", "event": "if spot() \u003c KI:0.001 then is_ki = 1 end\nif spot() > KO:0.001 then call pays alive * COUPON * DCF(ACT365F, 2023-03-01, PeriodEnd) alive = 0 end"}, {"date_kind": "date", "date": "2025-03-01", "event": "if spot() \u003c KI:0.001 then is_ki = 1 end\nif spot() > KO:0.001 then call pays alive * COUPON * DCF(ACT365F, 2023-03-01, 2025-03-01) alive = 0 end\ncall pays alive * is_ki * (spot() - STRIKE) + alive * (1.000000 - is_ki) * COUPON * DCF(ACT365F, 2023-03-01, 2025-03-01)"}], "debug": "EventTime_: 2023-03-01\tEvent_: 1\nStatement_: 1\nASSIGN(\n\tVAR[alive,-1,0.000000]\n,\n\tCONST[1.000000]\n)\n\nStatement_: 2\nASSIGN(\n\tVAR[is_ki,-1,0.000000]\n,\n\tCONST[0.000000]\n)\n\nEventTime_: 2023-07-01\tEvent_: 2\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.334247]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-08-01\tEvent_: 3\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.419178]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-09-01\tEvent_: 4\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.504110]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-10-01\tEvent_: 5\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.586301]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-11-01\tEvent_: 6\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.671233]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2023-12-01\tEvent_: 7\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.753425]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-01-01\tEvent_: 8\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.838356]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-02-01\tEvent_: 9\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[0.923288]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-03-01\tEvent_: 10\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.002740]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-04-01\tEvent_: 11\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.087671]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-05-01\tEvent_: 12\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.169863]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-06-01\tEvent_: 13\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.254795]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-07-01\tEvent_: 14\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.336986]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-08-01\tEvent_: 15\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.421918]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-09-01\tEvent_: 16\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.506849]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-10-01\tEvent_: 17\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.589041]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-11-01\tEvent_: 18\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.673973]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2024-12-01\tEvent_: 19\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.756164]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-01-01\tEvent_: 20\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.841096]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-02-01\tEvent_: 21\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[1.926027]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nEventTime_: 2025-03-01\tEvent_: 22\nStatement_: 1\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tCONST_VAR[KI,-1,0.880000]\n\t\t,\n\t\t\tSPOT\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[is_ki,-1,0.000000]\n\t,\n\t\tCONST[1.000000]\n\t)\n)\n\nStatement_: 2\nIF[FIRSTELSE=-1](\n\tGTZERO[CONT,EPS=0.001000](\n\t\tSUBTRACT(\n\t\t\tSPOT\n\t\t,\n\t\t\tCONST_VAR[KO,-1,1.000000]\n\t\t)\n\t)\n,\n\tPAYS(\n\t\tVAR[call,-1,0.000000]\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[2.002740]\n\t\t)\n\t)\n,\n\tASSIGN(\n\t\tVAR[alive,-1,0.000000]\n\t,\n\t\tCONST[0.000000]\n\t)\n)\n\nStatement_: 3\nPAYS(\n\tVAR[call,-1,0.000000]\n,\n\tADD(\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t,\n\t\t\t\tVAR[is_ki,-1,0.000000]\n\t\t\t)\n\t\t,\n\t\t\tSUBTRACT(\n\t\t\t\tSPOT\n\t\t\t,\n\t\t\t\tCONST_VAR[STRIKE,-1,1.000000]\n\t\t\t)\n\t\t)\n\t,\n\t\tMULT(\n\t\t\tMULT(\n\t\t\t\tMULT(\n\t\t\t\t\tVAR[alive,-1,0.000000]\n\t\t\t\t,\n\t\t\t\t\tSUBTRACT(\n\t\t\t\t\t\tCONST[1.000000]\n\t\t\t\t\t,\n\t\t\t\t\t\tVAR[is_ki,-1,0.000000]\n\t\t\t\t\t)\n\t\t\t\t)\n\t\t\t,\n\t\t\t\tCONST_VAR[COUPON,-1,0.069000]\n\t\t\t)\n\t\t,\n\t\t\tCONST[2.002740]\n\t\t)\n\t)\n)\n\n"}];
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const copyData=value=>JSON.parse(JSON.stringify(value));
+const definition=({name,description,rows})=>({name,description,template:null,rows:copyData(rows)});
+let templates=originalTemplates, product=definition(templates[0]), productDirty=false, productVersion=0, pbSequence=1;
+let saved=review?[]:[{...definition(templates[0]),name:'Demo European Call',id:'demo'}];
+let debugText='',debugLabel='',pbWarning='',pbInfo='',pbBusy=false,productsLoaded=!review;
+const legacy=[
+ ['Dashboard','/dashboard','组合和交易数量、最近组合 PV、估值运行数量与近期结果。','显示服务状态、DAL 后端、估值日和空状态。'],
+ ['Portfolios','/portfolios','创建、打开与删除组合，添加或移除成员，整本估值。','移除成员保留原交易。组合结果能在 Valuation Runs 再查。'],
+ ['Trades','/trades','交易名、账簿、对手方、产品、模型、名义本金与数量。创建、查看、删除、单笔估值。','已保存产品按 ID 引用，单笔估值显示 PV 与可用的敏感度。'],
+ ['Product Builder','/products','空白或三套脚本模板、日期与标签、事件增删、原生调试、保存、加载、确认删除。','保存生成新 ID。被交易引用的产品不能删除。快速试算单独进入。'],
+ ['Models','/models','Black-Scholes 参数、Dupire 现价和期限轴、非平坦局部波动率矩阵、创建与删除。','保留矩阵校验和交易引用保护。'],
+ ['Valuation Runs','/valuations','查看单笔和组合的估值记录，状态、路径数、AAD、PV、Greeks、逐笔单位和缩放 PV、失败详情。','交易与组合保留路径数、Sobol / pseudo、布朗桥、AAD、估值日及轮询。'],
+ ['Curve Lab','/curves','Build、Runs、Pricing & Risk、Versions，四种曲线拓扑、七类报价、依赖、定盘快照、导入导出和版本追溯。','保留 Quote authoring tools、Advanced JSON 和 Legacy JSON calibration。'],
+ ['历史校准详情','/curves/runs/:runId','从 Legacy JSON calibration 提交进入。按 ID 恢复，检查曲线、残差、Jacobian、有效逆、扰动与失败诊断。','旧链接保留。新运行查看器另设地址。'],
+ ['构建回价详情','/curves/build-runs/:runId','在 Curve Lab 的 Runs 选择 Open saved run 查看原始构建和回价。','可携带基准运行 ID 对照节点。']
+];
+const openStudio=(path,title)=>'<a href="'+path+'" target="_blank" rel="noopener">'+title+' ↗</a>';
+function coveragePage(){
+ const cards=legacy.map(([name,path,features,check],i)=>box(name+'<code>'+path+'</code>','<p>'+features+'</p><p class="small">'+check+'</p>',review?openStudio(i>=7?'/curves':path,i>=7?'从曲线页进入':'打开现有页面'):tag(i===3?'可离线编辑':i===6?'含曲线样例':'联机保留','blue'))).join('');
+ return intro('DAL Studio　/　功能保留清单','现有工作区',btn('进入 Product Builder','switchPage(3)','primary')+'<a href="#baseline">查看验收清单</a>')+
+ (review?hint('本机评审 · 原生 DAL','上方入口直接使用现有 React 页面和 API。新旧产品编辑器共享评审数据，停止服务后清空。'):hint('离线文件 · 评审入口','以下列出原有功能。联机运行可使用所有当前页面和真实 API。项目根目录启动命令为 <code class="pb-summary">backend/.venv/bin/python docs/astroquant/preview.py</code>，随后打开 <code>http://127.0.0.1:8765/prototype.html</code>。'))+
+ '<div class="map-grid">'+cards+'</div>'+hint('后续扩展','曲线对比、金融日期与期权试算可在原型中单独体验。完整 xVA、行情、研究和数值计算工作区需单独开发。');
+}
+async function pbApi(path='',method='GET',payload){
+ const response=await fetch('/api/products'+path,{method,headers:payload?{'Content-Type':'application/json'}:{},body:payload?JSON.stringify(payload):undefined});
+ if(response.status===204)return null;
+ const data=await response.json();
+ if(!response.ok)throw Error(response.status+' · '+(typeof data.detail==='string'?data.detail:JSON.stringify(data.detail)));
+ return data
+}
+async function refreshLibrary(initial=false){
+ if(pbBusy)return;
+ pbBusy=true;
+ const result=await Promise.allSettled([pbApi('/templates'),pbApi()]);
+ pbBusy=false;
+ const errors=[];
+ if(result[0].status==='fulfilled'){
+  templates=result[0].value;
+  if(initial&&!productDirty&&templates.length) product=definition(templates[0])
+ }else errors.push('模板加载失败，使用离线模板。'+result[0].reason);
+ if(result[1].status==='fulfilled'){saved=result[1].value;productsLoaded=true}
+ else errors.push('产品列表加载失败。'+result[1].reason);
+ pbWarning=errors.join(' ');pbInfo='';
+ if(page===3)paint();
+}
+function clearDebug(){debugText='';debugLabel='';productVersion++}
+function updateProduct(changeRows=true){
+ productDirty=true;pbInfo='';pbWarning='';
+ if(changeRows)clearDebug();
+ if(page!==3)return;
+ $('pb-note').textContent='';
+ $('pb-status').textContent='有改动';
+ if(changeRows)$('pb-inspector').innerHTML=debugPanel();
+}
+function pickProduct(item){
+ if(productDirty&&!confirm('替换编辑区内未保存的改动？'))return;
+ product=definition(item);
+ productDirty=false;clearDebug();pbWarning='';pbInfo='';
+ paint();
+}
+function blankProduct(){pickProduct({name:'My Product',description:'',rows:[{date_kind:'label',label:'',event:''}]})}
+function eventRow(i,field,value){
+ const rows=product.rows.map((row,j)=>j===i?{...row,[field]:value}:row);
+ product={...product,rows};updateProduct();
+ if(field==='date_kind')paint()
+}
+function resizeEvents(index){
+ const rows=index===-1?[...product.rows,{date_kind:'label',label:'',event:''}]:product.rows.filter((r,i)=>i!==index);
+ product={...product,rows};updateProduct();paint();
+ if(index===-1)$('event-kind-'+(rows.length-1)).focus()
+}
+function eventTokens(rows){
+ return rows.map(r=>[r.date_kind,r[r.date_kind],r.event])
+}
+function validEditor(){
+ const i=product.rows.findIndex(r=>!r[r.date_kind]);
+ if(i>=0){pbWarning='第 '+(i+1)+' 行缺少'+(product.rows[i].date_kind==='date'?'日期':'标签')+'。';paint();$('event-key-'+i).focus();return false}
+ return true
+}
+async function debugProduct(){
+ if(pbBusy)return;
+ clearDebug();pbWarning='';pbInfo='';
+ if(!validEditor())return;
+ const version=productVersion,rows=copyData(product.rows);
+ pbBusy=true;paint();
+ try{
+  if(review){
+   const response=await pbApi('/debug','POST',{rows});
+   if(version===productVersion){debugText=response.debug;debugLabel='DAL 即时调试'}
+  }else{
+   const match=originalTemplates.find(t=>JSON.stringify(eventTokens(t.rows))===JSON.stringify(eventTokens(rows)));
+   if(!match)throw Error('当前事件表与内置样本不同。离线模式可查看输入和保存副本，任意脚本调试请使用本机评审服务。');
+   debugText=match.debug;debugLabel='DAL 样本回放'
+  }
+ }catch(e){if(version===productVersion)pbWarning=e.message}
+ finally{pbBusy=false;if(page===3)paint()}
+}
+async function saveProduct(){
+ if(pbBusy||!validEditor())return;
+ const doc=definition(product);
+ pbBusy=true;pbWarning='';pbInfo='';paint();
+ try{
+  const created=review?await pbApi('','POST',doc):{...doc,id:'local-'+pbSequence++};
+  saved=[created,...saved];productDirty=JSON.stringify(doc)!==JSON.stringify(definition(product));
+  pbInfo='已另存 '+created.name+' · '+created.id+'。'+(review?'可在 Trades 中选用。':'仅当前页面会话有效。')
+ }catch(e){pbWarning=e.message}
+ finally{pbBusy=false;if(page===3)paint()}
+}
+async function deleteProduct(i){
+ const item=saved[i];
+ if(pbBusy||!confirm('删除产品“'+item.name+'”？删除后无法撤销。'))return;
+ pbBusy=true;pbWarning='';pbInfo='';paint();
+ try{
+  if(review)await pbApi('/'+encodeURIComponent(item.id),'DELETE');
+  else if(item.id==='demo')throw Error('409 · 示例交易 EQ Call 120 2025 正在引用该产品，已阻止删除。');
+  saved=saved.filter(x=>x.id!==item.id);pbInfo='已删除 '+item.name
+ }catch(e){pbWarning=e.message}
+ finally{pbBusy=false;if(page===3)paint()}
+}
+function editorRow(row,i){
+ const k=row.date_kind,n=i+1;
+ const field='<input id="event-key-'+i+'" aria-label="第 '+n+' 行'+(k==='date'?'日期':'标签')+'" type="'+(k==='date'?'date':'text')+'" placeholder="STRIKE 或 START: …" value="'+esc(row[k])+'" oninput="eventRow('+i+',\''+k+'\',this.value)">';
+ return '<div class="event"><span class="index">'+String(n).padStart(2,'0')+'</span><select aria-label="第 '+n+' 行类型" id="event-kind-'+i+'" onchange="eventRow('+i+',\'date_kind\',this.value)">'+['label','date'].map(t=>'<option '+(k===t?'selected':'')+'>'+t+'</option>').join('')+'</select>'+field+'<textarea aria-label="第 '+n+' 行脚本" placeholder="event script" rows="'+Math.max(2,Math.min(7,1+Math.floor(row.event.length/38)+row.event.split('\n').length-1))+'" spellcheck="false" oninput="eventRow('+i+',\'event\',this.value)">\n'+esc(row.event)+'</textarea><button aria-label="删除第 '+n+' 行" onclick="resizeEvents('+i+')">×</button></div>'
+}
+function debugPanel(){
+ const blocks=debugText.match(/EventTime_:/g)?.length||0;
+ return box('DAL product debug',debugText?line('<span class="small">估值日 2022-09-15</span>',tag(blocks+' 个事件块'))+'<pre class="pb-debug" tabindex="0">'+esc(debugText)+'</pre>':'<p class="muted">点击 Debug (DAL) 查看脚本展开结果。修改事件后，原调试结果自动清空。</p>'+hint('调试范围',review?'调用现有 Product_New 和 Product_Debug。本机评审进程采用历史估值日 2022-09-15。':'三套原始模板可回放 DAL 在 2022-09-15 估值日生成的调试结果。编辑脚本后需在联机版重新调试。'),tag(debugLabel||'等待调试','blue'))+
+ '<details class="panel pad"><summary>输入预览 · '+product.rows.length+' 行</summary><pre class="pb-debug">'+esc(JSON.stringify({event_dates:product.rows.map(r=>r.date_kind==='date'?{date:r.date}:r.label),events:product.rows.map(r=>r.event)},null,2))+'</pre></details>'
+}
+function productPage(){
+ const heading=intro('Books　/　Scripted products　·　'+(review?'本机评审 · 临时数据':'离线样本 · 刷新清空'),'Product Builder',
+  btn('新建空白','blankProduct()')+btn('导出定义 JSON',"saveAs('product.json',JSON.stringify(definition(product),null,2),'application/json')")+
+  (review?openStudio('/products','现有编辑器'):btn('现有功能','switchPage(4)')));
+ const templateBar='<div class="navbar"><span class="small">从模板开始</span>'+templates.map((t,i)=>btn(esc(t.name),'pickProduct(templates['+i+'])',JSON.stringify(eventTokens(t.rows))===JSON.stringify(eventTokens(product.rows))?'active':'')).join('')+'<span class="small ml">模板日期保留原值 · 估值日 2022-09-15</span></div>';
+ const fields='<div class="fields">'+[['name','Name · 名称'],['description','Description · 描述']].map(([k,l])=>'<label class="field">'+l+'<input id="product-'+k+'" value="'+esc(product[k])+'" oninput="product.'+k+'=this.value;updateProduct(false)"></label>').join('')+'</div>';
+ const schedule='<div class="sep"></div>'+line('<h3>Event schedule · '+product.rows.length+' 行</h3>',btn('+ Add row','resizeEvents(-1)'))+
+ '<div class="event event-head"><span>#</span><span>类型</span><span>日期 / 常量 / 排期</span><span>事件脚本</span></div>'+product.rows.map(editorRow).join('');
+ const actions='<div class="sep"></div>'+line('<span class="small">保存为新产品，保留原交易引用。</span>','<div class="action">'+btn('Debug (DAL)','debugProduct()')+btn('Save product','saveProduct()','primary')+'</div>');
+ const definitionBox=box('Definition · 产品定义',fields+schedule+actions,'<span class="small" id="pb-status">'+(pbBusy?'处理中…':productDirty?'有改动':'就绪')+'</span>');
+ const library=grid('<h2>Saved products · '+saved.length+'</h2>','<div class="action">'+(review?btn('刷新列表','refreshLibrary()')+openStudio('/trades','打开 Trades'):'<span class="small">当前页面会话 · 刷新清空</span>')+'</div>',saved.length?'<div class="pb-list">'+table(['名称 / ID','描述','行数','操作'],saved.map((item,i)=>'<tr><td>'+esc(item.name)+'<br><span class="small mono" title="'+esc(item.id)+'">'+esc(item.id.slice(0,10))+'</span></td><td>'+esc(item.description)+'</td><td>'+item.rows.length+'</td><td>'+btn('Load','pickProduct(saved['+i+'])')+btn('Delete','deleteProduct('+i+')')+'</td></tr>'))+'</div>':'<p class="pad muted">'+(productsLoaded?'还没有保存在此会话中的产品。':'等待加载产品列表。')+'</p>');
+ return heading+templateBar+'<div id="pb-note" role="status" class="pb-message '+(pbWarning?'pb-err':'good')+'">'+esc(pbWarning||pbInfo)+'</div><div class="pb-grid">'+definitionBox+'<div class="stack" id="pb-inspector">'+debugPanel()+'</div></div>'+library+
+ hint('从脚本到估值','保存产品 → 在 Models 选择 BS 或 Dupire → 在 Trades 关联产品和模型 → 按单笔或组合估值 → 在 Valuation Runs 复核。'+(review?'上方原有页面共享本次评审数据。':'离线保存只留在本页，联机评审支持完整流程。'));
+}
+
+function switchPage(i){page=i;paint();window.scrollTo(0,0)}
+function paint(){
+ const active=document.activeElement,trigger=active?.closest('[onchange],[onclick]'),field=trigger?.getAttribute('onchange'),what=field?null:trigger?.getAttribute('onclick');
+ $('nav').innerHTML=[3,0,1,2,4].map(i=>'<button aria-current="'+(i===page)+'" onclick="switchPage('+i+')">'+pages[i]+'</button>').join('');
+ $('root').innerHTML=[curvePage,datePage,optionsPage,productPage,coveragePage][page]()+'<footer class="notice line"><span>'+(review?'产品与现有页面使用临时数据 · 曲线、日期、期权为离线样本':'DAL 2026.9.5 样本 · 离线编辑 · 刷新清空')+'</span><span><a href="#plan">实施方案</a>　<a href="index.html">文章与 UI 索引 ↗</a></span></footer>';
+ if(page===3&&pbBusy)document.querySelectorAll('#root button').forEach(b=>b.disabled=true);
+ if(what||field){
+  const same=Array.from(document.querySelectorAll('[onclick],[onchange]')).find(el=>what?el.getAttribute('onclick')===what:el.getAttribute('onchange')===field);
+  if(same){const focusTarget=same.tagName==='TR'?same.querySelector('button'):same;focusTarget.focus({preventScroll:true})}
+ }
+}
+document.querySelector('header .badge').textContent=review?'本机评审 · 临时数据':'离线评审 · 只用样本';
+if(review){
+ document.querySelector('header').insertAdjacentHTML('beforebegin','<div class="legacy-nav"><b>现有工作区</b>'+legacy.slice(0,7).map(([label,path])=>openStudio(path,label)).join('')+'</div>');
+ refreshLibrary(true);
+}
+paint();
+</script>
+<style>
+#planbar,#paper{display:none}
+body.reading{background:#f5f6f7;color:#222e39}
+body.reading>header,body.reading>main{display:none}
+body.reading #planbar,body.reading #paper{display:block}
+#planbar{position:sticky;top:0;background:#161b22;color:var(--ink);z-index:3;padding:10px 24px;border-bottom:1px solid #303a45}
+#planbar>div{display:flex;align-items:center;max-width:1280px;margin:auto;gap:20px}
+#planbar a{color:var(--ink);white-space:nowrap;font-size:14px}
+#planbar strong{font-size:17px;color:white;white-space:nowrap}
+#planbar a:hover{color:var(--gold)}
+#planbar .toc{display:flex;gap:22px;overflow:auto}
+#planbar a.back{margin-left:auto;background:#edbc41;border-radius:4px;padding:6px 12px;color:#261e0a;font-weight:bold}
+#paper{background:white;max-width:1280px;margin:0 auto;padding:38px 5vw 80px;font-size:15px;line-height:1.8;color-scheme:light}
+#paper p{margin:14px 0}
+#paper a{color:#065d8f}
+#paper a[id]{scroll-margin-top:76px;display:block}
+#paper h1{font-size:32px;letter-spacing:-.6px}
+#paper h1+p{font-size:14px;color:#58687a}
+#paper h1+p+p{padding:16px 20px;background:#f5f7f9;border-left:3px solid #bf8812;font-size:16px}
+#paper h2{margin:28px 0 18px;font-size:24px;border-top:2px solid #344653;padding-top:22px}
+#paper h3{font-size:19px;color:#203d52;margin:26px 0 12px}
+#paper p strong{color:#163c54}
+#paper pre{background:#151d25;color:#e3edf5;border-radius:6px;overflow:auto;padding:16px;font:13px/1.6 var(--num)}
+#paper :not(pre)>code{background:#edf1f5;color:#154361;font-size:13px;padding:1px 3px;border-radius:3px;overflow-wrap:anywhere}
+#paper li{margin-bottom:6px}
+#paper .scroller{margin:14px 0;border:1px solid #dae2e8;border-radius:5px}
+#paper table{white-space:normal;min-width:760px}
+#paper td,#paper th{text-align:left;position:static;background:white;color:inherit;font-family:inherit;font-size:14px;line-height:1.65;padding:11px 13px;border-bottom:1px solid #dce3e9;vertical-align:top;overflow-wrap:anywhere}
+#paper td:first-child{min-width:126px;color:#1a3c52;font-weight:600}
+#paper tr:nth-child(even) td{background:#f7f9fa}
+#paper tr:hover td{background:#fff8e7}
+#paper th{background:#263b4b;color:white;font-weight:600}
+#paper tr:last-child td{border-bottom:none}
+#paper tr td+td{border-left:1px solid #e4e9ed}
+#paper td code{font-weight:400}
+#paper ul,#paper ol{padding-left:23px}
+#paper td strong{color:#0c556d}
+#openPlan{font-size:13px;color:var(--gold);white-space:nowrap}
+@media(max-width:1100px){#openPlan{margin-left:auto}#planbar strong{display:none}#planbar .toc{gap:16px}#paper{padding:24px}}
+@media(max-width:720px){#openPlan{margin-left:auto}#planbar{padding:10px 12px}#planbar>div{gap:10px}#planbar a{font-size:13px}#paper{padding:16px 12px}#paper h1{font-size:24px}#paper td:first-child,#paper th:first-child{position:sticky;left:0;min-width:90px;max-width:125px}#paper h2{font-size:22px}#paper h1+p+p{font-size:15px;padding:12px}}
+@media print{body.reading #planbar{display:none}#paper{padding:0;font-size:11pt}#paper table{min-width:0}#paper td,#paper th{font-size:9pt;padding:6px}#paper .scroller{overflow:visible}#paper tr{break-inside:avoid}#paper pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}#paper h2,#paper h3{break-after:avoid}#paper{print-color-adjust:exact}}
+</style>
+<div id="planbar">
+<div><strong>DAL Studio</strong>
+<div class="toc"><a href="#plan">总览</a><a href="#baseline">已有功能</a><a href="#features">功能设计</a><a href="#ui">UI 设计</a><a href="#delivery">落地计划</a><a href="#contract">接口</a><a href="#evidence">评审步骤</a></div>
+<a class="back" href="#demo">返回原型</a></div>
+</div>
+<article id="paper"><h1>DAL Studio 新版实施方案</h1>
+<p><strong>评审稿 · 基线 <code>53b61f3</code> · 2026-12-26</strong>　<a href="#demo">打开交互原型</a> · <a href="dal-studio-plan.md">Markdown 原稿</a> · <a href="index.html">43 篇来源及界面索引</a> · <a href="../curve-lab.md">现有 Curve Lab 契约</a></p>
+<p><strong>P0 是保留 DAL Studio 全部原有工作流，Product Builder 继续作为独立一级入口。</strong> 在此基础上先扩展曲线核对。交易员改动一笔报价，估值控制人员能看出哪条报价入选、哪几个节点变化、模型是否回到市场价，并能从一份保存的记录复核同一结果。第二批复用这些交互开发金融日期和期权工具。实时行情、研究看板与组合 xVA 各有独立的数据依赖，分别立项。</p>
+<p><a href="#baseline">原有功能与产品验收</a>　<a href="#features">1. 功能设计</a>　<a href="#ui">2. UI 设计</a>　<a href="#delivery">3. 落地计划</a>　<a href="#contract">接口与验收细节</a>　<a href="#evidence">原型数据与边界</a></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>评审问题</th>
+<th>本方案的选择</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改在哪里</td>
+<td>延续 React、FastAPI、DAL 与现有存储。保留原有 7 个主入口和历史校准详情。产品编辑、估值、组合、风险与版本先做回归，再增量交付曲线和独立工具。</td>
+</tr>
+<tr>
+<td>第一次发布以什么为准</td>
+<td>单条 USD 折现曲线，先验证 DEPOSIT 和 OIS。手工或 CSV 调价、静态检查、提交、逐笔回价、基准比较、导出、发布与重开。现有其他模式继续可用。</td>
+</tr>
+<tr>
+<td>如何判断成功</td>
+<td>两人拿到相同运行 ID 能看到相同输入和回价。一人修改草稿，另一人仍能核对原结果。倒序、同价、重复期限、过期和缺失诊断均有明确行为。</td>
+</tr>
+<tr>
+<td>需要多少投入</td>
+<td>假设前端和后端各 1 人、量化与测试各 0.5 人。第 2 周验证可行性，第 6 周内部试用，第 8 周决定曲线版是否上线。日历与期权按后续 6 周估算。</td>
+</tr>
+<tr>
+<td>如何看原型</td>
+<td>默认进入 Product Builder。离线文件支持编辑和模板调试回放。运行本机评审服务可使用原有七页与真实 DAL 调试、交易和组合估值，数据只在本次服务中有效。</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="features"></a></p>
+<h2>1. 功能设计</h2>
+<h3>1.1 使用者与任务</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>使用者</th>
+<th>从哪里开始</th>
+<th>要得到的答案</th>
+<th>交付物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交易员</td>
+<td>昨日版本克隆或案例</td>
+<td>今天的改价影响了哪些期限，影响多大</td>
+<td>当前报价、曲线叠图、节点变化表</td>
+</tr>
+<tr>
+<td>估值控制</td>
+<td>指定运行或版本</td>
+<td>哪一笔未通过，差异来自单位、口径、日期还是求解</td>
+<td>回价表、合约条款、检查结果</td>
+</tr>
+<tr>
+<td>量化研发</td>
+<td>相同合约与市场快照</td>
+<td>参数化、求解配置或算法变更分别带来多大影响</td>
+<td>比较条件、未匹配项、指标及原始诊断</td>
+</tr>
+<tr>
+<td>产品与运营</td>
+<td>日期或产品模板</td>
+<td>交易日如何形成事件，当前估值使用了哪份定义</td>
+<td>日期表、产品定义、模型与输入版本</td>
+</tr>
+<tr>
+<td>复核人</td>
+<td>分享链接或本地运行包</td>
+<td>当时用了什么，今天能否重新计算</td>
+<td>带来源的只读记录、复算缺件列表</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是使用场景，首版沿用项目现有访问边界。审批、权限和对外共享须另行设计。</p>
+<p><a id="baseline"></a></p>
+<h3>1.2 原有功能保留清单 · 发布前逐项验收</h3>
+<p>以 <a href="../../frontend/src/App.tsx">App.tsx</a> 的 7 个主入口、1 条历史运行详情路由及 <a href="../../backend/openapi/dal-studio.openapi.json">OpenAPI</a> 的 42 条路径、56 个 HTTP 操作为基线。根路径继续转向 Dashboard。现有入口、已保存对象、标识与历史关系都要保留。原型的“功能全景”用于查找现有功能，联机评审可直接打开原页面。新增工具不改变现有默认操作。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>现有入口</th>
+<th>保留内容</th>
+<th>验收例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全局 / <a href="../../frontend/src/pages/Dashboard.tsx">Dashboard</a> · <code>/dashboard</code></td>
+<td>在线状态、后端标识、native / stub、估值日。组合数、交易数、各组合最近 PV 合计、运行数、近期估值、加载与错误状态。</td>
+<td>单笔估值不应重复计入组合合计。同组合两次运行按现有顺序取最近一条。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/Portfolios.tsx">Portfolios</a> · <code>/portfolios</code></td>
+<td>组合列表、描述、成员数、创建、打开、添加交易、移除成员、确认删除、整本估值。</td>
+<td>移除成员不删除原交易。新旧组合均能估值并查看历史。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/Trades.tsx">Trades</a> · <code>/trades</code></td>
+<td>名称、账簿、交易对手、产品与模型选择、名义本金、数量、创建、列表、确认删除、按单笔估值。保留 API 的更新与标签字段。</td>
+<td>删除交易同步移出所属组合。保存产品副本不能改变旧交易的关联。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/ProductBuilder.tsx">Product Builder</a> · <code>/products</code></td>
+<td>独立脚本产品工作区，详见下表 PB01–PB10。</td>
+<td>三套模板、用户自定义脚本都能经过调试、保存、重载和交易引用。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/Models.tsx">Models</a> · <code>/models</code></td>
+<td>BS 的 spot、vol、rate、div。Dupire 的 spot、rate、repo、spots、times、vols 矩阵。注册、列表、删除，保留模型更新 API。</td>
+<td>非平坦曲面能保存。行列与轴不符显示错误。已有交易引用时阻止删除。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/components/ValuationPanel.tsx">估值面板</a> · Trades / Portfolios 共用</td>
+<td>路径数 1 至 2²⁴、Sobol 或 pseudo、估值日、AAD、布朗桥。保留 smooth=0.01 的现有请求值。提交、轮询、超时提示、PV、Greeks 和多笔结果。</td>
+<td>默认 65,536 路。按名义本金 × 数量缩放。检查每笔 error，单笔失败不能被汇总里的零值掩盖。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/Valuations.tsx">Valuation Runs</a> · <code>/valuations</code></td>
+<td>时间、目标、状态、后端、路径数、AAD、PV、详情开合、Greeks、逐笔单位与缩放 PV、失败原因。</td>
+<td>保留 running、completed、failed。轮询超时后仍可到历史页检查。关闭 AAD 可区分未计算和零敏感度。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/Curves.tsx">Curve Lab</a> · <code>/curves</code></td>
+<td>保留 Build、Runs、Pricing &amp; Risk、Versions，报价工具和旧 JSON 校准。详细条件见下文。</td>
+<td>用旧草稿重建、重放风险。新诊断不可用时旧流程仍能使用。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/CurveRun.tsx">历史校准</a> · <code>/curves/runs/:runId</code></td>
+<td>保留三类旧 JSON 示例、错误定位、重置、提交与恢复。运行阶段、原生耗时、持久曲线、FX 远期、拟合图、最大及 RMS 残差、Jacobian 与有效逆热图、报价冲击预览。</td>
+<td>用原链接重开成功和失败样本。缺失矩阵保留原因。报价冲击预览与重新校准分开标识。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Curve Lab 的原有能力逐项保留</strong></p>
+<ul>
+<li>Build 保留 SINGLE、MULTI_CURVE、STAGED_XCCY、JOINT_XCCY，折现、预测、基差角色，参数化、版本依赖、估值日、市场快照、求解配置、视觉编辑和高级 JSON。工具支持 DEPOSIT、FRA、FUTURE、OIS、IRS、BASIS_SWAP、XCCY。家族切换按现有规则重置完整条款。</li>
+<li>报价规范化、展示与原始值分离。只将最新请求的结果写到同一目标和草稿。保留选中、纳入和排除、精确小数以及期货价格单位。</li>
+<li>Runs 保留版本冲突、不可变构建记录、恢复同一任务、过期状态、节点数值与发布。Pricing &amp; Risk 保留显式交易列表、交易 JSON、定盘快照、准入预览、PV、DV01、KRD、G/J/GJ 矩阵、方法及失败信息。</li>
+<li>Versions 保留可见版本、依赖、比较、克隆、原生 JSON 与运行清单、导入任务及恢复、归档。继续支持已有 SQL 与内存存储、重启处理和旧 API。</li>
+</ul>
+<p><strong>Product Builder 逐项验收</strong></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>功能</th>
+<th>必须通过的行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PB01</td>
+<td>入口和初始化</td>
+<td><code>/products</code> 始终能直接打开。支持从空白开始。模板和已保存产品分别加载，一方失败仍能使用另一方。模板数量由接口决定。</td>
+</tr>
+<tr>
+<td>PB02</td>
+<td>三套内置模板</td>
+<td><a href="../../backend/app/services/templates.py">模板源</a> 的 European Call 为 2 行、Up-and-Out Call 为 5 行、Snowball 为 7 行。逐字核对常量、日期、周/月观察标签、换行、分支和支付脚本。</td>
+</tr>
+<tr>
+<td>PB03</td>
+<td>Definition</td>
+<td>名称和描述可独立编辑。加载模板带回默认名称、描述和全部行。载入已保存产品恢复该产品定义。</td>
+</tr>
+<tr>
+<td>PB04</td>
+<td>Event schedule</td>
+<td>逐行增加、删除、切换 date / label。支持具体日期、常量和 START / END / FREQ 排期。保留自由多行脚本及行顺序。前端行标识不传给服务端。</td>
+</tr>
+<tr>
+<td>PB05</td>
+<td>DAL 调试</td>
+<td>按原顺序提交 rows。日期转日期对象，标签保留字符串。使用 Product_New 和 Product_Debug 展示真实输出。非法日期或空标签定位输入，原生错误保留编辑内容。调试不保存。</td>
+</tr>
+<tr>
+<td>PB06</td>
+<td>保存为新产品</td>
+<td>原 Save product 使用 POST 新建，template 传 null。载入旧产品后再次保存分配新 ID。保留已有 PUT 接口，明确区分 API 更新与页面默认另存。</td>
+</tr>
+<tr>
+<td>PB07</td>
+<td>已保存列表</td>
+<td>Name、Description、行数、Load、Delete 及空列表状态齐备。同名产品按 ID 区分。列表刷新不覆盖正在编辑的内容。</td>
+</tr>
+<tr>
+<td>PB08</td>
+<td>删除保护</td>
+<td>确认前可取消。产品被交易引用时服务端返回 409，提示关联交易，列表保留。无引用产品可以删除。</td>
+</tr>
+<tr>
+<td>PB09</td>
+<td>跨页使用</td>
+<td>保存脚本 → 选择 BS / Dupire 模型 → 创建交易 → 单笔估值 → 加入组合 → 组合估值 → 在历史页展开核对。检查缩放、AAD 与逐笔错误。</td>
+</tr>
+<tr>
+<td>PB10</td>
+<td>新交互的兼容性</td>
+<td>仅新增空白按钮、输入预览、调试失效提示与 JSON 导出。切换模板或加载会替换未保存内容时先确认。改事件后旧调试作废。切到独立期权样例不得改变脚本、模型或已有交易。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>接口边界。</strong> 产品保留 <code>GET /api/products/templates</code>、<code>POST /api/products/debug</code>、<code>GET /api/products</code>、<code>POST /api/products</code>、<code>GET /api/products/{id}</code>、<code>PUT /api/products/{id}</code>、<code>DELETE /api/products/{id}</code>。<a href="../../backend/app/routers/products.py">产品路由</a>与<a href="../../backend/app/schemas/__init__.py">数据结构</a>是字段依据。模型和交易的局部更新也是原有 API 能力，当前页面没有通用原位编辑器。新增适配层保留 201、204、400、409、422 等现有语义。</p>
+<p><strong>发布标准。</strong> 逐项记录原入口、新入口、原用例、测试证据和未验证项。对 <a href="../../backend/openapi/dal-studio.openapi.json">OpenAPI 基线</a> 逐项检查方法、路径、请求、响应、状态与默认值。仅比较接口数量不足以放行。若新增工具使原产品无法调试、历史交易重定向、旧版本不可读或原有估值路径不可用，停止该项发布，关闭新入口并保留原有入口。</p>
+<h3>1.3 从现有代码出发</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>已有能力</th>
+<th>新增工作</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../frontend/src/components/CurveLabWorkspace.tsx">CurveLabWorkspace</a> 已有四个页签、拓扑编辑、草稿、运行、发布与版本元数据比较</td>
+<td>拆出输入表、运行查看、回价表、差异比较和上下文说明</td>
+<td>视觉编辑与 Advanced JSON 使用同一文档。导航切换不丢未保存修改。</td>
+</tr>
+<tr>
+<td><a href="../../backend/app/services/curve_lab_lifecycle.py">Curve Lab 生命周期</a> 保存 request、quote_axis、parameter_axis、curve_views、依赖与归档</td>
+<td>保存同次求解的逐笔诊断，建立独立查询接口和运行列表</td>
+<td>目前成功记录中的 NATIVE_ARCHIVE_VALIDATED 表示归档校验，不能推断每笔回价都通过。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/CurveRun.tsx">旧 CurveRun</a> 有拟合图、扰动和矩阵组件</td>
+<td>复用可视化和交互，数据转换由单独适配器负责</td>
+<td><code>/curves/runs/:runId</code> 归旧校准使用。V2 运行用新的 URL，禁止用新一次旧校准补写历史回价。</td>
+</tr>
+<tr>
+<td><a href="../../backend/app/services/dal_gateway.py">Native gateway</a> 调 DAL 校准、序列化与估值</td>
+<td>在原生结果转成曲线对象前提取诊断。用同一次求解生成归档和回价</td>
+<td>保持归档字节及风险重放兼容。能力按拓扑、产品和 DAL 版本核验。</td>
+</tr>
+<tr>
+<td><a href="../../backend/app/services/quote_canonicalization.py">现有报价契约</a> 有精确字符串规范化和展示，支持七个利率工具家族</td>
+<td>批量调用同一规则，增加变更预览、明确排除和来源记录</td>
+<td>规范值、展示精度与风险冲击分离。交易数据不经浏览器浮点数回写。</td>
+</tr>
+<tr>
+<td><a href="../../frontend/src/pages/ProductBuilder.tsx">Product Builder</a>、Models、Trades、Valuation Runs 已有脚本产品与 Monte Carlo</td>
+<td>加入快速试算、统一参数展示、同输入的单变量扫描及保存入口</td>
+<td>保留现有估值状态机。利率风险的显式交易列表与普通组合 ID 不可互换。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>1.4 第一版 · 曲线构建与复核</h3>
+<p>参考 <a href="https://mp.weixin.qq.com/s/AgKlqYh6RZxzHriIMjZr0w">A42 原文</a>、<a href="README.md#guide1">曲线案例</a>与<a href="README.md#guide2">报价工作台操作表</a>。下列条目是 DAL Studio 的拟议行为。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>用户操作</th>
+<th>服务与状态</th>
+<th>验收点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C01</td>
+<td>新建、载入教学模板、打开草稿、克隆已有版本</td>
+<td>案例附输入、估值日、工具列表、能力要求及预期检查。克隆继承来源，分配新 ID。</td>
+<td>不覆写原版本。初始提供正常、报价冲突、缺少诊断三个独立示例，后两项可用测试夹具。</td>
+</tr>
+<tr>
+<td>C02</td>
+<td>在工具表内改价格或点 ±1 bp</td>
+<td>服务端按 registry 做精确换算，最新请求且同一工具、同一草稿才可应用。旧结果保持只读。</td>
+<td>4% 和 0.04 的持久化值一致。期货利率上调 1 bp 时原始价格下调 0.01 点。</td>
+</tr>
+<tr>
+<td>C03</td>
+<td>下载当前已保存草稿的 CSV，改值后预览</td>
+<td>第一版仅支持已有工具更新与显式 included 切换。逐行展示原值、新值、单位、错误、未修改数。</td>
+<td>文件缺行保持不变。未知 ID、重复行、单位不符整批退回。取消不写库。XLSX 另排。</td>
+</tr>
+<tr>
+<td>C04</td>
+<td>检查入选与重叠</td>
+<td>按组件和候选节点日期列出冲突、依赖、排除原因。仅对已验证需要唯一节点的组合做阻断。</td>
+<td>同一日期不同组件不互斥。不得静默按行序、产品优先级删除报价。</td>
+</tr>
+<tr>
+<td>C05</td>
+<td>保存并构建</td>
+<td>执行静态检查、按 revision 保存、提交指定快照、立即展示任务 ID 并轮询。</td>
+<td>校验失败定位单元格。网络中断后恢复原 ID。重复点击不产生并行重复提交。</td>
+</tr>
+<tr>
+<td>C06</td>
+<td>图上选点或表格选行</td>
+<td>同屏看折现因子、连续复利零率、单日远期中的一种，按组件切换。按时间真实间距绘图。</td>
+<td>zero_rate 为空显示“无定义”，左右侧同日分开。图注说明连线仅作导读。</td>
+</tr>
+<tr>
+<td>C07</td>
+<td>查看逐笔回价</td>
+<td>展示原始市场报价、模型等价报价、带符号误差、校验单位、阈值、状态及定位原因。</td>
+<td>按失败、缺失、通过筛选，显示分母。无可靠数据时显示“不可用”与原因。</td>
+</tr>
+<tr>
+<td>C08</td>
+<td>从报价或节点打开详情</td>
+<td>展开合约日期、条款、报价转换、求解位置、依赖及可验证的关联节点。</td>
+<td>区分“同日节点”和“已验证的求解依赖”。没有原生迭代记录时不显示逐步求根。</td>
+</tr>
+<tr>
+<td>C09</td>
+<td>固定基准，选择另一运行</td>
+<td>区分报价变化、配置变化、算法比较和混合变更。显示未匹配行与不兼容原因。</td>
+<td>只在相同口径上算差。允许查看历史过期结果，禁止作为当前草稿发布。</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>导出、发布和重开</td>
+<td>按 run ID 导出 CSV 和核对包。沿用版本发布、归档、克隆和原生 JSON + manifest。</td>
+<td>导出旧运行不混入当前表单。版本详情能回到来源运行。外部导入版本缺少构建证据时清楚提示。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最小演示。</strong> 载入 2026-01-15 的 7 笔合成报价，固定运行 A。仅将 1Y OIS 从 3.50% 改成 3.51%，生成 B。对比 2027-01-16 的连续复利零率，应从约 3.440251% 变成 3.449992%，变化约 <strong>+0.974124 bp</strong>。报价加 1 bp 和零率变化是两个量。继续查看 2Y、3Y、5Y，确认长端变化也可定位。最后重开 A 并核对原报价未变。</p>
+<h3>1.5 后续功能及依赖</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>方向</th>
+<th>第一批可交付</th>
+<th>后续扩展及条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>日期工具 · <a href="README.md#guide4">A43</a></td>
+<td>独立营业日调整，按代码选择日历，对比四种规则。接入有验证依据的日计数、排期与交易事件预览。</td>
+<td><a href="README.md#guide5">28 个入口</a> 是调研目录。优先存款、FRA、IRS、OIS。自有日历需先完成版本隔离、覆盖范围、周末补班、发布回退及联合日历规则。</td>
+</tr>
+<tr>
+<td>期权试算 · <a href="README.md#guide6">A14–19</a></td>
+<td>从 Product Builder 打开欧式看涨试算，改市场参数，查看 PV、原生返回的风险项、现货扫描。显式保存为产品或模型副本。</td>
+<td>上敲出、雪球先复用已有模板。其余品种按模型、定价法、Greeks 的可用组合逐个验收。没有对应引擎或独立基准时隐藏该比较项。</td>
+</tr>
+<tr>
+<td>风险与比较 · <a href="README.md#guide9">A35–40</a></td>
+<td>从已发布版本转到 Pricing &amp; Risk，关联 fixing 快照、成功与失败交易、DV01、KRD、矩阵方法和单位。</td>
+<td>组合需新增交易映射和币种口径。xVA 需要净额组、抵押与保证金、路径、信用和融资数据。先用离线算例独立验算。</td>
+</tr>
+<tr>
+<td>案例与规则</td>
+<td>构建随版本发布的短说明，按控件定位。每例包含输入、可改变量、期望方向或数值范围、失败解释与出处。</td>
+<td>先覆盖单位、日期、重定价、变动比较与 AAD 回退五题。完整教材和多语言内容另估，案例采用原创合成数据。</td>
+</tr>
+<tr>
+<td>行情与研究 · <a href="README.md#guide7">A01–13</a></td>
+<td>先单独验证离线盘口回放、期权链和数据时间戳。可将用户选择的报价冻结为快照，再显式导入。</td>
+<td>接实时源前明确数据使用条件、时间序列存储和断流处理。订阅与校准队列隔离。OFI、Hawkes、微价格看板按独立需求开发。</td>
+</tr>
+<tr>
+<td>高级曲线</td>
+<td>按能力扩展单曲线其他工具、同币多曲线、分阶段与联合跨币种校准。</td>
+<td>每种拓扑需有顺序证据、单位转换和原生回归。不同构建配置不等于两种求解算法。Bootstrap 与 AAD Newton 仅在 DAL 暴露可验证的独立算法后列名。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>1.6 文章与开发范围的对应关系</h3>
+<p>编号沿用<a href="README.md#articles">文章索引</a>。其中 20 篇在标题或正文中提到项目名，23 篇只在分享摘要里提到。下表按可借鉴的设计归类，产品范围由当前项目的用户任务和可验证的 DAL 能力决定。各阶段使用自建案例和本地测试数据。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>文章</th>
+<th>可借鉴的操作或方法</th>
+<th>DAL Studio 如何采用</th>
+<th>首次交付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A42</td>
+<td>案例、工作台、报价选择、回价与详情</td>
+<td>C01–C10。先完成报价至节点的核对。现金流、求根回放和阶段切换在有可信明细后加入。</td>
+<td>W1–8</td>
+</tr>
+<tr>
+<td>A43</td>
+<td>事件顺序、日期规则与日历来源</td>
+<td>独立查看调整前后日期，按规则比较。扩展日程时沿用同一来源记录。</td>
+<td>W9–10</td>
+</tr>
+<tr>
+<td>A14–19</td>
+<td>期权表单、参数扫描与方法对照</td>
+<td>先做欧式看涨。多资产改为资产表，路径相关产品先给观察计划，复合产品分两层条款。</td>
+<td>W11–12 起</td>
+</tr>
+<tr>
+<td>A20–21、A26–27</td>
+<td>产品、状态、模型和参数期限结构</td>
+<td>用一份模型快照驱动定价和敏感度。界面区分模型参数期限结构与市场报价曲线。</td>
+<td>W11–12</td>
+</tr>
+<tr>
+<td>A28–34</td>
+<td>网格、离散事件、模拟和误差</td>
+<td>定价详情展示实际采用的算法与配置。以后比较数值方法时增加网格、路径、误差与共同基准。</td>
+<td>先展示已有 MC 配置。新引擎另估</td>
+</tr>
+<tr>
+<td>A35–38</td>
+<td>报价风险、AAD 和差分核验</td>
+<td>在已有风险页说明求导对象、单位和回退原因。期权页只展示接口真实返回项。</td>
+<td>W6 接通风险页，W11–14 补说明</td>
+</tr>
+<tr>
+<td>A01–05、A22</td>
+<td>行情订阅、快照、合约选择</td>
+<td>独立行情源中检查时序，冻结后才送给建曲线流程。交易连接与下单不在本计划中。</td>
+<td>行情项目另估</td>
+</tr>
+<tr>
+<td>A06–13</td>
+<td>订单流、历史检验与实时估计</td>
+<td>回放时同步显示盘口和因子，保留训练窗口与预测窗口。指标失效时标记缺口。</td>
+<td>数据回放验证后</td>
+</tr>
+<tr>
+<td>A23–25</td>
+<td>敞口投影和高阶 Greeks</td>
+<td>明示仓位假设、投影日期、计量单位与缺失项。先验证持仓来源和可计算的导数。</td>
+<td>有原生基准后</td>
+</tr>
+<tr>
+<td>A39–41</td>
+<td>信用敞口、抵押与融资</td>
+<td>按净额组核对暴露、资金和估值调整，明确正负号及假设，采用独立算例做财务核对。</td>
+<td>xVA 项目另估</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Product Builder 与未来 xVA 的关系。</strong> 在组合页选择交易，按交易 ID 取得产品行、模型参数、数量、名义本金与对手方，冻结本次运行输入。组合 ID 用于选择范围，净额组和 CSA 需要另行指定。若产品缺少路径依赖状态、未来重估或定盘支持，逐笔标明原因，不得把当前单笔 PV 复制成未来敞口。后续 xVA 详情按净额组展示 EPE、带符号 ENE、PFE 和各项调整。选中贡献项可追到交易、产品快照和事件行。教学案例、原生估值与未来 xVA 运行分别标记来源，避免把演示数据写回已有产品。</p>
+<p><strong>曲线详情的下一步。</strong> 在有可追溯的现金流明细后，从运行的一笔合约进入“付款计划”，按腿展示参考期、定盘日、计息年分数、票息、支付日、折现因子与现值。选中一行打开日期规则，回到曲线页仍保留原运行和选中的期次。已有定盘和预测值分列。隔夜合约再下钻逐日观察。验收时用独立算例逐期核对，并检查各腿现值和是否在容差内。若只能从外部条款生成示意日程，应标明推演来源，不能当作原生求解时采用的日期。</p>
+<p><strong>后续案例。</strong> 依次补上同币折现与预测、跨币抵押和旧合约替代。每个案例都要说明哪条报价可调、哪些曲线需重建、哪笔现金流受影响。报价实验固定算法，方法比较固定输入，约定比较固定交易。一次改变多项时保留全部变更并提醒不能单独归因。</p>
+<p><a id="ui"></a></p>
+<h2>2. UI 设计</h2>
+<h3>2.1 信息架构与页面去向</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>默认内容</th>
+<th>深链接与状态归属</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard → Portfolios / Trades</td>
+<td>概览、组合、交易、单笔和组合估值</td>
+<td>原路径 /dashboard、/portfolios、/trades。保留原有默认页。</td>
+</tr>
+<tr>
+<td>Product Builder</td>
+<td>脚本编辑器、模板、原生调试、已存产品</td>
+<td>原路径 /products。新增试算和规则入口，保留独立脚本编辑。</td>
+</tr>
+<tr>
+<td>Models / Valuation Runs</td>
+<td>BS、Dupire、历史估值与详情</td>
+<td>原路径 /models、/valuations。保留与交易和组合的关联。</td>
+</tr>
+<tr>
+<td>Curve Lab → Build</td>
+<td>估值上下文、组件、工具表、检查条、详情</td>
+<td><code>/curves?tab=build&amp;draft=&lt;id&gt;</code>。打开时读取最新草稿，发现未保存编辑先提示。</td>
+</tr>
+<tr>
+<td>Curve Lab → Runs</td>
+<td>最近运行、曲线、回价、节点、对比与说明</td>
+<td>新增 <code>/curves/build-runs/:id?view=fit&amp;base=&lt;id&gt;</code>。支持复制链接和刷新恢复。</td>
+</tr>
+<tr>
+<td>Curve Lab → Pricing &amp; Risk</td>
+<td>目标版本、fixing、交易表、结果与矩阵</td>
+<td><code>/curves?tab=risk&amp;version=&lt;id&gt;&amp;riskRun=&lt;id&gt;</code>。只从指定运行读取历史上下文。</td>
+</tr>
+<tr>
+<td>Curve Lab → Versions</td>
+<td>版本来源、运行及依赖、原生导入导出</td>
+<td><code>/curves?tab=versions&amp;version=&lt;id&gt;</code>。历史数据可查看，变更须克隆。</td>
+</tr>
+<tr>
+<td>日期工具</td>
+<td>日历与规则、时间线、事件表</td>
+<td>新增 <code>/dates</code>，从交易详情进入可预填只读来源。修改后生成独立试算。</td>
+</tr>
+<tr>
+<td>Product Builder → 快速试算</td>
+<td>产品、模型、方法、结果、参数扫描</td>
+<td>拟用 <code>/products?view=pricer</code>，复用现有产品定义。试算参数不进入 URL。</td>
+</tr>
+</tbody>
+</table></div>
+<p>URL 只携带定位信息。金融文档和复算依据以服务端快照为准。未保存的控件状态留在页面内。旧的 <code>/curves/runs/:runId</code> 和旧 JSON 校准继续按原协议运行。</p>
+<h3>2.2 产品编辑、曲线工作区与扩展工具</h3>
+<p><strong>Product Builder · 脚本产品工作区</strong></p>
+<pre><code class="language-text">Product Builder   [新建空白] [导出定义 JSON]     编辑状态 · 调试估值日
+模板    [European Call] [Up-and-Out Call] [Snowball] [动态模板…]
+─────────────────────────────────────────────────────────────────
+Definition · 名称 / 描述                    │ DAL product debug
+Event schedule                   [+ Add row]│ 调试来源 / 输入版本
+01  label  STRIKE           120.00         × │ 展开的事件日期和语句
+02  date   2025-09-15       call pays ...  × │ 输入预览
+                 [Debug (DAL)] [Save product]│ 原生错误与日期提示
+─────────────────────────────────────────────────────────────────
+Saved products   名称 / ID / 描述 / 行数     [Load] [Delete] [打开 Trades]
+</code></pre>
+<ul>
+<li>宽屏左侧约 64% 给定义和事件表，右侧为原生调试与输入预览，底部产品列表占满全宽。窄屏按定义、调试、列表排列，脚本独占一行，保留多行输入。</li>
+<li>正式顶栏沿用七个入口。原型联机版为方便并排核对，在上方额外列出原版入口，新窗口打开以免清空草稿。原有 /products 与新版共用相同产品 ID。回到另一窗口可刷新列表。</li>
+<li>金融日期、计算规则和快速试算属于辅助工具。正式接入时先复制输入，展示日期、单位及条款差异，确认后才能回填。原型的欧式扫描采用独立的行权价 100 与到期日 2027-01-15，不能当成模板行权价 120 的估值结果。</li>
+</ul>
+<p><strong>Build · 报价工作区</strong></p>
+<pre><code class="language-text">DAL Studio  |  Dashboard · Portfolios · Trades · Product Builder · ... · Curve Lab
+Build       |  Runs   |  Pricing &amp; Risk  |  Versions                 DAL / native
+USD · OIS      2026-01-15    SINGLE     草稿 r12    未保存 1 笔      [检查] [保存并构建]
+──────────────────────────────────────────────────────────────────────────────
+组件  折现 USD OIS ▾   入选 7 / 7    [导入 CSV] [下载模板] [高级 JSON] [规则]
+使用  工具    日期         报价       单位   改动       │ 选中工具 · 1Y OIS
+ ✓    DEP    2026-02-16    3.8000       %     —        │ 交易日 / 起息日 / 到期日
+ ✓    OIS    2027-01-16    3.5100       %    +1 bp     │ 规范值 0.0351 · 前值 0.035
+ ...                                                    │ 输入来源 / 依赖 / 校验
+──────────────────────────────────────────────────────────────────────────────
+阻断 0 · 警告 1 · 已排除 0     [定位下一个问题]             [放弃本地修改]
+</code></pre>
+<ul>
+<li>工具表是主编辑面。切换工具家族沿用重建条款模板的规则。改变拓扑可能重置组件时先显示影响范围。</li>
+<li>导入预览覆盖表格区域，保留顶部草稿版本。展示修改、未变、未知、重复、排除项。点击错误跳至文件行和列。确认按钮写明“保存为 r13”，取消返回原编辑面。</li>
+<li>当前存在本地改动时，先保存或放弃，再生成文件模板。预览时草稿有更新，保留用户文件和本地差异，重新基于最新版本预览。</li>
+</ul>
+<p><strong>Runs · 核对与比较</strong></p>
+<pre><code class="language-text">运行 B   SUCCEEDED     草稿 r13     7 笔入选 / 8 个参数     [固定基准 A] [导出] [发布]
+曲线指标  [零率] [折现因子] [单日远期]         当前 B ━━  基准 A ┄┄   │ 详情 / 规则
+┌────────────────────────────────────────────────────────────┐  │ 1Y · RIGHT
+│ 按实际日期绘制节点，焦点竖线与表格联动，差值独立显示       │  │ 报价 +1.000000 bp
+└────────────────────────────────────────────────────────────┘  │ 零率 +0.974124 bp
+[逐笔回价] [节点变化] [输入差异] [计算详情] [原始轴]             │ 差异来源及约定
+工具 / 市场 / 模型 / 误差 / 阈值 / 状态          [仅异常]         │ [查看该笔输入]
+</code></pre>
+<ul>
+<li>默认先看曲线和异常报价，完整轴与机器标识可展开复制。点曲线定位节点，点表格高亮同一对象。没有可信关联时只显示同组件候选，不把两个数组按下标绑定。</li>
+<li>固定基准后默认显示绝对值，两条过近时可切换差值视图。报告中保留基准 ID、当前 ID、比较条件和不可比项。不同计量单位禁止混合排序。</li>
+<li>侧面板可切“详情 / 规则”。手动选章暂停跟随，点击“跟随选择”恢复。说明中的试算使用副本，要回填必须先显示差异并确认。</li>
+<li>运行成功、拟合合格和允许发布是三个独立状态。历史版本即使成功，也不能替代当前草稿的构建。无诊断的旧版本仍可查看和导出。</li>
+</ul>
+<p><strong>Pricing &amp; Risk 与 Versions · 交接与复核</strong></p>
+<ul>
+<li>从 Runs 发布后显示版本编号、来源运行、估值日和依赖摘要，提供“查看版本”“基于此版本算风险”。版本详情列出可用与缺失的构建证据，外部导入只显示实际携带的内容。</li>
+<li>风险页顶部锁定版本和 fixing 快照，中间列出已选交易及可用性。结果首屏按币种分组查看成功数、失败数和风险总量。选择一笔交易展开现金流或矩阵证据，缺失部分附原因。部分失败时汇总只覆盖成功交易，并明确标记。</li>
+<li>版本比较先列不同的估值日、依赖、配置、报价和工具，用户选中一项后打开原始值。只有两侧都包含可比运行时才提供“查看曲线差异”。克隆为草稿后返回 Build，仍能回到来源版本。</li>
+</ul>
+<p><strong>Dates 与 Option Pricer · 复用交互，分别组织数据</strong></p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>金融日期</th>
+<th>期权试算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文</td>
+<td>原始日期、日历代码、营业日规则、来源</td>
+<td>估值日、产品、模型、定价方法、运行编号</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>独立区分日历、调整规则、月末锚定与滞后，按能力显示</td>
+<td>合约条款、市场参数、算法设置分组。切模型后重验兼容字段</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>原始日和调整日并列，时间线标记休市与候选日，明细表支持键盘切换</td>
+<td>PV、实际可得 Greeks、按参数扫描的曲线与逐点表，标注名义、币种与导数单位</td>
+</tr>
+<tr>
+<td>追溯</td>
+<td>可查规则、日期角色、日历版本、覆盖区间。缺少信息显示未知</td>
+<td>保存模型输入、路径数、方法、平滑和估值日。只有同输入、单位、时间定义一致才允许差值</td>
+</tr>
+<tr>
+<td>失败</td>
+<td>无此日历、超出覆盖期或缺资料，显示受影响事件和建议</td>
+<td>不支持组合、任务失败、单点失败分别处理。失败点断线，保留已成功结果</td>
+</tr>
+</tbody>
+</table></div>
+<h3>2.3 状态、布局与可访问性</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>显示与可执行动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未加载 / 空数据</td>
+<td>提供“载入示例、打开草稿、从版本克隆”，图表不给假数据。</td>
+</tr>
+<tr>
+<td>本地有改动 / 已保存待构建</td>
+<td>新输入和旧结果标注版本。允许对旧运行导出或比较。当前文档须保存、重建后才可发布。</td>
+</tr>
+<tr>
+<td>已受理 / 运行中</td>
+<td>首次 202 后立即显示 ID 与真实阶段。停留或离开不影响任务。无可靠比例时不展示百分进度。</td>
+</tr>
+<tr>
+<td>连接中断 / 429</td>
+<td>断线可恢复同一 ID。队列满时说明尚未受理并显示 Retry-After。提交结果未知时先查历史。</td>
+</tr>
+<tr>
+<td>失败 / 超时 / 部分缺失</td>
+<td>展示错误码、条目、原因和下一步。构建失败保留上次成功结果的独立标识。风险部分失败同时给出成功数和失败清单。</td>
+</tr>
+<tr>
+<td>409 版本冲突</td>
+<td>比较本地与最新值，重新加载或另存副本。禁止自动覆盖其他人的输入。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>沿用 <a href="../../.codex/skills/dal-studio/references/design-system.md">DAL Studio 视觉规范</a>。固定顶栏 56 px，内容区全宽，左右留白 24 px。背景三层深灰，金色标主要动作，青蓝和中性虚线区分运行。状态同时给文字和图形。</li>
+<li>桌面 ≥1280 px 时详情宽 320–380 px。平板 768–1279 px 时详情收为抽屉。更窄时单列，数值表内部水平滚动，保留工具名和状态。规则面板与详情互斥。</li>
+<li>表头 11–12 px，正文 14 px，金融值右对齐等宽、固定精度，复制可选原始值。对比度目标 4.5:1。连接线不替代节点表，焦点、键盘和鼠标遵循相同选择规则。</li>
+</ul>
+<p><a id="delivery"></a></p>
+<h2>3. 落地计划</h2>
+<h3>3.1 人员、产能与里程碑</h3>
+<p>以下是建议排期，按项目周计算。前端 1 人、后端 1 人、量化和测试各半人，每周共 15 人日。曲线阶段 8 周约 120 人日容量，其中约 20 人日给联调、代码评审、缺陷和缓冲。以下估算不含采购行情、修改大型原生算法或生产部署审批。若只有一位全栈开发，前后端工作改为串行，需重新排期。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>前端负责人</th>
+<th>后端与量化负责人</th>
+<th>测试、评审与退出条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1 · 基线</td>
+<td>先回归七个入口、历史详情、PB01–PB09 和曲线四页签。评审 PB10 与原型</td>
+<td>固定 DAL 版本、7 笔样本、倒序与同价变体。列原生诊断与单位支持矩阵</td>
+<td>保存基准 A 和 +1 bp 的 B。调换输入顺序后所有回价仍可定位。</td>
+</tr>
+<tr>
+<td>W2 · 风险验证</td>
+<td>用拟议契约制作回价表、缺数状态和节点表</td>
+<td>验证原生工具顺序、模型报价口径、参数轴及归档一致性。定稿 OpenAPI 和数据库变更</td>
+<td><strong>关口一</strong>。同次求解无法证明逐笔身份时暂停该组合，先发布只读曲线比较。不得以行号补齐。</td>
+</tr>
+<tr>
+<td>W3 · 记录</td>
+<td>抽离运行查看、轮询和路由状态。恢复已受理 ID</td>
+<td>新增诊断存储、运行历史查询、按指定 revision 创建运行，保持旧客户端可用</td>
+<td>新旧运行共存。刷新恢复、失败和超时有稳定显示。旧归档重新导出保持一致。</td>
+</tr>
+<tr>
+<td>W4 · 结果</td>
+<td>曲线叠图、回价表、选点联动、详情与 CSV 导出</td>
+<td>实现比较条件、报价与节点匹配、差异单位、不可用原因</td>
+<td><strong>关口二</strong>。同输入、单笔调价、不同日期、克隆、缺失节点五类比较表现正确。</td>
+</tr>
+<tr>
+<td>W5 · 输入</td>
+<td>可编辑工具表、±1 bp、模板、导入预览和冲突定位</td>
+<td>批量规范化、同一快照检查、明确排除、版本冲突与有界解析</td>
+<td>错误文件零写入。有效文件只保存一次。并发更新返回 409，保留本地修改。</td>
+</tr>
+<tr>
+<td>W6 · 内部试用</td>
+<td>串起案例、检查、构建、解释、发布、重开及风险跳转</td>
+<td>核对包、历史运行只读、来源记录。完成原生与实际数据库联调</td>
+<td><strong>关口三</strong>。由未参与实现的复核人独立完成 A→B→复核 A。记录耗时与误操作。</td>
+</tr>
+<tr>
+<td>W7 · 验收</td>
+<td>键盘、窄屏、空状态、错误恢复、性能修正</td>
+<td>SQL / memory、重启、队列饱和、部分失败、发布幂等与旧版本兼容</td>
+<td>逐项复核 PB01–PB10、原有交易和组合估值、API 与旧曲线工作流。核对有界成本与实际响应时间，演练关闭新入口。</td>
+</tr>
+<tr>
+<td>W8 · 分批上线</td>
+<td>先向试用组开放，再扩大范围，保留旧视图切换</td>
+<td>监测失败、诊断缺失、队列时延。确认回退及数据读取</td>
+<td><strong>关口四</strong>。已有功能和核心验收全过，未出现报价错配、静默覆盖或错误发布。否则维持旧版。</td>
+</tr>
+<tr>
+<td>W9–10 · 日期</td>
+<td>营业日规则对照、日历条、来源显示、导出</td>
+<td>在网关封装可用日历和四类规则。验证月末、节假日和补班</td>
+<td>先交营业日调整。日计数、通用排期、产品日期表另按原生能力扩展。</td>
+</tr>
+<tr>
+<td>W11–12 · 期权</td>
+<td>欧式试算、市场参数扫描、敏感度表、明确保存副本</td>
+<td>复用估值请求和锁，限制场景数。定稿返回项、单位与缺失处理</td>
+<td>单点与原有估值一致。扫描显示单点错误、固定比较条件，不污染原交易。</td>
+</tr>
+<tr>
+<td>W13–14 · 扩展评审</td>
+<td>完善规则跟随、五例教学和跨页导航</td>
+<td>多曲线及第二个产品的原生适配验证，评估后续容量</td>
+<td>形成逐组合支持表。其余产品、实时研究、xVA 单独估时。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.2 第一轮可直接拆分的任务</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>负责人 / 估算</th>
+<th>前置</th>
+<th>完成定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01 固化回归数据</td>
+<td>量化 + 测试 / 3 人日</td>
+<td>无</td>
+<td>7 笔输入、变动、反序、重复报价、非法单位与缺数基线，记录 DAL 版本和容差。</td>
+</tr>
+<tr>
+<td>T02 原生回价提取</td>
+<td>后端 + 量化 / 6 人日</td>
+<td>T01</td>
+<td>只调用一次求解，获得工具顺序、原生模型值、残差与同源归档。模糊映射拒绝关联。</td>
+</tr>
+<tr>
+<td>T03 运行契约</td>
+<td>后端 / 3 人日</td>
+<td>T02 的字段样例</td>
+<td>明确历史分页、只读诊断和错误代码。OpenAPI 评审。</td>
+</tr>
+<tr>
+<td>T04 前端拆分</td>
+<td>前端 / 4 人日</td>
+<td>无</td>
+<td>将运行视图及状态提取到独立组件，维持当前交互及原测试。</td>
+</tr>
+<tr>
+<td>T05 核对表与图</td>
+<td>前端 / 5 人日</td>
+<td>T01、T04</td>
+<td>先用同构样本跑通筛选、键盘定位、无数据和不可比较状态。</td>
+</tr>
+<tr>
+<td>T06 验收脚本</td>
+<td>测试 + 量化 / 3 人日</td>
+<td>T01、T03</td>
+<td>给出用户步骤、预期值、原生与浏览器两条自动回归路径。</td>
+</tr>
+</tbody>
+</table></div>
+<p>两周曲线任务估计 24 人日，另分配 3 人日给原有入口、产品模板与估值回归，余 3 人日用于协作与风险。现有产品编辑器继续使用。PB10 新界面是可选设计，整体替换产品页的研发工期另估。<strong>关键路径</strong>为 T01 → T02 → T03 → W3 持久化 → W4 比较 → W6 试用。若原生排序证据不足，优先让 DAL 返回稳定的源下标或 ID，保留图表、导入和节点比较的并行交付。</p>
+<p><a id="contract"></a></p>
+<h3>3.3 实现边界与接口草案</h3>
+<p>以下资源均为建议新增。路径相对 <code>/api/curve-lab</code>，保持已有请求、状态码和响应结构。现有 capabilities 仍描述工具和单位，诊断可用性由新接口明确返回。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>拟议接口</th>
+<th>要点</th>
+<th>失败或降级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /draft-checks</code></td>
+<td>接收 V2 输入文档与可选草稿上下文。返回结构、条款、依赖、候选节点检查及字段定位。只读，不启动求解。</td>
+<td>文件级或结构不合法 422。合规检查返回逐项问题和严重度。静态通过不代表校准成功。</td>
+</tr>
+<tr>
+<td><code>POST /drafts/{id}/quote-previews</code></td>
+<td>传 revision、fingerprint、操作和 CSV 内容或单行冲击。返回基准、变更、入选状态、错误及可提交文档。</td>
+<td>不持久化预览。提交前使用原 PUT + If-Match，重新校验。若有阻断项不提供可提交文档。</td>
+</tr>
+<tr>
+<td><code>POST /build-submissions</code></td>
+<td>接收 draft_id、预期 revision、fingerprint、客户端提交键。事务内校验快照和去重，沿用现有队列与 202 记录。</td>
+<td>同键同输入返回原运行，同键不同输入或快照变更 409。队满 429。旧 <code>POST /drafts/{id}/build-runs</code> 保留。</td>
+</tr>
+<tr>
+<td><code>GET /build-runs?draft_id=…&amp;cursor=…</code></td>
+<td>按时间与 ID 稳定分页。列表仅返回摘要及可用性，详情复用现有按 ID 查询。</td>
+<td>默认 25 条。排队中可恢复，进程重启时遵循现有终态处理。</td>
+</tr>
+<tr>
+<td><code>GET /build-runs/{id}/fit</code></td>
+<td>返回 schema_version、run_id、输入指纹、状态、统计及逐行证据。行含 quote_id、instrument_id、component_key、native_index、市场、模型、单位、残差、阈值及原因。</td>
+<td>老记录或拓扑无证据返回 200 与 UNAVAILABLE、reason。找不到运行 404。绝不重新求解并冒充原证据。</td>
+</tr>
+<tr>
+<td><code>POST /run-comparisons</code></td>
+<td>明确 base_run_id、candidate_run_id、比较目的和指标，纯读两份快照，返回可比性、差异、配对依据和未匹配项。</td>
+<td>不自动寻找最新版本。含义不同则返回不可比原因及两侧原值，不输出误导性差值。</td>
+</tr>
+<tr>
+<td><code>GET /build-runs/{id}/exports/{kind}</code></td>
+<td>quotes、nodes、fit 为机器可读 CSV，bundle 为带清单的输入和结果核对包。按运行导出，含 schema、来源、引擎版本、依赖和单位。</td>
+<td>原生版本导出仍走既有 JSON 与 manifest。未包含依赖或 fixing 时列出缺件。不能声称核对包可直接导入。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>数据与计算规则</strong></p>
+<ol>
+<li>草稿与运行。保留 <code>CurveDraftDocumentInputV2</code> 的封闭文档。编辑标记、导入记录、展示单位和用户选择独立存放。重用记录在库中的 <code>request</code>、两条轴和 <code>curve_views</code>。过期只影响发布资格，不删除历史证据。</li>
+<li>原生映射。以 <code>(run_id, component_key, instrument_id)</code> 关联输入，另存 stage、原生序号和映射证据。优先用 DAL 返回的身份映射。若只给名称数组，首版仅在已验证的单组件、唯一到期和确定顺序下，用到期排序及名称、数量、规范值交叉验证。有冲突或缺证据即不可用。同价仅靠金额不能匹配。多组件分别验证 stage 和局部顺序。</li>
+<li>误差。保留原生残差与其单位，另列“模型 − 市场”。利率或利差的十进制差乘 10,000 显示 bp。期货原始点数与标准化利率分栏，须验证凸性及反变换才能显示模型点数。阈值用同单位未舍入值，展示精度不参与判断。案例采用演示用绝对误差阈值 0.01 bp，正式阈值需经量化确认并跟运行存档。近似拟合单独标注。</li>
+<li>差异。先校验估值日、币种、拓扑、组件、市场快照、依赖版本、合约和求解配置。逐项标注变化。相同草稿优先用 ID。克隆先找来源 ID 再核对条款，无法唯一配对的留作新增、删除或待确认。节点以组件、坐标、日期、side 对齐。不同参数化时仅比较同一金融含义且日期相同的派生指标。</li>
+<li>状态。拟合结论用 PASS、OUT_OF_TOLERANCE、UNAVAILABLE，汇总同时给总数、有效数和缺失数。页面独立展示归档状态与拟合结论。首版保持既有发布 API 条件，对异常提供显式提醒，不能将前端提醒宣称为服务端强制审批。正式硬门槛另行变更发布契约。</li>
+<li>持久化。建议新增以 run_id 关联的诊断记录和提交键唯一约束。成功归档和诊断可用性一起提交。缺少某个可选指标时记原因，写库失败不留下半份成功。SQL 与内存 Store 同步实现。历史运行按需读取，禁止回填虚构历史数据。</li>
+<li>资源。按项目要求使用 async 路由。请求路径上的 DAL 调用在 <code>asyncio.to_thread</code> 中完成。现有构建继续使用有界工作线程，求解、数据提取与归档遵循网关锁，避免锁内再次调用会获取同一锁的入口。保留同步 Store，使用有界查询。现有 2 个 worker、100 个等待位和 15 分钟软期限不因 UI 改版自动提高。</li>
+<li>日期与定价。第二批建议新增 <code>POST /api/dates/adjustments</code> 与 <code>POST /api/pricing-previews</code>，前者返回原始日、调整日、日历、规则及来源，后者用冻结的产品和模型副本做有界异步试算。复用网关估值锁和日期恢复机制。不得把缺失日历替换成只休周末的默认假设。</li>
+</ol>
+<p><strong>CSV 示例。</strong> 草稿模板只接受现有工具。建议 UTF-8、单文件 2 MiB、最多 500 行作为首版试用限额，属于产品提案。模板记录草稿和版本，ID 保留前导零。工具类型、日期和单位为复核字段。金额按字符串解析。表格应用若已改写 ID，应拒绝并提示重新下载。</p>
+<pre><code class="language-csv">draft_id,revision,instrument_id,instrument_type,maturity_date,input_convention,input_lexeme,included
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,12,00000000000000000000000000000005,OIS,2027-01-16,PERCENT,3.51,true
+</code></pre>
+<h3>3.4 推荐改动位置</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>层</th>
+<th>实施位置</th>
+<th>拆分方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前端</td>
+<td><a href="../../frontend/src/pages/Curves.tsx">Curves.tsx</a>、<a href="../../frontend/src/components/CurveLabWorkspace.tsx">CurveLabWorkspace.tsx</a>、<a href="../../frontend/src/api/client.ts">client.ts</a></td>
+<td>保留工作区作为容器。分离 QuoteGrid、ImportPreview、RunInspector、CurvePlot、FitTable、RunCompare、RulePanel。用 reducer 管编辑版本、请求世代和选中对象。</td>
+</tr>
+<tr>
+<td>服务</td>
+<td><a href="../../backend/app/routers/curve_lab.py">curve_lab.py</a>、<a href="../../backend/app/schemas/curve_lab.py">schemas</a>、<a href="../../backend/app/services/curve_lab_lifecycle.py">lifecycle</a></td>
+<td>新增 quote_preview、fit_evidence、run_comparison 服务。输入不可变，比较和格式化有独立单测。</td>
+</tr>
+<tr>
+<td>DAL</td>
+<td><a href="../../backend/app/services/dal_gateway.py">dal_gateway.py</a>、<a href="../../backend/app/services/instrument_order.py">instrument_order.py</a></td>
+<td>扩展私有适配，返回归档和诊断值对象。旧工作流的排序规则作为校验参考，先确认 V2 家族名称及原生顺序差异。</td>
+</tr>
+<tr>
+<td>存储</td>
+<td><a href="../../backend/app/services/db/">数据库实现</a>、<a href="../../backend/app/services/store.py">Store</a></td>
+<td>增量迁移，提交键与诊断按运行查询。队列拒绝和回滚路径不留下孤立记录。</td>
+</tr>
+<tr>
+<td>测试</td>
+<td><a href="../../backend/tests/">后端</a>、<a href="../../frontend/tests/unit/">前端单测</a>、<a href="../../frontend/tests/e2e/">浏览器</a></td>
+<td>原生测试验证数学口径和归档。浏览器夹具验证交互和错误。生成 <a href="../../backend/openapi/dal-studio.openapi.json">OpenAPI</a> 并审查新增差异。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3.5 发布验收与回退</h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>测试</th>
+<th>可判定的预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基准与倒序</td>
+<td>7 行各归其主，同值不误配。8 个节点中估值日零率为空。B 对 A 的 1Y 零率差接近 +0.974124 bp，初始回归允许差 0.0001 bp，量化复核后锁定。</td>
+</tr>
+<tr>
+<td>非法与临界输入</td>
+<td>非有限值、非法枚举、脏 ID、重复列、冲突和过期模板不入库。边界舍入与既有 Decimal 规范一致。</td>
+</tr>
+<tr>
+<td>兼容性</td>
+<td>四种拓扑、七类工具原有功能回归，旧发布版本仍能克隆、导出及风险重放。无诊断历史数据可正常浏览。</td>
+</tr>
+<tr>
+<td>异步与并发</td>
+<td>保存 A 后另一人保存 B，提交 A 时 409。模拟重复提交、迟到响应、请求中断、429 和重启，不能新增不明任务或覆盖新数据。</td>
+</tr>
+<tr>
+<td>风险与来源</td>
+<td>旧版本、导入版本、缺 fixing 及部分失败结果正确区分。风险矩阵显示实际方法。缺失值不画为零。</td>
+</tr>
+<tr>
+<td>使用体验</td>
+<td>建议目标为 5 名内部试用者中至少 4 名在 5 分钟内独立完成改价、比较与取证。首屏、键盘、窄屏和 CSV 回读纳入验收。</td>
+</tr>
+<tr>
+<td>性能预算</td>
+<td>待 W1 测基线。建议以固定测试环境的 500 行样本为准，预览 P95 ≤ 2 秒，已完成运行首屏 P95 ≤ 1.5 秒，原生单次构建耗时回归 ≤ 10%。独立记录排队耗时。</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>先发布可兼容旧前端的 API 和增量表，再按开关启用新查看器、导入与日期/期权页面。监测提交重复率、诊断缺失率、回价异常率、排队时延、409 与导出失败，按拓扑和 DAL 版本分组。</li>
+<li>任一确认错配、旧归档不可读、静默覆盖或错误发布，立即关停相关入口。保留运行和诊断数据，用旧视图继续工作。回退代码前在数据库副本验证兼容性，避免通过删除历史表恢复界面。</li>
+</ul>
+<p><a id="evidence"></a></p>
+<h3>3.6 原型数据与验证边界</h3>
+<p><strong>打开与复验</strong></p>
+<ul>
+<li><strong>离线评审</strong>　直接打开 <a href="prototype.html">prototype.html</a>。默认显示 Product Builder。原始三套模板能回放本机 DAL 的调试结果。修改脚本后可预览输入、另存、重载、删除和导出 JSON。刷新清空本页副本。</li>
+<li><strong>联机评审</strong>　运行 <a href="preview.py">preview.py</a>，使用已有前端构建和仓库内的 FastAPI、DAL。顶部保留现有工作区，在同一个评审进程中让新版产品页与原版七个页面互通。该服务绑定本机，强制内存存储，停服清空。请勿使用真实客户数据。</li>
+<li>从仓库根目录运行以下命令。首次使用或前端代码变化后先运行第一行。使用项目已安装的依赖，浏览器打开 <a href="http://127.0.0.1:8765/prototype.html">新版编辑器</a> 或 <a href="http://127.0.0.1:8765/products">原版编辑器</a>。Ctrl+C 停止评审。</li>
+</ul>
+<pre><code class="language-bash">(cd frontend &amp;&amp; npm run build)
+backend/.venv/bin/python docs/astroquant/preview.py
+</code></pre>
+<p><strong>自动复验。</strong> 在仓库根目录执行 <code>backend/.venv/bin/python -B docs/astroquant/verify_preview.py</code>。<a href="verify_preview.py">复验脚本</a> 在独立进程中用临时内存数据检查当前路由、OpenAPI 全量差异、模板与原生调试输出、保存副本、交易引用保护及两种估值。它不依赖已运行的评审服务。另用 <a href="../../frontend/tests/e2e/">Playwright 用例</a> 回归原界面，原型编辑交互可按上表 PB01–PB10 操作。</p>
+<p><strong>历史样例的估值日。</strong> 三套现有模板均在 2025 年到期。本机在 2026-12-26 默认估值日直接调试三套原始模板，DAL 均报告 empty script product description。独立评审进程启动时采用现有估值面板默认日 2022-09-15，不修改模板或正式服务。原生调试分别返回 1、158、22 个 EventTime_ 块。这里统计展开后的事件块，与编辑器的 2、5、7 行分别显示。</p>
+<p><strong>联机产品验收。</strong> 载入 European Call，把行权价改为 110，修改名称后调试并保存。用原版编辑器加载同一产品，检查行权价后另存为副本。将原 ID 关联到新交易，选用示例 BS 模型，名义 1,000、数量 2。用 2,048 路、Sobol、AAD 开、布朗桥关和示例估值日分别执行单笔、单成员组合估值。两次总 PV 约为 13,076.68，检查每笔 error 为空、Greeks 可用、缩放一致，并在历史页重开。再尝试删除关联产品，预期返回 409 且交易引用不变。</p>
+<p><strong>其余样例。</strong> 本机 <code>backend/.venv</code> 中的 <code>dal-python 2026.9.5</code> 由独立 Python 进程调用，未连接用户数据库。样本为人工设定，供界面评审核对，未使用微信文章中的行情作为本地输入。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>实验</th>
+<th>条件与观察</th>
+<th>对实施的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原生曲线</td>
+<td>SINGLE、USD、PIECEWISE_CONSTANT_FWD、EXACT、ACT/365F，估值 2026-01-15、起息 01-16。3 笔存款与 4 笔 OIS。基准加每笔各 −1、+1、+10 bp，共 22 组。</td>
+<td>由网关构造校准请求，在 CalibrateSingleCurve 的同次结果上取回价及节点。另调用现有归档入口验证可生成字节。此处只验证技术样例，不等同于生产市场惯例。</td>
+</tr>
+<tr>
+<td>顺序</td>
+<td>输入反序后，V2 quote_axis 保留输入顺序，原生 market_rates 在该例仍按到期排序。6M 和 3Y 均为 3.65%。</td>
+<td>不能按数组位置或金额拼接。起始节点有折现因子，零率为空。</td>
+</tr>
+<tr>
+<td>时间约定</td>
+<td>演示 OIS 固定与浮动频率及 float_forecast_tenor 采用 12M。当前 V2 的该期限枚举不接受 1D，示例使用给定终点，不主张已验证 SOFR 日观察或逐笔现金流。</td>
+<td>日历调整、逐日复利与曲线校准分别验收。本机公共绑定未见 BuildRateCashflowPlan 入口，不应按文档名称直接承诺。</td>
+</tr>
+<tr>
+<td>日期</td>
+<td>CN.SSE、CN.IB 分别用 5 个输入日和 4 条规则调用 DAL Adjust。CN.SSE 的 2026-01-31 顺延到 02-02，修正顺延到 01-30。本机直接传 USNY 失败。</td>
+<td>日历代码按当前环境实测开放，先验证日历映射和有效覆盖再扩展。规则说明与原生返回的最终值分开。</td>
+</tr>
+<tr>
+<td>期权</td>
+<td>2026-01-15 至 2027-01-15，欧式看涨，行权价 100，利率 3%，连续收益率 1%，Sobol 65,536 路，AAD 开，关闭布朗桥，smooth 0.01。三档波动率 × 13 个现价。</td>
+<td>通过 DalGateway.value 获取 39 个试算点。现价 100、波动率 20% 时单位 PV 约 8.826215，d_spot 约 0.573485。展示原始导数，不推断未返回的 Gamma。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>三分钟评审路径</strong></p>
+<ol>
+<li><a href="#demo">打开原型</a>。选择 Curve Lab，默认显示 1Y OIS 加 1 bp。切换“查看差值”和“节点变化”，确认 1Y 零率差约 +0.974124 bp。切换“折现因子”后差值按绝对数显示。</li>
+<li>点击“编辑报价”，把 6M DEP 选为 +10 bp，草稿变为 3.75%，1Y 恢复基准 3.50%。直接“返回已算结果”，原结果仍显示 1Y 的 3.51%，此时导出 JSON 应保留 0.0351。</li>
+<li>重新进入“编辑报价”，确认 6M 草稿保留，点击“载入试算结果”。检查“输入差异”仅 6M 改动，下载回价与节点 CSV。点击“还原 A”，核对基准。</li>
+<li>进入“金融日期”，比较 2026-01-31 在 CN.SSE 的顺延与修正顺延。进入“期权试算”，固定现价 100，将波动率从 20% 调至 25%，检查两条曲线、现值差与 Vega 单位。</li>
+<li>原型的页签用于快速评审。正式入口见第 2.1 节。窄屏原型将详情放到表格下方，正式平板视图计划使用抽屉。</li>
+</ol>
+<p><strong>原型边界。</strong> 每次只切换一个预计算的改价场景，刷新浏览器恢复初值。曲线对比、日期和期权试算使用固定样本。联机版的新版产品页使用实时产品 API，原有页面可执行现有估值、校准、导入和发布工作流。所有联机操作仅作用于评审实例。正式产品的成本与验收以第 3 节为准。</p></article>
+<script>
+// Keep local source references readable without exposing the repository through HTTP.
+document.querySelectorAll('#paper a[href]').forEach(a=>{
+ const path=a.getAttribute('href');
+ if(path.startsWith('#'))return;
+ if(path==='prototype.html'){a.setAttribute('href','#demo');return}
+ if(review){
+  if(path.startsWith('README.md#'))a.href='/index.html';
+  if(path.startsWith('http://127.0.0.1:8765/'))a.href=new URL(path).pathname;
+  if(path.startsWith('../')||path.endsWith('.py')){
+   const s=document.createElement('span');
+   s.title=path;s.textContent=a.textContent;a.replaceWith(s);return;
+  }
+ }
+ a.target='_blank';a.rel='noopener';
+});
+function routePlan(){
+ const key=location.hash.slice(1);
+ const show=['plan','baseline','features','ui','delivery','contract','evidence'].includes(key);
+ document.body.classList.toggle('reading',show);
+ document.title=show?'DAL Studio · 新版实施方案':'DAL Studio · 新版工作区交互原型';
+ if(show&&key!=='plan')document.getElementById(key).scrollIntoView();
+ else window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',routePlan);
+routePlan();
+</script>
+</body>
+</html>

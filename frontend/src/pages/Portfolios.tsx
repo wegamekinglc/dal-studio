@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, type Portfolio, type Trade } from "../api/client";
 import PageHeader from "../components/PageHeader";
 import ValuationPanel from "../components/ValuationPanel";
 import { css, fmtMoney, inlineStyle } from "../format";
+import Xva from "./Xva";
 
 export default function Portfolios() {
+  const [params] = useSearchParams();
+  if (params.get("tool") === "xva") {
+    const book = params.get("book");
+    return <Xva key={book ?? "demo"} book={book} />;
+  }
+  return <Books />;
+}
+
+function Books() {
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
   const [allTrades, setAllTrades] = useState<Trade[]>([]);
   const [selected, setSelected] = useState<Portfolio | null>(null);
@@ -96,7 +107,14 @@ export default function Portfolios() {
         eyebrow="BOOKS / COMPOSITION"
         title="Portfolios"
         subtitle="Group trades into books and price the whole book at once."
-      />
+      >
+        <Link
+          {...css("quote-link")}
+          to={selected ? `/portfolios?tool=xva&book=${selected.id}` : "/portfolios?tool=xva"}
+        >
+          {selected ? "xVA for selected book" : "xVA scenarios"}
+        </Link>
+      </PageHeader>
 
       {error && <div {...css("error")}>{error}</div>}
 

@@ -1215,7 +1215,7 @@ button.mode-tab.active strong {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow-x: auto;
   margin-bottom: 16px;
 }
 
@@ -2127,7 +2127,7 @@ pre.debug {
 
 .curve-builder-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 12px;
 }
@@ -2147,7 +2147,13 @@ pre.debug {
   color: var(--text-dim);
 }
 
+.curve-builder-stat.archive-status {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
 .curve-builder-stat .metric {
+  overflow-wrap: anywhere;
   font-size: 13px;
 }
 
@@ -2215,6 +2221,7 @@ pre.debug {
 }
 
 .curve-builder-instruments .table-container {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -2250,4 +2257,475 @@ pre.debug {
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--text-dim);
+}
+
+/* Scripted product authoring */
+.product-layout {
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+}
+.product-layout .panel {
+  min-width: 0;
+}
+.product-layout .event-builder-row {
+  grid-template-columns: 92px minmax(150px, 1fr) minmax(180px, 1.7fr) auto;
+}
+.product-layout .event-builder-row > * {
+  min-width: 0;
+}
+.product-layout .event-builder-row textarea {
+  min-height: 68px;
+}
+.product-layout pre.debug {
+  max-height: 460px;
+  overflow-wrap: anywhere;
+}
+.product-inputs {
+  margin-top: 16px;
+}
+.product-inputs summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .product-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .product-layout .event-builder-row {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .product-layout .event-builder-row textarea {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+.evidence-actions,
+.fit-summary {
+  display: flex;
+  gap: 10px 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.build-history a,
+.evidence-actions a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.curve-fit .curve-lab-section-heading {
+  flex-wrap: wrap;
+}
+
+.curve-node-plot {
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.curve-node-plot svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  max-width: 1080px;
+  font:
+    12px "JetBrains Mono",
+    monospace;
+  fill: var(--text-dim);
+}
+
+.curve-node-plot figcaption {
+  font-size: 12px;
+}
+
+.curve-fit .pos {
+  color: #66ca7a;
+}
+.curve-fit .warn,
+p.warn {
+  color: var(--amber);
+}
+.curve-builder {
+  padding: 16px;
+}
+.curve-builder-nodes,
+.curve-builder-grid > *,
+.matrix-grid > * {
+  min-width: 0;
+}
+.curve-builder-nodes {
+  grid-template-columns: minmax(0, 1fr);
+}
+.curve-builder-header-fields {
+  margin-right: auto;
+}
+.curve-builder-mode-tabs,
+.curve-builder-stepper {
+  overflow-x: auto;
+}
+.curve-builder-mode-tab,
+.curve-builder-step {
+  flex-shrink: 0;
+}
+.product-inputs pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.toolbar,
+.curve-lab-section-heading,
+.curve-lab-row-actions,
+.curve-builder-header,
+.curve-builder-header-fields,
+.curve-builder-table-footer {
+  flex-wrap: wrap;
+}
+@media (max-width: 900px) {
+  .curve-lab-flow-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  button.curve-lab-flow-tab {
+    grid-template-columns: 18px minmax(0, 1fr);
+    padding: 10px;
+  }
+  button.curve-lab-flow-tab small {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .topbar {
+    position: static;
+  }
+  .nav {
+    flex: 1 1 100%;
+  }
+  .nav-link {
+    white-space: nowrap;
+    padding: 8px;
+  }
+  .status-bar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .page-header {
+    overflow-wrap: anywhere;
+  }
+  .curve-lab-run-evidence,
+  .curve-builder,
+  .curve-builder-grid .panel,
+  .product-layout .panel {
+    padding: 12px;
+  }
+  .curve-builder-fields,
+  .curve-builder-set-actions {
+    min-width: 0;
+  }
+  .curve-builder-header-fields label {
+    flex: 1;
+    min-width: 120px;
+  }
+  .curve-builder-header-fields input {
+    width: 100%;
+  }
+  .curve-builder-header {
+    gap: 8px;
+  }
+  .curve-builder-step-link {
+    margin: 0 6px;
+    min-width: 12px;
+  }
+  .curve-builder-fields input,
+  .curve-builder-set-actions input {
+    min-width: 0;
+  }
+  .result-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .result-cards .card {
+    padding: 10px;
+  }
+  .result-cards .metric {
+    font-size: 15px;
+  }
+}
+
+fieldset.curve-builder {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+}
+.draft-tools {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  min-width: 0;
+}
+.draft-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.draft-summary select {
+  max-width: 100%;
+}
+.draft-summary + .draft-summary,
+.draft-checks,
+.quote-preview,
+.draft-checks .warn {
+  margin-top: 8px;
+}
+.draft-tools .warn {
+  color: var(--amber);
+}
+.draft-tools .ok {
+  color: #66ca7a;
+}
+.quote-preview .table-container {
+  margin: 8px 0;
+  max-height: 320px;
+  overflow: auto;
+}
+.quote-preview .changed {
+  background: var(--amber-dim);
+}
+.quote-preview td {
+  max-width: 288px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.quote-preview .num {
+  white-space: nowrap;
+}
+.draft-checks .draft-summary:last-child {
+  margin-bottom: 8px;
+}
+
+.evidence-actions select,
+.curve-lab-section-heading select,
+.curve-lab-risk-results {
+  min-width: 0;
+  max-width: 100%;
+}
+.risk-quote td {
+  background: var(--amber-dim);
+}
+.risk-quote strong,
+.quote-link {
+  color: var(--accent);
+}
+.quote-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.draft-summary select,
+.evidence-actions select,
+.curve-lab-risk-results select {
+  width: auto;
+}
+.saved-risk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.curve-lab-risk-results table,
+.curve-lab-matrix table,
+.curve-fit table,
+.curve-lab-axis table {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.saved-quote {
+  overflow-wrap: anywhere;
+}
+.saved-quote pre {
+  white-space: pre-wrap;
+}
+.saved-quote summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.curve-lab-matrix .curve-lab-section-heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.curve-lab-risk-layout > *,
+.curve-lab-actions > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .curve-lab-risk-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .curve-lab-risk-layout .panel {
+    padding: 12px;
+  }
+  .curve-lab-risk-layout .editor-heading {
+    flex-wrap: wrap;
+  }
+}
+
+.xva-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 356px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.xva-layout > *,
+.xva-layout fieldset,
+.xva-fields > * {
+  min-width: 0;
+}
+.xva-layout .panel {
+  margin: 0;
+  padding: 18px;
+}
+.xva-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.xva-layout h3,
+.xva-editor p {
+  margin: 0;
+}
+.xva-editor label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.xva-editor input,
+.xva-editor textarea {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.xva-editor p {
+  font-size: 12px;
+}
+.xva-editor textarea {
+  height: 100px;
+  font-size: 12px;
+  white-space: pre;
+  overflow: auto;
+}
+.xva-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.xva-members {
+  display: grid;
+  gap: 8px;
+  max-height: 195px;
+  overflow: auto;
+}
+.xva-members label {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+.xva-members small {
+  display: block;
+}
+.xva-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.xva-totals > div {
+  display: grid;
+  gap: 6px;
+  padding: 13px 12px;
+}
+.xva-totals span {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.xva-totals strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.xva-totals > div:last-child strong {
+  color: var(--accent);
+}
+.xva-results .table-container {
+  margin: 10px 0 22px;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  max-height: 340px;
+  overflow: auto;
+}
+.xva-results td,
+.xva-results th {
+  padding: 9px;
+}
+.xva-results summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 5px 0;
+}
+.xva-results pre {
+  white-space: pre-wrap;
+  max-height: 300px;
+  overflow: auto;
+}
+.exposure-chart {
+  margin: 18px 0;
+}
+.exposure-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+}
+.exp-positive {
+  color: #69c6ae;
+}
+.exp-negative {
+  color: #ff8b7f;
+}
+.exp-peak {
+  color: #edbc41;
+}
+.exposure-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+}
+.exposure-chart text {
+  fill: var(--text-dim);
+  font: 12px monospace;
+}
+@media (max-width: 1060px) {
+  .xva-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 840px) {
+  .xva-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xva-layout .panel {
+    padding: 12px;
+  }
+}
+.xva-fields label {
+  align-content: space-between;
 }

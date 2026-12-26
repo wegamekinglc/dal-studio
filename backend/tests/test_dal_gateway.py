@@ -62,6 +62,21 @@ def test_debug_product_renders_rows():
     assert "2025-09-15" in debug
 
 
+def test_debug_restores_evaluation_date_on_failure(monkeypatch):
+    gw = make_gateway()
+    original = gw.get_evaluation_date()
+
+    def fail(_product):
+        assert gw.get_evaluation_date() == "2021-04-09"
+        raise RuntimeError("debug failed")
+
+    monkeypatch.setattr(gw._dal, "Product_Debug", fail)
+    with pytest.raises(RuntimeError, match="debug failed"):
+        gw.debug_product(["STRIKE"], ["120.0"], evaluation_date=(2021, 4, 9))
+
+    assert gw.get_evaluation_date() == original
+
+
 def test_value_routes_through_monte_carlo():
     """The gateway must price via MonteCarlo_Value.
 

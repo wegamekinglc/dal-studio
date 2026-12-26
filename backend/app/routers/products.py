@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -68,13 +69,19 @@ async def delete_product(product_id: str, store: Store = Depends(store_dependenc
 @router.post("/debug", response_model=ProductDebugResponse)
 async def debug_product(
     payload: ProductDebugRequest,
+    evaluation_date: date | None = None,
     gateway: DalGateway = Depends(gateway_dependency),
 ) -> ProductDebugResponse:
     """Render a DAL script-product debug dump for a set of event rows."""
     dates = [r.to_event_date_token() for r in payload.rows]
     events = [r.event for r in payload.rows]
     try:
-        debug = await asyncio.to_thread(gateway.debug_product, dates, events)
+        override = (
+            (evaluation_date.year, evaluation_date.month, evaluation_date.day)
+            if evaluation_date is not None
+            else None
+        )
+        debug = await asyncio.to_thread(gateway.debug_product, dates, events, override)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return ProductDebugResponse(debug=debug)

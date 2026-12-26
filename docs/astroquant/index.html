@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstroQuant 文章与界面指南 · 王的机器</title>
+<style>
+:root{--ink:#162e38;--muted:#506872;--teal:#006c64;--line:#d6e1df;--pale:#e2f4ef;--nav:#102e37;--sky:#a0efda;--page:#f3f6f5}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Zen Hei",sans-serif}button,input,select{font:inherit;color:inherit}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}button,select{cursor:pointer}button{background:transparent;border:0;padding:0}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e39b37;outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.38}h1{font-size:clamp(23px,3.2vw,36px);letter-spacing:-.7px}h2{font-size:24px}h3{font-size:17px}small,.small{font-size:13px;color:var(--muted)}.wrap{width:min(1390px,94%);margin:auto}.mast{background:var(--nav);color:white}.kicker{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sky);padding-top:24px}.kicker time{margin-left:auto;color:#bad0d4}.mark{width:27px;display:inline-block}.head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:13px 0 26px}.head p{color:#c7dada;font-size:14px;margin-top:7px}.search{min-width:305px;display:flex;align-items:center;border-radius:8px;padding:0 14px;background:white;color:var(--muted);gap:10px;max-width:100%}.search input{width:100%;height:46px;border:0;outline:0;background:transparent;color:var(--ink)}.search:focus-within{box-shadow:0 0 0 3px var(--sky)}.search svg{flex:none}.bar{background:white;box-shadow:0 1px 0 var(--line);position:sticky;top:0;z-index:5}.tabs{display:flex;gap:32px;align-items:center}.tabs button{border-bottom:3px solid transparent;padding:15px 1px 12px;font-weight:600;color:var(--muted)}.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}.tabs .print{margin-left:auto;font-weight:400;font-size:13px}.n{font:12px ui-monospace,monospace;opacity:.87}.tabs button:hover{color:var(--teal)}.frame{display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;margin:27px auto 45px}.frame.wide{display:block}.frame.wide aside{display:none}aside{position:sticky;top:75px;align-self:start;max-height:calc(100vh - 90px);overflow:auto}.sideTitle{padding:4px 11px 10px;font-size:13px;color:var(--muted)}aside button{display:flex;width:100%;gap:8px;align-items:center;border-radius:6px;text-align:left;font-size:14px;padding:10px 11px;margin-bottom:3px}aside .n{margin-left:auto}aside button:hover{background:#e8efed}aside button[aria-pressed=true]{background:#d5eee9;font-weight:650;color:#005b56}aside p{margin:16px 10px;border-top:1px solid var(--line);padding:14px 0}.paper{background:white;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:18px}.intro{padding:23px 25px}.intro p{color:var(--muted);margin-top:9px;max-width:90ch}.eyebrow{font-weight:600;letter-spacing:1px;color:var(--teal);font-size:12px;margin-bottom:7px}.row{display:grid;grid-template-columns:22% 33% 34% 11%;border-top:1px solid #e3eae9;align-items:start;font-size:14px}.row>div{padding:16px 14px;overflow-wrap:anywhere}.row>div:first-child{padding-left:24px}.row.top{font-size:13px;color:#49626b;background:#f1f6f5;border-color:var(--line);font-weight:600}.row.top>div{padding-top:9px;padding-bottom:9px}.row strong{display:block;font-size:15px}.row:hover:not(.top),.art:hover{background:#fafcfb}.where{display:block;color:var(--teal);font-size:13px;margin-top:5px;line-height:1.5}.ref,.tag{display:inline-block;padding:3px 7px;font-size:12px;line-height:1.5;border-radius:4px;color:#086258;background:var(--pale);margin:0 4px 4px 0}.ref{font:600 12px/1.55 ui-monospace,monospace}.ref:hover{background:#bee6da}.tag.gray{background:#eef1f4;color:#41586b}.tag.warm{background:#fcf0dd;color:#855410}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}.tools select,.reset,.tools button,.back{border:1px solid #c4d4d2;border-radius:6px;padding:7px 12px;background:#fff;font-size:14px}.tools h2{margin-right:auto}.art{border-top:1px solid var(--line);display:grid;grid-template-columns:128px 1fr 145px;gap:22px;padding:20px 24px;scroll-margin-top:75px}.art:first-child{border-top:none}.art p{margin-top:6px;font-size:14px}.art .small{margin-top:5px}.num{color:var(--teal);font-weight:650;font-size:15px}.artend{text-align:right}.art a,.link{font-weight:600}.art .num,.art time{display:block}.note{display:grid;grid-template-columns:165px 1fr;gap:12px;border-top:1px solid var(--line);padding:19px 24px}.note p{max-width:82ch}.refs{display:flex;flex-wrap:wrap;gap:15px}.results{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.results button,.sectionLink{text-decoration:underline;color:var(--teal)}.results strong{overflow-wrap:anywhere}.no{padding:36px;text-align:center}.art .jump{font-size:13px;color:var(--teal);margin-top:8px}.art .jump:hover{text-decoration:underline}.mobile{display:none}.case{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.case .paper{padding:20px 22px;margin:0}.case h3{display:flex;justify-content:space-between;gap:10px}.case p{margin-top:9px;font-size:14px}.case b{color:var(--teal);font-size:13px;padding-right:10px}.case p:last-child{background:#eff7f4;border-left:3px solid #68b4a6;padding:10px 13px}.sep{margin:26px 0 13px}.quick{padding:0 24px 18px;display:flex;gap:8px;flex-wrap:wrap}.quick button{background:#edf5f3;border-radius:6px;color:var(--teal);padding:6px 10px;font-size:13px}.quick button:hover{background:#d5eee9}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:16px 0 28px}
+@media(max-width:1050px){.frame{grid-template-columns:211px minmax(0,1fr);gap:15px}.row>div{padding:13px 9px}.row>div:first-child{padding-left:14px}.intro{padding:19px 16px}.quick{padding-left:16px}.row{grid-template-columns:23% 32% 34% 11%}aside button{font-size:13px}.head{flex-wrap:wrap}}
+@media(max-width:820px){.head{display:block;padding-bottom:18px}.head p{font-size:13px}.search{margin-top:14px;min-width:0}.frame{display:block;margin-top:16px}.wrap{width:92%}aside,.tabs .print{display:none}.mobile{display:block;width:100%;padding:10px 8px;border:1px solid var(--line);border-radius:6px;background:white;margin-bottom:14px}.tabs{gap:10px;justify-content:space-between}.tabs button{font-size:14px}.art{grid-template-columns:1fr;gap:6px;padding:18px}.art time,.art .num{display:inline-block;margin-right:8px}.artend{text-align:left}.row{display:block;position:relative;padding:16px}.row.top{display:none}.row>div,.row>div:first-child{padding:0}.row>div:first-child{padding-right:50px}.row>div:nth-child(2),.row>div:nth-child(3){margin-top:10px}.row>div:nth-child(2):before,.row>div:nth-child(3):before{content:attr(data-label);color:var(--muted);font-weight:600;font-size:12px;margin-right:9px}.row>div:last-child{margin-top:10px}.note{display:block;padding:16px}.note p{margin-top:5px}.case{grid-template-columns:1fr}.tools h2{width:100%}.kicker{font-size:12px}.kicker time{font-size:11px}.kicker{gap:5px}.quick{gap:5px}h2{font-size:21px}.tabs .n{display:none}}
+@media print{.bar,.search,aside,.mobile,.quick,select,button,footer{display:none!important}.mast,.head p,.kicker,.kicker time{background:white;color:#132d38}.mark{display:none}body{background:white}.wrap{width:100%}.frame{display:block}.row,.art,.case .paper,.note{break-inside:avoid}.paper{overflow:visible}.row>div{font-size:11px;padding:8px}.case{display:block}.case .paper{margin:12px 0}.row strong{font-size:12px}.head{padding:6px 0 14px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+<div class="kicker"><svg class="mark" viewBox="0 0 32 24" aria-hidden="true"><path d="M1 22 10 7l6 9 7-14 8 12" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="10" cy="7" r="3" fill="currentColor"/></svg>王的机器　/　公众号研读 <time>核对于 2026-12-26</time></div>
+<div class="head"><div><h1>AstroQuant 文章与界面指南</h1><p>43 篇原文　·　按功能查操作，按编号回到文章。收录范围见「来源说明」。</p></div>
+<label class="search"><svg viewBox="0 0 24 24" width="19" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15 15l7 7" stroke="currentColor" stroke-width="2"/></svg><input type="search" aria-label="全文搜索" placeholder="搜索文章、控件、案例或编号" id="q"></label></div></div></header>
+<nav class="bar"><div id="tabs" class="wrap tabs"></div></nav>
+<div class="wrap frame" id="frame"><aside id="side"></aside><main id="main"><noscript>请启用 JavaScript 或打开同目录下的 Excel 工作簿。</noscript></main></div>
+<footer class="wrap">独立整理的读者指南，基于图文与截图。未连接 AstroQuant 服务。点击原文需联网。</footer>
+<script>
+const {articles:A,sections:S,scenarios:C,intro:I,discovery:D}={
+ "articles": [
+  [
+   "A01",
+   "2026-06-14",
+   "行情终端",
+   "终端",
+   "手搓一个实时订单簿",
+   "用快照初始化本地簿，再处理增量和断序。文末给出两侧向外展开的买卖深度阶梯。",
+   "第 4、7 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509253&idx=1&sn=7d0bbc9e6c62645e8998714a114a7569&chksm=e9fff61ba883623aa2a5e443cbec3f3141ac2d059edf57a933a92a3287c467cb2f9847341559#rd"
+  ],
+  [
+   "A02",
+   "2026-06-15",
+   "行情终端",
+   "终端",
+   "在终端里盯盘：实时订单簿失衡可视化",
+   "把累计深度条改成逐档量，保留累计数字。按多个深度计算失衡，再对照下一帧中间价。",
+   "第 2 节及命中率说明",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509264&idx=1&sn=1bc129daad20776e55a156a7075bc9a4&chksm=e9b06c50fa5a11e6edf2c5bad02a5fd3be0aa68778080eedb29cda896be47e03818456979453#rd"
+  ],
+  [
+   "A03",
+   "2026-06-16",
+   "行情终端",
+   "终端",
+   "Deribit 实时行情：六个产品一套代码",
+   "同一个选择器根据产品增减条件。期权选择到行权价与方向，切约时重置旧行情。",
+   "第 3、4 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509296&idx=1&sn=e733ef80ad4ccfd1d32c8bdff7934184&chksm=e9237a09179b51e8354c65ff729193f8d7ce5e87ed8d22034836be159c7d0135544ec1d4f13a#rd"
+  ],
+  [
+   "A04",
+   "2026-06-16",
+   "行情终端",
+   "终端",
+   "Binance | OKX | Bybit | Deribit：千奇百怪，一键统一",
+   "四家交易所的合约名称和行情格式先统一，再给终端使用。可见深度取决于订阅频道。",
+   "第 1、3、4 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509320&idx=1&sn=ec1dc105a2a45e08ee9008a945e8df9d&chksm=e9ba1e2038b89155d69c0399a94059b993775ba8d811289f5eaabac813ad345f47df8187468e#rd"
+  ],
+  [
+   "A05",
+   "2026-06-18",
+   "行情终端",
+   "终端",
+   "把整条期权链搬进终端：炫酷之极",
+   "把一条期权链做成可滚动报价表与上下双图，切到期日后定位平值行，价差以误差棒显示。",
+   "第 5 节及 View 图",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509358&idx=1&sn=fdd9c8f56d19afb5db66306f02fd1d53&chksm=e92e2306033c7a8668f0344739f972882af672da19dede6721212ade30553f9292ec7cc18b5a#rd"
+  ],
+  [
+   "A06",
+   "2026-06-19",
+   "订单流研究",
+   "页面",
+   "订单流不平衡之 Taker Imbalance",
+   "把主动买卖按时间分桶，上图看失衡比例，下图检查实际净成交量。用成交稀疏的例子解释极值。",
+   "第 4 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509389&idx=1&sn=f48cc15fd3da3bcf26c9be32574b2604&chksm=e903e9cb103de0fac838cb11109b0fe1ef946a50fd6d786fe9a0afd25148e5d23aaccbbe1b67#rd"
+  ],
+  [
+   "A07",
+   "2026-06-19",
+   "订单流研究",
+   "方法",
+   "四大交易所订单簿推送与 OFI 统一处理",
+   "把不同场所的新增、变更、移除统一成价位数量变化。配图解释更新规则，未展示操作表单。",
+   "NEW、CHANGE、DELETE 示意图",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509406&idx=1&sn=8d1b974d9abca4d08865bea399263193&chksm=e99ba22f22a7bc999994b60982e38161418067b716a4dbff8eef18156fdc9587a108082d5906#rd"
+  ],
+  [
+   "A08",
+   "2026-06-20",
+   "订单流研究",
+   "页面",
+   "手把手教会从 Trade 与 OrderBook 分解订单流",
+   "把盘口变化与成交对齐，拆出买卖两侧的成交、挂单和撤单。对照带符号堆叠柱与净流量。",
+   "第 3、5、7 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509446&idx=1&sn=5e68ecbe80a1de990e8101af6e9e71ac&chksm=e9293e7860ac4604febd17f52965d2f2e01c71565a352f152a4f00c548d4180928a66bbacf81#rd"
+  ],
+  [
+   "A09",
+   "2026-06-21",
+   "订单流研究",
+   "方法",
+   "高频因子构建方法论",
+   "区分成交、最优档和多档盘口，将回看窗口和预测窗口分离，解释因子与标签如何对齐。",
+   "目录及时间窗示意图",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509470&idx=1&sn=4e8c7bbded6c91d31ac9d6a7bf272080&chksm=e96a2adca0da052ef2890938da0811ce1e6b128e4fd7a24ff981fdbbcd35ff1729288e71caa2#rd"
+  ],
+  [
+   "A10",
+   "2026-06-23",
+   "订单流研究",
+   "页面",
+   "高频交易之 OFI 预测下一秒价格",
+   "以滚动回归比较主动成交失衡和完整订单流，分开观察同期相关、样本外预测及成本影响。",
+   "第 2 至 6 节运行图",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509496&idx=1&sn=25b7bd7e8d6d56abe93b72f184b10e3c&chksm=e9ccd5858f686e59d23faa55ce2581edf1048c894a8d72ec9c0c73eb3128e8b48086969ba685#rd"
+  ],
+  [
+   "A11",
+   "2026-06-27",
+   "订单流研究",
+   "方法",
+   "订单簿事件分解与多维 Hawkes 校准",
+   "由市场数据构造事件流，说明 Hawkes 事件分类、参数估计和滚动更新。事件分类数量不能直接当作页面模式数。",
+   "第 1、5 至 7 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509513&idx=1&sn=ae4fc80a7fdd58d96177b8ba6613ec2a&chksm=e91a6cdd78ab44298c4a698b42cc80a8005bc8cb94a4a317d715656557bdc0e1b54359558f85#rd"
+  ],
+  [
+   "A12",
+   "2026-06-27",
+   "订单流研究",
+   "页面",
+   "实时 Trade 和 Order Book 玩转 Hawkes",
+   "记录实时 Hawkes 控件、有效优化器、首次估计条件及五幅曲线，解释为何重绘次数大于校准次数。",
+   "第 4 至 7 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509538&idx=1&sn=8b324c19d4cb1bfb1e259e8e81bcf65f&chksm=e97236988d7faf5002a9385d4e5245f252408d14451a7b05401ee46cf7b3e3e96e7d7dc7638e#rd"
+  ],
+  [
+   "A13",
+   "2026-06-28",
+   "订单流研究",
+   "页面",
+   "Micro-Price：从盘口状态估计未来公平价格",
+   "用 BAC 与 CVX 的一级报价比较中间价、加权中间价和微价格，结合转移矩阵和价差状态解释修正量。",
+   "第 5、6 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509574&idx=1&sn=d942b370717510aeac118ea9e41d4b81&chksm=e9a603325c1a676360e7e00e7be2526ca0b42dba8788dfd2921305447d042977e90f00674710#rd"
+  ],
+  [
+   "A14",
+   "2026-06-30",
+   "期权定价",
+   "页面",
+   "期权之王: 欧式｜美式｜单双边触碰｜单双边障碍",
+   "以六种基础及路径相关产品介绍定价器。美式比较模式并排展示欧式基准和三种提前行权近似。",
+   "第 3 至 8 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509645&idx=1&sn=d23ea470f7231e2af15a8288b559b03f&chksm=e9d2e2012ed309570e6337b8a6ef23d4313ccf2a0590b826a2ab77ca4fbb31c0a3212dbe804e#rd"
+  ],
+  [
+   "A15",
+   "2026-07-01",
+   "期权定价",
+   "页面",
+   "期权之王 2: 二元 | 选择 | 远期起始 | 回望 | 交换 (AI 推导解析 Greeks 心得)",
+   "增加五类产品。解析与数值敏感度并列，交换期权还把两个现货价格作为曲面坐标。",
+   "开头及第 2 至 7 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509671&idx=1&sn=8b637eb1af0b91a288f57c3ffb82f5db&chksm=e9333bac6a144e2c6540683adf066dde253ffc5732f4da637a656e58c663238bd854bb5a1056#rd"
+  ],
+  [
+   "A16",
+   "2026-07-01",
+   "期权定价",
+   "页面",
+   "期权之王 3: 价差期权与 Semi-Analytic Greeks",
+   "价差期权将两资产权重、相关性及支付时间分开处理，比较半解析结果与有限差分。",
+   "表单图及第 8 至 10 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247509685&idx=1&sn=ea3e46190a7f236998b834b5d5d867dd&chksm=e914a8486c5ac514e156ff18c1cd08206249446e4080f724f48f364ed3f97201677604ae278f#rd"
+  ],
+  [
+   "A17",
+   "2026-07-02",
+   "期权定价",
+   "页面",
+   "期权之王 4: 亚式期权 (算术平均 + 调和平均)",
+   "亚式定价依赖整张定盘计划。比较两列 Theta 时，需区分瞬时变化率与一次滚动一天的差值。",
+   "首图及第 8.4 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/nbwq-LAsMtXwnMvTeo8jgA"
+  ],
+  [
+   "A18",
+   "2026-07-03",
+   "期权定价",
+   "页面",
+   "期权之王 5: 复合期权 (CoC, CoP, PoC, PoP)",
+   "分开录入外层和底层期权，检查临界现货水平、底层期权价值，以及两种算法的 Delta 差。",
+   "首图、Delta 图及诊断函数",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/7BdP7-AS11u_iX9pgw2czQ"
+  ],
+  [
+   "A19",
+   "2026-07-04",
+   "期权定价",
+   "页面",
+   "期权之王 6: 一篮子期权 (可化简成交换期权和价差期权)",
+   "用资产表配置篮子，展示篮子远期与支付。文中用交换和价差期权检验特殊情形。",
+   "首图、参数与退化测试",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/X3PYcEf_7623eUPsvBwF5w"
+  ],
+  [
+   "A20",
+   "2026-07-06",
+   "定价架构",
+   "方法",
+   "量化金融模型与产品：建立完整链路的系统化工作流",
+   "串起模型定义、定价、校准、求导与验证。总图给出十二个模块，正文进一步说明定价与校准的分工。",
+   "首张总图、第 6 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/T6dEKOZb6OewYUpNgCPWSA"
+  ],
+  [
+   "A21",
+   "2026-07-06",
+   "定价架构",
+   "方法",
+   "谁会这样呕心沥血写 Black-Scholes?",
+   "以 Black–Scholes 为基准，对照解析价格、微分路径及数值误差。可用于理解定价页为何有两列 Greeks。",
+   "第 5 节及计算图",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/7BCnm9kZ6PdHeUszbC-PZA"
+  ],
+  [
+   "A22",
+   "2026-07-07",
+   "行情终端",
+   "方法",
+   "如何轻松玩转币圈交易所，手把手教程来袭！",
+   "从行情适配到订单与仓位状态，解释连接器各层职责。文中流程图能说明数据来源，不能证明交易界面的功能。",
+   "第 1、5 至 7 章",
+   "正文",
+   "合集外",
+   "https://mp.weixin.qq.com/s/hesKoIRHIZGZNe_p6toDMQ"
+  ],
+  [
+   "A23",
+   "2026-07-08",
+   "风险图表",
+   "图表",
+   "Greek Exposure Projection：期权做市商对冲 (Deribit 实盘数据)",
+   "在假设现货与未来天数上投影 Gamma、Charm、Vanna，说明做市商方向假设以及冻结持仓的局限。",
+   "第 4、6、7 章",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s/PtjpoKBQv2x4Su8IE2VGwg"
+  ],
+  [
+   "A24",
+   "2026-07-10",
+   "风险图表",
+   "参考",
+   "King of Greeks",
+   "给出 37 个指标的定义、层级、单位和亲缘关系。部分命名与研究界面引自 Cayo Largo Atlas。",
+   "前言、第 0、2、5、7 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/SMw7fr9V6cZZD7pzqW4Asw"
+  ],
+  [
+   "A25",
+   "2026-07-11",
+   "风险图表",
+   "参考",
+   "37-Greek Compression：三条线读取期权曲面的深层结构",
+   "将四层敏感度压缩为三个相邻层比值。分开呈现 Cayo Largo 原图与作者用 Deribit 样本所做的复算。",
+   "第 4 至 9 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s/8C4SNOGOtKMIaOHC-F7qWQ"
+  ],
+  [
+   "A26",
+   "2026-07-12",
+   "定价架构",
+   "方法",
+   "从一个 Black-Scholes 公式到一套定价架构：Model、State、Process 如何统一 CF | PDE | MC（附带 SKILL.md）",
+   "以模型、状态和过程拆分职责，让解析、有限差分与模拟共享参数。文章还说明不同方法需要的输入。",
+   "模型拆分及期限结构章节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s/uMPmZiNTm15_3MQCTKjobQ"
+  ],
+  [
+   "A27",
+   "2026-07-12",
+   "定价架构",
+   "方法",
+   "事无巨细解析系列 1：Term Structure",
+   "统一常数与分段常数的取值、积分和平方积分。这里的期限结构是模型参数，市场报价建曲线另见 A42。",
+   "开头与调用示例",
+   "仅摘要",
+   "合集外",
+   "https://mp.weixin.qq.com/s/myJKnkT8jESu2fb1dxWJCA"
+  ],
+  [
+   "A28",
+   "2026-07-13",
+   "数值方法",
+   "方法",
+   "一劳永逸的 1D PDE FD (适用于任意模型和产品)",
+   "从一维方程到边界条件和时间推进，配图展示边界处理怎样改变有限差分矩阵。",
+   "第 3 至 7 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s/j32VWizGS0hAmcggQbcb4g"
+  ],
+  [
+   "A29",
+   "2026-07-14",
+   "数值方法",
+   "方法",
+   "1D PDE FD 延展：Value Monitoring 与 Multiple Mesh",
+   "说明美式、百慕大、选择及复合期权如何在离散事件日更新价值，何时需要多张网格。",
+   "第 1 至 6、12 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/x6OJPfoAGmSitgqqpxVV-Q"
+  ],
+  [
+   "A30",
+   "2026-07-16",
+   "数值方法",
+   "方法",
+   "一劳永逸的 2D PDE FD (BS | Heston | Hull-White)",
+   "用双资产、Heston 与利率场景说明混合导数和交替方向法，借矩阵结构比较不同排列。",
+   "第 4 至 6 节与 ADI 例子",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s/3_rkcHTdmry1YsFBbfAzRg"
+  ],
+  [
+   "A31",
+   "2026-07-17",
+   "数值方法",
+   "方法",
+   "一劳永逸的 3D PDE FD (PDE 完结篇)",
+   "讨论三维状态、六个边界面、网格拉伸与方向拆分。矩阵插图用于解释数值实现。",
+   "第 2 至 9 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s/YGx1YnnPzEH9AzI_RTYouw"
+  ],
+  [
+   "A32",
+   "2026-07-18",
+   "数值方法",
+   "方法",
+   "一劳永逸的 1D Monte-Carlo (European | American | Bermudan | Barrier | Touch | Chooser | Forward-Start | Accumulator | TARF)",
+   "沿单因子模拟路径检查提前行权、触碰与累计支付，并区分抽样误差、时间离散和方差缩减。",
+   "第 3 至 6 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/89hsnYJ0drTHrZyN7uuChw"
+  ],
+  [
+   "A33",
+   "2026-07-19",
+   "数值方法",
+   "方法",
+   "一劳永逸的 2D Monte-Carlo (Two-asset BS, Heston, G2++)",
+   "对照双资产、随机波动率与双因子利率路径，检查相关冲击、路径容器与统计归约。",
+   "第 2 至 6 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/elkEkTlogABHGdQlumwfHA"
+  ],
+  [
+   "A34",
+   "2026-07-21",
+   "数值方法",
+   "方法",
+   "一劳永逸的 nD Monte-Carlo (完结篇)",
+   "扩展至多资产篮子和三因子外汇结构，区分通用数学框架、现有采样接口及尚需补足的校验。",
+   "第 2 至 6 节",
+   "仅摘要",
+   "合集外",
+   "https://mp.weixin.qq.com/s/ZyQPWbm031_GO30ontXAKQ"
+  ],
+  [
+   "A35",
+   "2026-07-28",
+   "风险与微分",
+   "方法",
+   "从模型风险到市场风险 - Antoine Savine《The Implicit Function Theorem Demystified》详细解析",
+   "用隐函数定理把参数风险映射回可交易报价，分别跟踪直接影响与重新校准造成的变化。",
+   "第 6 至 9 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247510585&idx=1&sn=c08c3a68ae07df944b901470d185e987&chksm=e9422764f0b178528ae9a33ab74d96ee1032942cf58583093e3fc8b1ada24674d595c36ec4f5#rd"
+  ],
+  [
+   "A36",
+   "2026-08-12",
+   "风险与微分",
+   "方法",
+   "一份从零开始面向金融工程与数值计算的矩阵微积分教程",
+   "用形状、方向导数及反向传递解释敏感度计算，连接矩阵微积分与定价程序。",
+   "第 1 至 6 节及篮子示例",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247510721&idx=1&sn=db3d296c82c66fdff762155566e8fedc&chksm=e93f6605e9873ec647e8138cfd0208edf09e23f57e2c93c6959bfc9cd0e7d99acb23f6018588#rd"
+  ],
+  [
+   "A37",
+   "2026-08-15",
+   "风险与微分",
+   "方法",
+   "手搓一个自动后向微分 AAD",
+   "拆解轻量反向自动微分内核，解释计算图如何记录局部信息并在反向遍历时合并贡献。",
+   "第 1 至 6 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247510812&idx=1&sn=f5417d126167b7b3324a6ec1c005fa0e&chksm=e9feee485b18c49f4351a778bad236d63c9d50bf00f79b2d138ebcd1d95e207cda2ba4e053f7#rd"
+  ],
+  [
+   "A38",
+   "2026-08-16",
+   "风险与微分",
+   "方法",
+   "从零开始学习 AAD + European Option",
+   "固定同一份欧式期权，分别比较价格算法与求导算法。解析、路径求导和差分的误差来源不同。",
+   "第 0、11、16 节",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247510878&idx=1&sn=1aebfa53240d09df5ad462a114dde0ac&chksm=e9382275db1b8e844a34c58dcd0c5f77643f78702615c2707feb5238f77a1e53637a0e2afca3#rd"
+  ],
+  [
+   "A39",
+   "2026-09-19",
+   "估值调整",
+   "图表",
+   "Introduction to xVA",
+   "用客户、对冲方与资金部门的现金流图解释各项估值调整，并用瀑布图展示对价值的影响。",
+   "第 11、18 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247511007&idx=1&sn=cb445188fa5566c7160d599ba934a953&chksm=e912275fadf5e7eb02f68cf6ba7dde556b402d43d108e2af7bb6c874fc68fce6a530f35c00e8#rd"
+  ],
+  [
+   "A40",
+   "2026-10-04",
+   "估值调整",
+   "图表",
+   "用一个极简例子拆解 xVA",
+   "以一个净额组拆开信用敞口、可复用资金和隔离保证金，说明项目页面中 EPE 与 signed ENE 的统计口径。",
+   "第 2、3 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247511032&idx=1&sn=764fdc21a6d98f9815152358b514dc73&chksm=e9ff5477fb41fba2883b04c512b4aae8dfca9cfc263574932f331f081139f6644af2df9833f1#rd"
+  ],
+  [
+   "A41",
+   "2026-10-07",
+   "估值调整",
+   "方法",
+   "抵押品与融资：Most Generic Black–Scholes PDE",
+   "通过抵押、股票融资与现金账户推导含不同利率的定价方程，逐步检查简化条件。",
+   "第 1 至 7 节",
+   "仅摘要",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247511051&idx=1&sn=04f29b7218bae975ff01e97c5b2caa27&chksm=e94473330bda123f8f3717fff406372105ac61a88d238057ff0f72d70291f3a5128cf1fe3058#rd"
+  ],
+  [
+   "A42",
+   "2026-12-02",
+   "曲线构建",
+   "页面",
+   "从 LIBOR 到 SOFR，银行为什么一次次重建利率曲线",
+   "把五个市场阶段做成可操作案例。沿报价追到节点、票息与付款日，再用自有报价重建并导出。",
+   "图 1 至 10 与工作台段",
+   "正文",
+   "合集内",
+   "https://mp.weixin.qq.com/s/AgKlqYh6RZxzHriIMjZr0w"
+  ],
+  [
+   "A43",
+   "2026-12-03",
+   "金融日期",
+   "页面",
+   "AstroQuant FinDate：一份合约怎样变成一张日期表",
+   "分解 28 个工具入口。先找第一个日期差异，再查营业日规则、日历版本、时间线和当前明细表。",
+   "第 1 至 5 节、工具目录",
+   "标题",
+   "合集内",
+   "https://mp.weixin.qq.com/s?__biz=MzIzMjY0MjE1MA==&mid=2247511104&idx=1&sn=f37d8bb120faa5324964c9fad0a92f40&chksm=e961d5c57f658ab57ee7693baa3e9bea518f6e07bb0e61a9fb165fcd7e56dea018efe940fb54#rd"
+  ]
+ ],
+ "sections": [
+  {
+   "title": "Curve · 曲线案例",
+   "kind": "页面",
+   "desc": "先用同一笔报价理解模型，再沿一笔现金流解释结果。五阶段分别覆盖单曲线、期限基差、OIS 折现、新基准切换和旧合约替代。前四阶段含教学调整，第五阶段使用 2025-03-31 快照。",
+   "rows": [
+    [
+     "阶段与交易",
+     "App → Curve",
+     "选 Stage，先读市场变化，再选 worked case、币种及曲线。",
+     "顶部显示估值日和曲线角色。Input、Output、Details 围绕同一案例，切币种后需重新确认折现与预测依赖。",
+     "42"
+    ],
+    [
+     "市场输入",
+     "Input → Market Data",
+     "按现金、期货、互换或基差分组看报价，在 Curve Configuration 选择 Bootstrap 或 AAD Newton。",
+     "分清期货价格、利率百分数、加点 bp。先确认目标指数和加点腿，再读到期期限。",
+     "42"
+    ],
+    [
+     "节点和期限",
+     "Output → Curve Chart",
+     "选时间范围和指标，点图中节点。示例可看因子、零利率或远期，多个曲线可同图出现。",
+     "节点摘要给出日期、工具和数值。预测因子用于求远期，付款现值取决于支付日的折现因子。",
+     "42"
+    ],
+    [
+     "重定价与算法",
+     "Repricing / Method Comparison",
+     "先逐笔核对市场价与模型价，再对照同一日期的两套解。",
+     "报价偏差与节点差分开看。后者可对照折现因子、零利率差和构建耗时，避免把换报价误认为换算法。",
+     "42"
+    ],
+    [
+     "单条报价实验",
+     "Details → Quote inspector",
+     "选 10Y 互换，用 + 调高 1 bp，或换至基差互换的目标腿。",
+     "观察回价、误差和节点联动。图 2 的 10Y 是合约年期，1M 是目标腿期限，26 bp 加在该腿。",
+     "42"
+    ],
+    [
+     "逐步求解",
+     "Walk through the bootstrap",
+     "从已知节点进入插值、两腿定价与待解方程。需要求根时逐步查看试值和残差。",
+     "区分已固定与随试值变化的现金流。回放说明逐点法，Output 仍按配置结果展示。",
+     "42"
+    ],
+    [
+     "现金流追踪",
+     "Interpolate & price a coupon",
+     "选浮息期次，核对定盘、参考期、计息年分数与付款日。用 Explore this swap 查看合约时间线。",
+     "可沿预测、计息、折现三步定位差异。上游 OIS 报价改变时，要同时考虑下游预测曲线的重新拟合。",
+     "42"
+    ],
+    [
+     "隔夜与跨币种",
+     "Settlement schedule / USD-implied",
+     "查看 OIS 的定盘、公布和支付。切到美元抵押下的欧元曲线，核对两币票息和本金。",
+     "区分计息结束日与付款日。跨币例先统一价值币种，再比较两腿，结合即期、掉期点和跨币种基差读节点。",
+     "42"
+    ],
+    [
+     "旧合约替代",
+     "Stage 5 → Legacy fallback",
+     "选择原 LIBOR 期限，在书中展开 Projected SOFR observations，调整本金或原期限。",
+     "显示观察窗口、复利、固定利差、金额和现值。历史例题引用存档曲线，另传市场报价不更新这笔例题。",
+     "42"
+    ]
+   ]
+  },
+  {
+   "title": "Curve · 报价工作台",
+   "kind": "页面",
+   "desc": "顶栏 Open curve workbench 进入独立的建曲线流程。可以从编号案例开始，也可以按自己的估值日生成合约表。",
+   "rows": [
+    [
+     "载入与比较",
+     "Market data → Numbered cases",
+     "按阶段和币种过滤文中所述 63 个案例。先看存档报价与两套节点，再载入编辑。",
+     "CASE-441 和 CASE-442 保留不同的重叠报价。存档对照与重新运行的结果应分开记录。",
+     "42"
+    ],
+    [
+     "生成报价表",
+     "Date & plan → Use my quotes",
+     "输入估值日，核对建议阶段或手选，设置单币种或跨币种、币种或货币对，然后 Generate quote tables。",
+     "按日生成合约字段。模板中的试算数值应更换为待验证的报价。",
+     "42"
+    ],
+    [
+     "导入与预览",
+     "Excel / CSV template → Upload",
+     "下载当前表，保留报价 ID、日期与单位，改值后上传。一次一张表，原文限制单个文件 2 MB。",
+     "核对新增、修改、移除计数及最后到期日，再确认到下一表或设置。也可在页面内少量改价。",
+     "42"
+    ],
+    [
+     "重叠节点取舍",
+     "Preview selection → Use selected quotes",
+     "按报价组设置包含端点的 end-date 区间，预览每条报价入选原因后应用。",
+     "同日的 SR1 与 OIS 可择一使用。若还要改表，可以先保存筛选后的输入，重新打开再替换。",
+     "42"
+    ],
+    [
+     "校验和构建",
+     "Settings → Build & results",
+     "确认求解、插值、外推和容差，执行 Check inputs，检查通过后 Build curves。",
+     "看每项报价的市场值、模型值、误差单位和检查状态。期货保留价格单位，不能把每一行误差都读作 bp。",
+     "42"
+    ],
+    [
+     "日期核查",
+     "Calculation details & provenance → Inspect instrument",
+     "在文中支持的本币校准工具中选一条报价，展开日程。",
+     "将观察行数、计息终点和付款日分别核对。付款滞后可解释节点日期与合约终点不同。",
+     "42"
+    ],
+    [
+     "保存和交接",
+     "Saved runs & advanced data",
+     "按任务导出 repricing CSV、quote nodes CSV 或 complete run。也可保存输入、重开记录或处理市场和配置 JSON。",
+     "回价表用于核对报价，节点表用于对比曲线。若需复算，保留完整构建和输入，连同日历及依赖配置。",
+     "42"
+    ]
+   ]
+  },
+  {
+   "title": "工具与电子书",
+   "kind": "页面",
+   "desc": "Curve 和 Financial Dates 都出现工具与教材分屏。联动的主要对象是正在阅读的章节。FinDate 对表单状态另有明确说明。",
+   "rows": [
+    [
+     "视图与定位",
+     "Tools / Tools & book / Book",
+     "全宽核对表格，分屏查规则，或单独阅读。Curve 可从 Details 的 Live calculation 进入分屏。",
+     "Follow tool 随工具定位。FinDate 切 EOM、排期方向或回溯约定时，书侧可定位相应规则。",
+     "42 43"
+    ],
+    [
+     "独立阅读",
+     "Contents → Follow tool",
+     "自行选择章节可暂时脱离跟随。按 Follow tool 回到当前工具。",
+     "FinDate 工作区链接记录页面、章节和位置。分享交易还应附条款、参数和日历版本。",
+     "43"
+    ],
+    [
+     "书内试算",
+     "Open interactive case → Edit inputs & conventions",
+     "在书内改值、生成、Reset case，或用 Open full workspace 回完整工具。",
+     "书内表单独立。切回工作台后要以相同输入复算，方可比对日历和规则来源。",
+     "43"
+    ],
+    [
+     "查阅与下载",
+     "Market instruments overview / Code Snippet",
+     "Curve 对照现行和历史产品，FinDate 在章节间跳转并展开算法。",
+     "前者解释各类报价能约束的节点，后者支持下载当前章或全书 Markdown。",
+     "42 43"
+    ]
+   ]
+  },
+  {
+   "title": "FinDate · 交互与日历",
+   "kind": "页面",
+   "desc": "Financial Dates 的截图可见深色工具区与浅色书页。资产类别带位于上方，产品清单在左，表单和结果并排。下节逐项列出 28 个入口。",
+   "rows": [
+    [
+     "表单与结果状态",
+     "Date Generator → 资产类别 → 工具",
+     "先选工具，分组填写日期、指数及日历。Generate dates 或 Ctrl/⌘ + Enter 计算，Reset 恢复默认。",
+     "出现 Inputs changed 时要重算。先读状态、警告和未决条件，再使用关键日期。部分通用工具有专用按钮。",
+     "43"
+    ],
+    [
+     "事件时间线",
+     "Chronological Event Flow",
+     "悬停、点击或键盘聚焦事件，切换图例隐藏某类事件或一条腿，左右滚动。",
+     "普通日期按日显示，带时区的时刻按 UTC 对齐。时间先后和计算依赖可能相反，例如先求交割再倒推到期。",
+     "43"
+    ],
+    [
+     "明细与导出",
+     "Date Tables → CSV",
+     "用标签、下拉列表或箭头切表。先选一笔票息，再展开逐日观察。",
+     "导出的是当前表。仅有少量关键日期的产品可能只显示日期卡和事件线。",
+     "43"
+    ],
+    [
+     "来源与版本",
+     "Convention Trace / Calendar Roles / Calendar Snapshots",
+     "查约定起点、调整规则和角色分配，再展开使用的联合日历组件。",
+     "检查代码、来源、版本、范围和可见的内容指纹。USNY+GBLO 示例要求两地都开市。",
+     "43"
+    ],
+    [
+     "文件预检",
+     "Load Your Own Calendar → Supported range",
+     "先选覆盖年份，再选 CSV、XLSX 或 JSON。View all dates 检查假期、补班和诊断。",
+     "预览不会激活。更改覆盖年份后需重新选文件。同名代码会整份替换，应确认原有假期齐全。",
+     "43"
+    ],
+    [
+     "文件约定",
+     "File format & examples",
+     "CSV 用代码和日期长表，XLSX 读首表的宽表或长表，JSON 可分别描述年度规则和补班。",
+     "代码为 2 至 16 位字母数字并转大写。补班优先于同日休假。每个日历在覆盖期内至少要有有效记录或规则。",
+     "43"
+    ],
+    [
+     "保存与恢复",
+     "Save & use calendar / Use default calendars",
+     "保存并启用后返回原工具重算，需还原时切回内置集合。",
+     "已保存集合可再次启用。服务端保存，浏览器配置通过 cookie 区分，另一设备的选择可能不同。",
+     "43"
+    ]
+   ]
+  },
+  {
+   "title": "FinDate · 28 个入口",
+   "kind": "产品目录",
+   "desc": "利率 10、外汇 3、信用 3、股票 1、通胀 1、商品 1、数字资产 3，合计 22 个产品工具。另有 5 个通用工具及 1 个日历管理入口。所有数量对应文章展示版本。",
+   "rows": [
+    [
+     "利率 · 存款",
+     "Deposit",
+     "成交日、指数、期限、起息滞后与日历。",
+     "核对定盘、起息、到期与支付。原文历史美元例起息 4 月 6 日，三个月后到期。",
+     "43"
+    ],
+    [
+     "利率 · 远期利率协议",
+     "Forward Rate Agreement",
+     "选择 FRA 起止期限和参考指数。",
+     "并排核对交易与指数区间。文中 1x4 示例的两个终点相差一天，期初结算还需单独核对。",
+     "43"
+    ],
+    [
+     "利率 · 期货",
+     "STIR Futures",
+     "合约代码、月份、指数与滚动规则。",
+     "显示定盘日和参考区间。历史 EDM1 的定盘日早于参考期起点两天。",
+     "43"
+    ],
+    [
+     "利率 · 固浮互换",
+     "Fixed Vs Floating Swap",
+     "分别设两腿频率及定盘、付款约定。",
+     "展开两腿明细，半年对季度示例为 4 期对 8 期。",
+     "43"
+    ],
+    [
+     "利率 · 期限基差",
+     "Tenor Swap",
+     "各腿独立选择浮动指数及相关日历、滞后。",
+     "一年期 1M 对 3M 形成 12 与 4 个期间。",
+     "43"
+    ],
+    [
+     "利率 · 交叉货币",
+     "Cross-Currency Swap",
+     "选两币的指数和日历，核对支付日历。",
+     "分别看两腿的定盘、付息与本金交换事件。",
+     "43"
+    ],
+    [
+     "利率 · 隔夜互换",
+     "Overnight Index Swap",
+     "选择 SOFR 等指数，设回溯、公布及付款滞后。",
+     "由票息下钻到逐日观察。文中版本浮息边界取固定腿频率，两腿异频时须留意。",
+     "43"
+    ],
+    [
+     "利率 · 复利互换",
+     "Compounded Swap",
+     "选择人民币 7 天或 14 天期限指数。",
+     "逐期检查内层定盘和复利区间，FR007 按七天子期读。",
+     "43"
+    ],
+    [
+     "利率 · 利率上限",
+     "Cap",
+     "按成交日、币种、期限和模板生成。",
+     "查看 caplet 定盘、计息、指数到期与付款。文中 1Y 模板生成四个。",
+     "43"
+    ],
+    [
+     "利率 · 互换期权",
+     "Swaption",
+     "分别输入行权期限与标的互换期限。",
+     "核对期权到期、标的互换生效及终止三个日期。",
+     "43"
+    ],
+    [
+     "外汇 · 即期",
+     "FX Spot",
+     "切换币对和成交日。",
+     "查交割日，在规则追踪中核对结算中心及即期滞后来源。",
+     "43"
+    ],
+    [
+     "外汇 · 远期与掉期",
+     "FX Forward / Swap",
+     "标准期限或 O/N、T/N、S/N。",
+     "比较短端近远交收与从即期日起算的标准期限。",
+     "43"
+    ],
+    [
+     "外汇 · 期权",
+     "FX Option",
+     "在同一成交日切换周和月期限。",
+     "短期先算到期，月年期先算交割。文中日周期限模板仅按周末判断到期休市。",
+     "43"
+    ],
+    [
+     "信用 · 单名",
+     "CDS",
+     "指定成交日、起止日。",
+     "对照 step-in、现金结算、保费边界和保护到期，注意历史模板日历。",
+     "43"
+    ],
+    [
+     "信用 · 指数",
+     "Credit Indices",
+     "选 CDX 或 iTraxx 及保费、结算日历。",
+     "核对系列、保费周期、进入保护日和结算日。",
+     "43"
+    ],
+    [
+     "信用 · 非标准",
+     "Non-Standard CDS",
+     "按指定到期日回推季度边界，选择调整规则。",
+     "对照原始与调整保费日。人民币示例共有七期。",
+     "43"
+    ],
+    [
+     "股票 · 总收益互换",
+     "Single-Name Equity TRS",
+     "指定标的、收盘时刻、融资腿指数和滞后。",
+     "分开看股票观察、股息、融资重定与付款，另查 Scheduled Event Audit。",
+     "43"
+    ],
+    [
+     "通胀 · 零息互换",
+     "Zero-Coupon Inflation Swap",
+     "选 USD CPI-U 或 GBP RPI 模板，设滞后和插值。",
+     "列出参考月、权重、公告需求和付款日。确切公布时刻依赖官方记录。",
+     "43"
+    ],
+    [
+     "商品 · 月均价掉期",
+     "WTI Monthly Average-Price Swap",
+     "选择结算价观察月和支付滞后。",
+     "联查日观察与合约窗口。例中 1 月 21 日切至 CLH26，计划观察还需核对停市情况。",
+     "43"
+    ],
+    [
+     "数字资产 · 稳定币交割",
+     "UM Delivery",
+     "选交易所、标的、显示时区。",
+     "核对挂牌到期和 Fetched UTC。实际清单受接口和短期缓存影响。",
+     "43"
+    ],
+    [
+     "数字资产 · 币本位交割",
+     "CM Delivery",
+     "切换币本位交割合约与当地时区。",
+     "对照 UTC、当地时间和毫秒值。永续合约没有固定到期日。",
+     "43"
+    ],
+    [
+     "数字资产 · 期权",
+     "Option",
+     "选择场所与标的，切换 Display timezone。",
+     "区分 Expiry 和 Contract。一次快照中 136 份 BNB/USDT 合约仅有 5 个到期时刻。",
+     "43"
+    ],
+    [
+     "通用 · 营业日",
+     "Business Day Convention",
+     "输入日期、日历、营业日调整规则和月末锚定，点 Adjust date。",
+     "比较 Original Date 与 Adjusted Date，先看是否跨月，再查假期。",
+     "43"
+    ],
+    [
+     "通用 · 年分数",
+     "Day Count Calculator",
+     "选起止日和 15 种计息约定之一，点 Calculate year fraction。",
+     "显示天数和年分数。BUS/252 需日历，ICMA 需参考期及频率。",
+     "43"
+    ],
+    [
+     "通用 · 排期",
+     "Generic Schedule",
+     "设置频率、生成方向、月末锚点、短长首尾期与边界调整。",
+     "切换 Schedule Boundaries 与 Accrual Periods，检查日期与期间数量关系。",
+     "43"
+    ],
+    [
+     "通用 · 指数约定",
+     "Rate Convention",
+     "先选币种，再选指数。",
+     "核对起息、定盘、到期、公布和相关默认设置，查看来源、版本及状态。",
+     "43"
+    ],
+    [
+     "通用 · 参考表",
+     "Reference Tables",
+     "Table Type 切换 13 种视图。",
+     "查历史产品、后备利差、外汇惯例及隔夜基准等。文中整个目录有 65 条利率指数与 14 个币对。",
+     "43"
+    ],
+    [
+     "日历 · 日历管理",
+     "Calendar Registry",
+     "预览、保存、启用、切回默认或查看日期。",
+     "文中默认 71 项含 70 个内置定义和一个 2026 年专用结算日历。新增代码并存，同名整份替换。",
+     "43"
+    ]
+   ]
+  },
+  {
+   "title": "期权定价 · 15 类产品",
+   "kind": "产品目录",
+   "desc": "侧栏切品种，Settings 选模型、求解法与 Greeks，Attributes 填合约，Parameters 填市场，Show 后看价格、支付及敏感度。按系列第六篇侧栏计数。下表结合文章中的方法解释和截图，不假定每种产品都能选择相同算法。",
+   "rows": [
+    [
+     "欧式",
+     "European Option",
+     "选 Call 或 Put、执行价和年化期限，输入现价、两端利率及波动率。",
+     "核对期权价格、payoff 和所选敏感度随现货的曲线。截图示例选 Delta、Gamma、Vega、Theta。",
+     "14"
+    ],
+    [
+     "美式",
+     "American Option",
+     "在方法中选 ALL，保留相同的合约与市场参数。",
+     "卡片、表格和柱图对照欧式基准与 BAW1987、BjS2002、JZ1999，列出提前行权溢价和比例。",
+     "14"
+    ],
+    [
+     "单触碰",
+     "Single Touch Option",
+     "选择上触或下触、触及或未触及，给定障碍和返还。",
+     "对照四种事件定义。文中区分到期支付与适用的触及时支付，未确认所有组合均有切换控件。",
+     "14"
+    ],
+    [
+     "双触碰",
+     "Double Touch Option",
+     "围绕上下两条边界核对触碰条件和支付时间。",
+     "按先触哪边或均未触及理解返还，注意事件与付款时间的区别。",
+     "14"
+    ],
+    [
+     "单障碍",
+     "Single Barrier Option",
+     "上或下、敲入或敲出、Call 或 Put，配执行价和障碍。",
+     "共八种组合，核对返还约定后比较对应敲入与敲出结果。",
+     "14"
+    ],
+    [
+     "双障碍",
+     "Double Barrier Option",
+     "分别指定上下障碍，选敲入或敲出及方向。",
+     "四类组合。核对无返还部分与触碰相关返还项的区别。",
+     "14"
+    ],
+    [
+     "二元",
+     "Digital Option",
+     "切换 Cash 或 Asset，再选方向、执行价和到期。",
+     "比较不同支付单位下的价格与敏感度，避免直接比较现金和资产交付的数值大小。",
+     "15"
+    ],
+    [
+     "选择",
+     "Chooser Option",
+     "分别设选择时点和最终到期日，核对选择规则与执行价。",
+     "在选择日比较可选价值，结果区有价格及 Analytical、Numerical 对照。",
+     "15"
+    ],
+    [
+     "复合",
+     "Compound Option",
+     "内外两层分别设方向、执行价、到期和交割时间，输入两段市场参数。",
+     "检查复合价、底层香草价值和临界现货 S*。Delta 对照图下方另画差值。",
+     "18"
+    ],
+    [
+     "远期起始",
+     "Forward Start Option",
+     "设起始日、到期日、行权比例及相对支付开关。",
+     "相对模式消去现货尺度，可用接近水平的现货敏感度曲线检查口径。",
+     "15"
+    ],
+    [
+     "回望",
+     "Lookback Option",
+     "选择 Fixed 或 Floating，录入已观察极值与期限。",
+     "先分清历史极值与固定行权价作用，再对照两列敏感度。",
+     "15"
+    ],
+    [
+     "交换",
+     "Exchange Option",
+     "填写两资产份数、现价、收益率、波动率与相关性，选择曲面。",
+     "以两资产现价为坐标，比较支付、权利金、分资产 Delta/Gamma 与交叉项。",
+     "15"
+    ],
+    [
+     "价差",
+     "Spread Option",
+     "填双资产权重、执行价、到期和折现期限，滑动相关性，选择 Greeks 或曲面。",
+     "按资产分别读 Delta、Gamma 和交叉项，半解析与数值差分相互校对。",
+     "16"
+    ],
+    [
+     "亚式",
+     "Asian Option",
+     "选均价或平均执行价、平均方式和定盘计划，检查矩匹配选项。",
+     "查看价格、平均远期等诊断与双列 Greeks。调和 ARO 分支的 Vanna、Volga 缺值不应读成零。",
+     "17"
+    ],
+    [
+     "篮子",
+     "Basket Option",
+     "选择资产数和矩模型，逐行编辑现价、权重、收益率与波动率，用等相关参数控制联动。",
+     "同时看 Basket Forward、Forward Payoff 和价格。方法讨论一般相关矩阵，截图只确认等相关输入。",
+     "19"
+    ]
+   ]
+  },
+  {
+   "title": "行情终端 · 盘口与期权链",
+   "kind": "终端",
+   "desc": "这里展示的是键盘操作的字符终端。它与后面的研究网页是不同的交互环境。",
+   "rows": [
+    [
+     "买卖盘阶梯",
+     "Ladder",
+     "从初始快照进入增量更新，买方在左、卖方在右，最佳报价靠上。",
+     "首篇用累计量缩放，后续改用各价位独立的镜像深度条并保留总量列。序号断档后重新同步。",
+     "1 2"
+    ],
+    [
+     "失衡核验",
+     "L1 / Top 5 / 10 / 15",
+     "对照各档失衡，读取 Top 5 对应的方向，再看下一帧中间价变化。",
+     "底部并排显示方向、Δmid、滚动命中率及样本数。统计窗口为最近 100 帧，不能直接解释为收益。",
+     "2"
+    ],
+    [
+     "合约定位",
+     "Product → Underlying",
+     "Tab 切行、左右键选择。现货和永续选标的，交割加到期，期权再选行权价与方向。",
+     "下层候选随上层变化。切换重置旧盘口和成交，按最小跳动单位展示价格精度。",
+     "3"
+    ],
+    [
+     "跨场所切换",
+     "Exchange",
+     "在 Binance、OKX、Bybit、Deribit 间切换，对照交易所原生名称与统一字段。",
+     "界面复用相同选项。原文示例部分场所只订阅五档，深度条数量随数据源改变。",
+     "4"
+    ],
+    [
+     "期权链报价",
+     "View → Table",
+     "指定网络、场所、标的、到期和方向。用上下键滚动，切换选择后重定位至平值附近。",
+     "Call 与 Put 分居执行价两侧。买卖报价附可得数量，ATM 反色，窗口边缘提示隐藏行数。",
+     "5"
+    ],
+    [
+     "期权链图形",
+     "View → Chart",
+     "保持同一条链，切换曲线模式，对照各行权价。",
+     "上方显示价格区间，下方显示隐含波动率微笑。误差棒反映买卖价差，区别于统计置信区间。",
+     "5"
+    ]
+   ]
+  },
+  {
+   "title": "订单流 · 实时与历史研究",
+   "kind": "页面",
+   "desc": "从同一个市场问题切入，依次核对输入流、样本量、图中的单位和比较基准。原文分别展示这些页面，没有证据表明它们已合并到同一个菜单。",
+   "rows": [
+    [
+     "主动买卖",
+     "Taker Imbalance",
+     "侧边栏选交易所、产品和合约，调整窗口、分桶、刷新与运行时间，Start 运行。",
+     "上下图同时看归一化失衡与原始净量，叠加中间价。若长期只有 ±1，先查成交稀疏程度或放宽时间桶。",
+     "6"
+    ],
+    [
+     "订单流拆分",
+     "Order Flow Decomposition",
+     "指定合约和时间桶，Start / Stop 控制。将成交先从盘口差分中剥离。",
+     "上图为买卖各三种流量的有符号堆叠，下图看净失衡。浅簿及成交流缺失会影响挂撤推断。",
+     "7 8"
+    ],
+    [
+     "滚动检验",
+     "OFI Predictivity",
+     "核对 bucket、horizon、window 与预测信号，分开看当期与未来收益。",
+     "顶部读有效标签数、样本外数量、斜率、HAC t、R²、样本外 IC 和命中率。下方对照散点、期限扫描、滚动相关及累计损益。",
+     "9 10"
+    ],
+    [
+     "校准配置",
+     "Run Hawkes Calibration",
+     "选择 2D、6D、两种 8D 事件分类，设衰减、滚动窗口、刷新、最小样本覆盖和重新拟合间隔。",
+     "区分控件与实际算法。原例固定 β 的 6D/8D 会转用 L-BFGS-B。切换事件分类后先看 Event Counts。",
+     "11 12"
+    ],
+    [
+     "校准诊断",
+     "Event Counts / Calibration results",
+     "先检查事件是否齐全，再看窗口数、事件数、谱半径、似然和耗时。",
+     "五图按强度、事件数、背景强度、激发系数和衰减排列。固定 β 时最后一图应为水平线。",
+     "12"
+    ],
+    [
+     "微价格",
+     "Price components / Micro-price adjustment",
+     "以 BAC 或 CVX 一级数据样例查看行数、状态数、tick、典型价差与修正量。",
+     "对照中间价、加权中间价与微价格。按价差状态看修正曲线，避免混合不同市场结构。",
+     "13"
+    ],
+    [
+     "状态矩阵",
+     "Matrices / Data",
+     "查看三张热图，配合原始数据，按状态检查变化。",
+     "Q 描述中间价不动时的转移，R1 描述价格跳动，R2/T 描述跳后状态。这里的谱半径含义与 Hawkes 不同。",
+     "13"
+    ]
+   ]
+  },
+  {
+   "title": "风险图表 · 证据边界",
+   "kind": "图表与参考",
+   "desc": "这几篇可帮助读图或设计核查步骤。只有作者明确指向页面的部分才视作页面证据，图中存在一条曲线不代表有可操作的筛选器。",
+   "rows": [
+    [
+     "期权敏感度",
+     "Analytical / Numerical",
+     "先确认同一产品、模型、缩放和时间方向，再比较数值列和曲线差。",
+     "期权系列展示 Vega、Rho 按 1% 变动，Theta 常按 1/252 年换算。亚式的一日差分与瞬时导数可能不同。此行有页面证据。",
+     "15 16 17 18"
+    ],
+    [
+     "敞口热图",
+     "Gamma / Charm / Vanna",
+     "横轴为向前天数，纵轴为假设现价，在当前价虚线附近读颜色及单位。",
+     "作者的 BTC 与 ETH 研究图依赖冻结持仓、曲面和假设持仓方向。静态图不足以证明有实时敞口面板。",
+     "23"
+    ],
+    [
+     "37 项敏感度",
+     "Greeks Atlas",
+     "先区分标准与 Atlas 特有命名，再区分分析层级和数学导数阶数。",
+     "四组为 8、8、11、10。雷达、相关矩阵、敞口曲面和模拟器属于参考与研究方向，不能据此认定菜单已上线。",
+     "24"
+    ],
+    [
+     "跨层比值",
+     "Cross-Order Ratios",
+     "按同一合约群体比较二比一、三比二、四比三的活动比值，检查归一化和分母。",
+     "白、金、红三线的原始界面来自 Cayo Largo。另有作者的 Deribit 实证图，不能据此认定能在 AstroQuant 内筛选。",
+     "25"
+    ],
+    [
+     "组合敞口",
+     "EPE / signed ENE",
+     "按日期对共同情景的正负敞口分别平均，再检查净额、抵押品与融资账户。",
+     "作者提到项目页面的曲线口径。瀑布图和账户拆分是讲解材料，未见可确认的 xVA 全套操作流程。",
+     "39 40 41"
+    ],
+    [
+     "模型与市场风险",
+     "节点风险与报价风险",
+     "将校准引起的间接影响和市场直接变动区分开，再核对求导路径。",
+     "A35 至 A38 说明计算及验证方法，未展示单独的风险操作台。",
+     "35 36 37 38"
+    ]
+   ]
+  },
+  {
+   "title": "十二星座 · 架构图释义",
+   "kind": "架构",
+   "desc": "按作者总图的英文标注整理。图中展示职责，正文有时还提供包路径。同名职责、代码包和界面入口未必一一对应。",
+   "rows": [
+    [
+     "Aries",
+     "Execution",
+     "交易执行。连接器文章讲到目标仓位、动作及状态回报。",
+     "未见能确认实盘委托界面的证据。",
+     "20 22"
+    ],
+    [
+     "Taurus",
+     "Storage",
+     "存储。总图列为独立职责。",
+     "曲线工作台有保存记录的操作，但文章未说明其与这个包的调用关系。",
+     "20 42"
+    ],
+    [
+     "Gemini",
+     "Market Data",
+     "行情连接、标的元数据和不同场所的适配。",
+     "正文提到 gemini 目录。行情终端展示它所需的数据。",
+     "20 22 2"
+    ],
+    [
+     "Cancer",
+     "Risk",
+     "风险计算，文章另讲解 cancer/aad 下的微分内核。",
+     "可根据欧式算例理解风险生成，不能由代码名推断 UI。",
+     "20 37 38"
+    ],
+    [
+     "Leo",
+     "Dashboards",
+     "可视化与看板。盘口文章出现 leo.exchange_visualizer。",
+     "已见终端及研究页，未确认所有工具统一归属。",
+     "20 2 12"
+    ],
+    [
+     "Virgo",
+     "Domain Kernel",
+     "领域类型和共用约定。金融日期截图顶栏另可见 VIRGO。",
+     "截图能确认日期引擎标识，不能确定全部页面依赖。",
+     "20 43"
+    ],
+    [
+     "Libra",
+     "Pricing & Greeks",
+     "定价、支付函数和敏感度，使用模型、合约与方法选择计算。",
+     "六篇期权文章展示定价结果，CF、PDE、MC 文章另述数值能力。",
+     "20 14 19 26"
+    ],
+    [
+     "Scorpio",
+     "Calibration",
+     "校准与参数估计。工作流文章举隐含波动率、SVI 和曲线为例。",
+     "Hawkes 代码示例引用 scorpio，算法包名并不等同于网页菜单。",
+     "20 11"
+    ],
+    [
+     "Sagittarius",
+     "Alpha Research",
+     "因子研究和回测。",
+     "对应研究主题可读高频因子和样本外验证，未见独立策略编辑器。",
+     "20 9 10"
+    ],
+    [
+     "Capricorn",
+     "Ops",
+     "运行维护。",
+     "总图确认名称，未见操作说明。",
+     "20"
+    ],
+    [
+     "Aquarius",
+     "AI Research",
+     "人工智能研究。",
+     "总图确认名称，未见专属研究界面。",
+     "20"
+    ],
+    [
+     "Pisces",
+     "Simulation",
+     "模拟。",
+     "系列介绍路径模拟和算法验证，不能据此把 Libra 的模拟代码归入 Pisces。",
+     "20 32 33 34"
+    ]
+   ]
+  }
+ ],
+ "scenarios": [
+  [
+   "曲线 · 重叠报价",
+   "2020-10-22，USD，比较 CASE-441 与 CASE-442。",
+   "同一个 2020-12-01 节点，分别保留 SR1 和 1M OIS。",
+   "折现因子约 0.99844738 与 0.99822506，零利率差约 20.32 bp。先辨识入选报价，再比较算法。",
+   "42"
+  ],
+  [
+   "曲线 · 改价回算",
+   "载入 CASE-441，保留隔夜现金、SR1、SR3 与 1Y OIS。",
+   "仅把 1Y OIS 从 3.00% 改为 3.10%，上传并用 AAD Newton 重建。",
+   "预览只改一行，四笔回价通过。计息止于 2021-10-26，付款在 10-28，共 251 次隔夜观察。",
+   "42"
+  ],
+  [
+   "曲线 · 票息拆解",
+   "2010-08-09，EUR，10Y 互换第 20 期。",
+   "先读 EURIBOR 6M 预测，按 182/360 计息，再看付款日 EONIA 因子。",
+   "远期 3.095814%，每欧元本金利息约 0.01565106，折现后约 0.01314203。",
+   "42"
+  ],
+  [
+   "曲线 · 旧合约",
+   "2025-03-31，选 Legacy fallback，3M USD LIBOR。",
+   "核对 61 个观察值、26.161 bp 固定加点和 100 万美元本金。",
+   "替代票息率 4.548156%，现金额 11,496.73 美元，现值 11,364.10 美元。观察窗和计息期分别记录。",
+   "42"
+  ],
+  [
+   "日期 · 月末调整",
+   "2026-01-31，EOM 关闭，USNY。",
+   "比较 Following 与 Modified Following，再在后者下改用把 1 月 30 日列为休假的 DESKCAL。",
+   "依次为 2 月 2 日、1 月 30 日和 1 月 29 日。一次只改规则或日历，能定位差异来源。",
+   "43"
+  ],
+  [
+   "日期 · OIS 回溯",
+   "SOFR 从 2021-06-28 起一年，两腿季度，USNY，公布滞后 1 个营业日。",
+   "Lookback 由 0 改 2，重新生成并打开首期逐日观察。",
+   "首期 64 行。首行计息仍为 6 月 28 至 29 日，定盘移至 24 日，公布为 25 日。",
+   "43"
+  ],
+  [
+   "日期 · 外汇期权",
+   "EURUSD，成交日 2007-11-20。",
+   "先选 6M，再换成 1W，比较时间线和 Convention Trace。",
+   "6M 先定 2008-05-23 交割，再倒推到 05-21 到期。1W 先得 2007-11-27 到期，再得 11-29 交割。",
+   "43"
+  ],
+  [
+   "期权 · 提前行权",
+   "American Option 的文章示例。",
+   "选 ALL，读欧式基准与三种近似的价格及提前行权溢价。",
+   "图中欧式为 4.7139，BAW、BjS、JZ 约为 4.7442、4.7393、4.7456。这里是截图读数。",
+   "14"
+  ],
+  [
+   "期权 · 复合诊断",
+   "Compound Option，外层和底层均为 Call，执行价分别为 5、100。",
+   "依原文截图设置到期 0.5 与 1 年、现价 100、两段利率 3%、收益率 1%、波动率 25%。",
+   "原图卡片依次约为 6.9847、10.7624 和 95.0236。最后一个是临界现货价。",
+   "18"
+  ],
+  [
+   "实时校准 · 两种频率",
+   "OKX，BTC-USDT-SWAP，8D P/T/L/C，固定 β 为 5。",
+   "滚动窗 20 秒、最小填充 50%、刷新 2 秒、校准间隔 5 秒。",
+   "至少积累 10 秒数据才有资格首次拟合。多次刷新可共用一次校准，衰减图保持水平。",
+   "12"
+  ]
+ ],
+ "intro": [
+  [
+   "收录范围",
+   "2026-12-26 核对「王的机器」。先从 Curve 原文进入 Vibe Quant 合集，按相邻文章核对 42 篇，再用公开日归档和文内互链补查。以微信文章的标题、正文或分享摘要含 AstroQuant（忽略大小写）为入选条件，按文章标识去重。"
+  ],
+  [
+   "43 篇的依据",
+   "合集内 40 篇，另有 A22 交易所连接器、A27 期限结构、A34 多维模拟共 3 篇。20 篇在标题或正文出现项目名，另 23 篇只在分享摘要标注。仅摘要代表作者关联了这个系列，不足以确认软件功能。"
+  ],
+  [
+   "覆盖边界",
+   "合集中的《量化金融简史》和 A Tale of Two Cryptos 未检出项目名，未计入。微信历史消息页要求在客户端内访问，公开检索可能遗漏合集外文章。这里给出已核验清单，无法保证覆盖账号全部历史。"
+  ],
+  [
+   "证据分类",
+   "单篇按主要内容归类。13 篇页面、5 篇终端，另外 3 篇研究图表、2 篇外部参考、20 篇方法或实现。文中展示的终端、不同日期的网页和研究图表未必属于同一套发行版本。"
+  ],
+  [
+   "菜单与模块",
+   "FinDate 首图能看到 VIRGO 及 Market、App、Parameter、Instrument、Pricer、Research、DeepDive、Trading、Lab、Playground、Documentation。仅据顶栏无法确认各菜单的具体功能。十二星座架构图单独列出。"
+  ],
+  [
+   "复核说明",
+   "依据原文文字、表格与界面截图。未登录机构部署，未运行作者软件，也未逐段观看内嵌视频。案例是作者演示数据，控件称谓与限制以发文时版本为准。原文需联网，微信可能要求客户端或验证。"
+  ],
+  [
+   "视频定位",
+   "以下时间来自作者的文字或章节图。Curve 在 01:53 展示分屏，03:02 生成模板，03:44 改价，04:09 查日程与导出。FinDate 在 01:33 导入日历，03:09 展示 OIS 等工具，04:01 展示外汇，06:24 切换时区。"
+  ]
+ ],
+ "discovery": [
+  [
+   "微信合集 · Vibe Quant",
+   "https://mp.weixin.qq.com/mp/appmsgalbum?__biz=MzIzMjY0MjE1MA==&action=getalbum&album_id=4562601049966198786#wechat_redirect"
+  ],
+  [
+   "公开索引 · 7 月 7 日",
+   "https://tushare.indevs.in/quant/wechat-daily/archive/2026-07-07/"
+  ],
+  [
+   "公开索引 · 7 月 12 日",
+   "https://tushare.indevs.in/quant/wechat-daily/archive/2026-07-12/"
+  ],
+  [
+   "公开索引 · 7 月 21 日",
+   "https://tushare.indevs.in/quant/wechat-daily/archive/2026-07-21/"
+  ]
+ ]
+};
+const $=id=>document.getElementById(id), main=$('main'), q=$('q');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const external=(url,text)=>'<a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+esc(text)+' ↗</a>';
+const options=(arr,v)=>arr.map((s,i)=>'<option value="'+i+'" '+(v===i?'selected':'')+'>'+esc(s)+'</option>').join('');
+const nav=['功能指南','文章索引','核对案例','来源说明'],stat=['','43','10',''];
+let tab=0,sec=0,chosen='',filters=[0,0,0,0],rev=false;
+const labels=['全部主题','全部类型','全部依据','全部范围'],fields=[2,3,7,8],choices=fields.map((n,i)=>[labels[i],...new Set(A.map(a=>a[n]))]);
+function resetScroll(){window.scrollTo(0,0)}
+function go(t,s=0,id=''){
+ q.value='';tab=t;sec=s;chosen=id;filters=[0,0,0,0];render();resetScroll()
+}
+function refs(ids){
+ return ids.split(' ').map(i=>{const a=A[+i-1];return '<button class="ref" title="'+esc(a[4])+'" aria-label="定位原文 '+a[0]+' '+esc(a[4])+'" onclick="go(1,sec,\''+a[0]+'\')">'+a[0]+'</button>'}).join('')
+}
+const matching=(parts,query)=>query.split(/\s+/).every(w=>parts.join(' ').toLowerCase().includes(w.toLowerCase()));
+function guide(s,rows,i,search){
+ if(!rows.length)return '';
+ const cols=i===9?['模块','图示职责与说明','证据边界','原文']:i===8?['阅读对象','读法','证据边界','原文']:['功能与位置','输入与操作','结果与核对要点','原文'];
+ const intro='<div class="intro"><div class="eyebrow">'+esc(s.kind)+'　/　'+rows.length+' 项</div><h2>'+esc(s.title)+'</h2><p>'+esc(s.desc)+'</p></div>';
+ let extra='';
+ if(!search&&i===0)extra='<div class="quick"><button onclick="go(0,1)">报价工作台 →</button><button onclick="go(0,4)">FinDate 目录 →</button><button onclick="go(0,5)">期权品种 →</button><button onclick="go(2)">查看演示数值 →</button></div>';
+ if(search)extra='<div class="quick"><button onclick="go(0,'+i+')">查看该节全部内容 →</button></div>';
+ return '<section class="paper">'+intro+extra+'<div class="row top">'+cols.map(c=>'<div>'+c+'</div>').join('')+'</div>'+rows.map(r=>'<div class="row"><div><strong>'+esc(r[0])+'</strong><span class="where">'+esc(r[1])+'</span></div><div data-label="'+cols[1]+'">'+esc(r[2])+'</div><div data-label="'+cols[2]+'">'+esc(r[3])+'</div><div>'+refs(r[4])+'</div></div>').join('')+'</section>'
+}
+function related(a){return S.map((s,i)=>s.rows.some(r=>r[4].split(' ').includes(String(+a[0].slice(1))))?i:-1).filter(i=>i>=0)}
+function article(a){
+ const rel=related(a),meta=[a[3],a[7],a[8]];
+ return '<article class="art"><div><span class="num">'+a[0]+'</span><time class="small">'+a[1]+'</time><span class="small">'+esc(a[2])+'</span></div><div><h3>'+external(a[9],a[4])+'</h3><p>'+esc(a[5])+'</p><div class="small">原文定位　'+esc(a[6])+'</div>'+rel.map(i=>'<button class="jump" onclick="go(0,'+i+')">'+esc(S[i].title)+' →　</button>').join('')+'</div><div class="artend">'+meta.map((m,i)=>'<span class="tag '+(m==='仅摘要'?'warm':i?'gray':'')+'">'+m+'</span>').join(' ')+'</div></article>'
+}
+const note='<div class="no paper">没有匹配的条目。<button class="sectionLink" onclick="go(tab,sec)">清除条件</button></div>';
+function cards(cases){
+ return '<div class="case">'+cases.map((r,i)=>'<article class="paper"><h3>'+esc(r[0])+' '+refs(r[4])+'</h3>'+['起点','操作','核对'].map((z,j)=>'<p><b>'+z+'</b>'+esc(r[j+1])+'</p>').join('')+'</article>').join('')+'</div>'
+}
+function render(){
+ const term=q.value.trim(), search=term.length>0;
+ $('tabs').innerHTML=nav.map((t,i)=>'<button aria-pressed="'+(!search&&tab===i)+'" onclick="go('+i+','+(i===0?sec:0)+')">'+t+' <span class="n">'+stat[i]+'</span></button>').join('')+'<button class="print" onclick="window.print()">打印当前视图</button>';
+ $('frame').classList.toggle('wide',tab!==0||search);
+ if(search){
+ const gs=S.map((s,i)=>s.rows.filter(r=>matching([s.title,s.kind,...r.slice(0,4),...r[4].split(' ').map(id=>A[id-1][0])],term)));
+ const as=A.filter(a=>/^A[0-9]{2}$/i.test(term)?a[0]===term.toUpperCase():matching(a.slice(0,-1),term)), cs=C.filter(r=>matching([...r.slice(0,4),A[r[4]-1][0]],term)),n=gs.reduce((sum,r)=>sum+r.length,0);
+ main.innerHTML='<div class="results"><strong>“'+esc(term)+'”　'+n+' 条指南 · '+as.length+' 篇文章 · '+cs.length+' 个案例</strong><button onclick="q.value=\'\';render()">返回</button></div>'+
+ (as.length?'<section class="paper">'+as.map(article).join('')+'</section>':'')+S.map((s,i)=>guide(s,gs[i],i,true)).join('')+(cs.length?'<h2 class="sep">核对案例</h2>'+cards(cs):'')+(!n&&!as.length&&!cs.length?note:'');return
+ }
+ if(tab===0){
+ $('side').innerHTML='<div class="sideTitle">按主题阅读</div>'+S.map((s,i)=>'<button aria-pressed="'+(i===sec)+'" onclick="go(0,'+i+')">'+esc(s.title)+'<span class="n">'+s.rows.length+'</span></button>').join('')+'<p class="small">点 A 编号查看出处和原文定位。各节按使用场景归类，架构图单独列出。</p>';
+ main.innerHTML='<select aria-label="按主题阅读" class="mobile" onchange="go(0,+this.value)">'+options(S.map(s=>s.title),sec)+'</select>'+guide(S[sec],S[sec].rows,sec,false)+'<div class="tools"><button onclick="go(0,'+(sec+1)%S.length+')">下一节　'+esc(S[(sec+1)%S.length].title)+' →</button></div>';
+ }else if(tab===1){
+ let result=A.filter(a=>(!chosen||chosen===a[0])&&fields.every((f,i)=>!filters[i]||a[f]===choices[i][filters[i]]));if(rev)result.reverse();
+ main.innerHTML=(chosen?'<div class="tools"><button onclick="go(0,sec)">← 返回功能指南</button><button onclick="go(1)">查看全部文章</button></div>':'<div class="tools"><h2>文章索引 <span class="small">'+result.length+' / 43</span></h2>'+choices.map((arr,i)=>'<select aria-label="'+labels[i]+'" onchange="filters['+i+']=+this.value;render()">'+options(arr,filters[i])+'</select>').join('')+'<button onclick="rev=!rev;render()">'+(rev?'最新在前 ↓':'最早在前 ↑')+'</button><button onclick="rev=false;go(1)">重置</button></div>')+
+ (result.length?'<section class="paper">'+result.map(article).join('')+'</section>':note);
+ if(chosen){
+ const a=result[0],id=String(+a[0].slice(1)), cs=C.filter(c=>c[4].split(' ').includes(id));
+ main.innerHTML+=related(a).map(i=>guide(S[i],S[i].rows.filter(r=>r[4].split(' ').includes(id)),i,true)).join('')+(cs.length?cards(cs):'');
+ }
+ }else if(tab===2){
+ main.innerHTML='<div class="paper intro"><h2>核对案例</h2><p>以下为原文或截图的演示结果，未独立运行。按起点和操作复查时，请保留估值日、规则、单位和输入版本。</p></div>'+cards(C);
+ }else{
+ main.innerHTML='<section class="paper"><div class="intro"><h2>来源说明</h2><p class="refs">'+D.map(d=>external(d[1],d[0])).join('')+'</p></div>'+I.map(r=>'<div class="note"><strong>'+esc(r[0])+'</strong><p>'+esc(r[1])+'</p></div>').join('')+'</section>'
+ }
+}
+q.addEventListener('input',()=>{render();resetScroll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&q.value){q.value='';render()}});
+render()
+</script>
+</body>
+</html>

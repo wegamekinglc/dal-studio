@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import and_, delete, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -738,8 +738,22 @@ class DbStore:
             session.commit()
             return record
 
-    def add_curve_lab_build_run(self, record: dict) -> dict:
+    def add_curve_lab_build_run(self, record: dict, *, guard_snapshot: bool = False) -> dict:
         with self._session() as session:
+            if guard_snapshot:
+                # A conditional write locks the exact revision through the INSERT, including on SQLite.
+                draft = CurveLabDraftRow
+                gate = session.execute(
+                    update(draft)
+                    .where(
+                        draft.id == record["draft_id"],
+                        draft.revision == record["draft_revision"],
+                        draft.fingerprint == record["draft_fingerprint"],
+                    )
+                    .values(revision=draft.revision)
+                )
+                if gate.rowcount != 1:
+                    raise ConflictError("Draft changed before build admission")
             session.add(
                 CurveLabBuildRunRow(
                     id=record["id"],
@@ -761,7 +775,13 @@ class DbStore:
                     finished_at=record.get("finished_at"),
                 )
             )
-            session.commit()
+            try:
+                session.commit()
+            except IntegrityError as exc:
+                session.rollback()
+                if guard_snapshot and session.get(CurveLabBuildRunRow, record["id"]) is not None:
+                    raise ConflictError("Duplicate build submission") from exc
+                raise
             return record
 
     def update_curve_lab_build_run(self, run_id: str, record: dict) -> dict:
@@ -790,6 +810,28 @@ class DbStore:
                 raise NotFoundError(f"curve build run {run_id}")
             session.commit()
             return record
+
+    def list_curve_lab_build_runs(
+        self, draft_id: str | None, cursor: str | None, limit: int
+    ) -> list[dict]:
+        # Keep native payloads, request JSON and diagnostics out of both queries.
+        run = CurveLabBuildRunRow
+        query = select(run.id, run.draft_id, run.draft_revision, run.state, run.created_at)
+        if draft_id is not None:
+            query = query.where(run.draft_id == draft_id)
+        with self._session() as session:
+            if cursor is not None:
+                anchor = session.execute(query.where(run.id == cursor)).one_or_none()
+                if anchor is None:
+                    raise NotFoundError("Invalid build cursor")
+                query = query.where(
+                    or_(
+                        run.created_at < anchor.created_at,
+                        and_(run.created_at == anchor.created_at, run.id < anchor.id),
+                    )
+                )
+            page = query.order_by(run.created_at.desc(), run.id.desc()).limit(limit)
+            return [dict(row) for row in session.execute(page).mappings()]
 
     def get_curve_lab_build_run(self, run_id: str) -> dict:
         with self._session() as session:
