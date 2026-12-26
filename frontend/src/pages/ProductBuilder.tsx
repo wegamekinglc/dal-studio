@@ -95,11 +95,13 @@ export default function ProductBuilder() {
       setError("Add a schedule row before debugging or saving.");
       return false;
     }
-    const index = rows.findIndex((r) => !(r.date_kind === "label" ? r.label?.trim() : r.date));
-    if (index === -1) return true;
-    setError(`Row ${index + 1} needs a ${rows[index].date_kind}.`);
-    document.getElementById(`product-event-${rows[index].row_id}`)?.focus();
-    return false;
+    for (const [index, row] of rows.entries()) {
+      if (row.date_kind === "label" ? row.label?.trim() : row.date) continue;
+      setError(`Row ${index + 1} needs a ${row.date_kind}.`);
+      document.getElementById(`product-event-${row.row_id}`)?.focus();
+      return false;
+    }
+    return true;
   }
 
   function updateRow(rowId: number, patch: Partial<EventRow>) {
@@ -181,9 +183,9 @@ export default function ProductBuilder() {
               type="button"
               {...css("ghost")}
               disabled={saving}
-              onClick={() =>
-                loadDefinition({ name: "My Product", description: "", rows: [EMPTY_ROW] })
-              }
+              onClick={() => {
+                loadDefinition({ name: "My Product", description: "", rows: [EMPTY_ROW] });
+              }}
             >
               New blank
             </button>
@@ -312,14 +314,14 @@ export default function ProductBuilder() {
                 <button
                   type="button"
                   {...css("ghost")}
-                  onClick={() =>
+                  onClick={() => {
                     downloadBlob(
                       new Blob([JSON.stringify(definition(), null, 2)], {
                         type: "application/json",
                       }),
                       "product.json",
-                    )
-                  }
+                    );
+                  }}
                 >
                   Export JSON
                 </button>
@@ -377,7 +379,11 @@ export default function ProductBuilder() {
                 type="button"
                 {...css("ghost")}
                 disabled={saving}
-                onClick={() => void refresh().catch((e) => setError(String(e)))}
+                onClick={() =>
+                  void refresh().catch((e: unknown) => {
+                    setError(String(e));
+                  })
+                }
               >
                 Refresh list
               </button>

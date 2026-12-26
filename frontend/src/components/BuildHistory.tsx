@@ -93,7 +93,9 @@ function HistoryPage({ draftId, current }: Props) {
           type="button"
           {...css("ghost")}
           disabled={!cursor}
-          onClick={() => setCursors(cursors.slice(0, -1))}
+          onClick={() => {
+            setCursors(cursors.slice(0, -1));
+          }}
         >
           Newer
         </button>
@@ -121,17 +123,36 @@ export default function BuildHistory({ draftId, current }: Props) {
   return (
     <section {...css("build-history")}>
       <div {...css("evidence-actions")}>
-        <button type="button" {...css("ghost")} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          {...css("ghost")}
+          aria-expanded={open}
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
           {open ? "Hide build history" : "Show build history"}
         </button>
         {open && draftId && (
           <label>
-            <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> All
-            drafts
+            <input
+              type="checkbox"
+              checked={all}
+              onChange={(e) => {
+                setAll(e.target.checked);
+              }}
+            />{" "}
+            All drafts
           </label>
         )}
         {open && (
-          <button type="button" {...css("ghost")} onClick={() => setRefresh((v) => v + 1)}>
+          <button
+            type="button"
+            {...css("ghost")}
+            onClick={() => {
+              setRefresh((v) => v + 1);
+            }}
+          >
             Refresh history
           </button>
         )}

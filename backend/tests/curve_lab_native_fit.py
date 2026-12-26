@@ -9,56 +9,92 @@ from app.services.dal_gateway import get_gateway
 from tests.curve_lab_helpers import DISCOUNT_KEY, completed_build, single_ois_document
 
 
+def single_curve_quotes() -> tuple[dict, list[dict]]:
+    doc = single_ois_document()
+    first = doc["instruments"][0]
+    deposit = [
+        {
+            **first,
+            "maturity_date": day,
+            "raw_quote": quote,
+            "terms": {"forecast_tenor": tenor, "day_basis": "ACT_365F", "collateral": "OIS"},
+        }
+        for day, quote, tenor in [
+            ("2026-02-16", "0.038", "1M"),
+            ("2026-04-16", "0.0375", "3M"),
+            ("2026-07-16", "0.0365", "6M"),
+        ]
+    ]
+    swaps = [
+        {
+            **first,
+            "instrument_type": "OIS",
+            "maturity_date": f"{year}-01-16",
+            "raw_quote": quote,
+            "terms": {
+                "fixed_payment_frequency": "12M",
+                "fixed_day_basis": "ACT_365F",
+                "float_payment_frequency": "12M",
+                "float_day_basis": "ACT_365F",
+                "float_forecast_tenor": "12M",
+                "float_collateral": "OIS",
+            },
+        }
+        for year, quote in [
+            (2027, "0.035"),
+            (2028, "0.0355"),
+            (2029, "0.0365"),
+            (2031, "0.037"),
+        ]
+    ]
+    quotes = list(reversed(deposit + swaps))
+    data = {**doc, "instruments": [{**first, "included": False}, *quotes]}
+    return data, quotes
+
+
+def check_quote_edit(client: TestClient, draft: dict, run: dict) -> None:
+    draft_url = "/api/curve-lab/drafts/" + draft["id"]
+    identity = {"revision": 1, "fingerprint": draft["fingerprint"]}
+    csv_text = client.get(draft_url + "/quotes.csv", params=identity).raise_for_status().text
+    preview = (
+        client.post(
+            draft_url + "/quote-previews",
+            json={
+                **identity,
+                "operation": "CSV",
+                "csv_text": csv_text.replace(
+                    "2027-01-16,DECIMAL,0.035,", "2027-01-16,PERCENT,3.51,"
+                ),
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    assert preview["changed_count"] == 1 and preview["unchanged_count"] == 7
+    client.put(draft_url, headers={"If-Match": '"1"'}, json=preview["document"]).raise_for_status()
+    new = completed_build(client, draft["id"])
+    old_zero, new_zero = [
+        next(p["zero_rate"] for p in r["curve_views"] if p["node_date"] == "2027-01-16")
+        for r in (run, new)
+    ]
+    assert abs((new_zero - old_zero) * 1e4 - 0.974124) < 0.0001
+
+
+def check_templates(client: TestClient, gateway) -> None:
+    original_date = gateway.get_evaluation_date()
+    for template in client.get("/api/products/templates").json():
+        result = client.post(
+            "/api/products/debug?evaluation_date=2022-09-15", json={"rows": template["rows"]}
+        )
+        assert result.is_success and "EventTime_" in result.json()["debug"], result.text
+        assert original_date == gateway.get_evaluation_date()
+
+
 def main() -> None:
     gateway = get_gateway()
     with TestClient(app) as client:
-        original_date = gateway.get_evaluation_date()
-        for template in client.get("/api/products/templates").json():
-            result = client.post(
-                "/api/products/debug?evaluation_date=2022-09-15", json={"rows": template["rows"]}
-            )
-            assert result.is_success and "EventTime_" in result.json()["debug"], result.text
-            assert original_date == gateway.get_evaluation_date()
-
-        doc = single_ois_document()
-        first = doc["instruments"][0]
-        deposit = [
-            {
-                **first,
-                "maturity_date": day,
-                "raw_quote": quote,
-                "terms": {"forecast_tenor": tenor, "day_basis": "ACT_365F", "collateral": "OIS"},
-            }
-            for day, quote, tenor in [
-                ("2026-02-16", "0.038", "1M"),
-                ("2026-04-16", "0.0375", "3M"),
-                ("2026-07-16", "0.0365", "6M"),
-            ]
-        ]
-        swaps = [
-            {
-                **first,
-                "instrument_type": "OIS",
-                "maturity_date": f"{year}-01-16",
-                "raw_quote": quote,
-                "terms": {
-                    "fixed_payment_frequency": "12M",
-                    "fixed_day_basis": "ACT_365F",
-                    "float_payment_frequency": "12M",
-                    "float_day_basis": "ACT_365F",
-                    "float_forecast_tenor": "12M",
-                    "float_collateral": "OIS",
-                },
-            }
-            for year, quote in [
-                (2027, "0.035"),
-                (2028, "0.0355"),
-                (2029, "0.0365"),
-                (2031, "0.037"),
-            ]
-        ]
-        quotes = list(reversed(deposit + swaps))
-        data = {**doc, "instruments": [{**first, "included": False}, *quotes]}
+        check_templates(client, gateway)
+        data, quotes = single_curve_quotes()
         draft = client.post("/api/curve-lab/drafts", json=data).raise_for_status().json()
         with patch.object(
             gateway._dal, "CalibrateSingleCurve", wraps=gateway._dal.CalibrateSingleCurve
@@ -73,33 +109,7 @@ def main() -> None:
         assert [r["market_rate"] for r in rows] == [q["raw_quote"] for q in quotes]
         assert [r["native_index"] for r in rows] == list(reversed(range(7)))
         assert len(run["curve_views"]) == 8
-        draft_url = "/api/curve-lab/drafts/" + draft["id"]
-        identity = {"revision": 1, "fingerprint": draft["fingerprint"]}
-        csv_text = client.get(draft_url + "/quotes.csv", params=identity).raise_for_status().text
-        preview = (
-            client.post(
-                draft_url + "/quote-previews",
-                json={
-                    **identity,
-                    "operation": "CSV",
-                    "csv_text": csv_text.replace(
-                        "2027-01-16,DECIMAL,0.035,", "2027-01-16,PERCENT,3.51,"
-                    ),
-                },
-            )
-            .raise_for_status()
-            .json()
-        )
-        assert preview["changed_count"] == 1 and preview["unchanged_count"] == 7
-        client.put(
-            draft_url, headers={"If-Match": '"1"'}, json=preview["document"]
-        ).raise_for_status()
-        new = completed_build(client, draft["id"])
-        old_zero, new_zero = [
-            next(p["zero_rate"] for p in r["curve_views"] if p["node_date"] == "2027-01-16")
-            for r in (run, new)
-        ]
-        assert abs((new_zero - old_zero) * 1e4 - 0.974124) < 0.0001
+        check_quote_edit(client, draft, run)
         test_multi(client, gateway)
         test_xccy(client, gateway)
     with TestClient(create_app()) as reopened:

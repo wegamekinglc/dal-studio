@@ -145,6 +145,11 @@ def export_build(store: StoreProtocol, run_id: str, kind: ExportKind) -> bytes:
         )
     if kind != "bundle":
         return _csv(run, kind, fit)
+    return _bundle(run, run_id, evidence)
+
+
+def _bundle(run: dict, run_id: str, evidence: dict) -> bytes:
+    fit = evidence["fit"]
     files = {
         "input.json": canonical_json_bytes(run["request"]),
         "plan.json": canonical_json_bytes(run["resolved_plan"]),

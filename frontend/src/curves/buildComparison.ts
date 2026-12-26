@@ -31,7 +31,12 @@ function context(build: CurveLabBuildRun) {
   return JSON.stringify([
     rest,
     build.dependency_manifest,
-    instruments.map(({ raw_quote, normalized_quote, ...terms }) => terms),
+    instruments.map((item) => {
+      const terms = { ...item };
+      delete terms.raw_quote;
+      delete terms.normalized_quote;
+      return terms;
+    }),
   ]);
 }
 
@@ -47,23 +52,26 @@ function keyedNodes(run: CurveLabBuildRun) {
     if (points.has(key)) return null;
     points.set(key, p);
   }
-  return points;
+  return points.size ? points : null;
+}
+
+function comparable(build: CurveLabBuildRun, baseline: CurveLabBuildRun) {
+  const signature = context(build);
+  return (
+    build.state === "SUCCEEDED" &&
+    baseline.state === "SUCCEEDED" &&
+    build.draft_id === baseline.draft_id &&
+    signature !== null &&
+    signature === context(baseline)
+  );
 }
 
 // Require a complete one-to-one match. Never compute differences by array position.
 export function matchBaseline(build: CurveLabBuildRun, baseline: CurveLabBuildRun) {
-  const signature = context(build);
-  if (
-    build.state !== "SUCCEEDED" ||
-    baseline.state !== "SUCCEEDED" ||
-    build.draft_id !== baseline.draft_id ||
-    !signature ||
-    signature !== context(baseline)
-  )
-    return null;
+  if (!comparable(build, baseline)) return null;
   const a = keyedNodes(baseline),
     b = keyedNodes(build);
-  if (!a || !b || !a.size || a.size !== b.size) return null;
+  if (!a || !b || a.size !== b.size) return null;
   const byCurrentId = new Map<string, CurveLabCurveViewPoint>();
   for (const [key, point] of b) {
     const match = a.get(key);

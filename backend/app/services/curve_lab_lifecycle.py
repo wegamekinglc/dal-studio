@@ -335,15 +335,12 @@ def _replayed_build(
     return _build_public(store, run)
 
 
-def create_build_run(
-    store: StoreProtocol,
-    gateway: DalGateway,
+def _submission_id(
     draft_id: str,
-    *,
-    expected_revision: int | None = None,
-    expected_fingerprint: str | None = None,
-    submission_key: str | None = None,
-) -> dict:
+    submission_key: str | None,
+    expected_revision: int | None,
+    expected_fingerprint: str | None,
+) -> str:
     if (submission_key is None) != (expected_fingerprint is None) or (
         submission_key and expected_revision is None
     ):
@@ -356,12 +353,19 @@ def create_build_run(
         )
     # The primary key is the durable uniqueness constraint in both stores. Each
     # intentional new solve gets a fresh client key even on the same revision.
-    run_id = uuid4().hex
     if submission_key:
-        run_id = hashlib.sha256(f"curve-build-v1/{submission_key}".encode()).hexdigest()[:32]
-        prior = _replayed_build(store, run_id, draft_id, expected_revision, expected_fingerprint)
-        if prior is not None:
-            return prior
+        return hashlib.sha256(f"curve-build-v1/{submission_key}".encode()).hexdigest()[:32]
+    return uuid4().hex
+
+
+def _queued_build(
+    store: StoreProtocol,
+    gateway: DalGateway,
+    run_id: str,
+    draft_id: str,
+    expected_revision: int | None,
+    expected_fingerprint: str | None,
+) -> dict:
     draft = get_draft(store, draft_id)
     if expected_fingerprint and draft["fingerprint"] != expected_fingerprint:
         raise CurveLabLifecycleError(
@@ -373,6 +377,10 @@ def create_build_run(
         )
     if expected_revision is not None and draft["revision"] != expected_revision:
         raise _revision_conflict(draft_id, expected_revision, draft["revision"])
+    return _build_record_for_draft(gateway, run_id, draft_id, draft)
+
+
+def _build_record_for_draft(gateway: DalGateway, run_id: str, draft_id: str, draft: dict) -> dict:
     document = draft["document"]
     quote_coordinates = quote_axis(document)
     parameter_coordinates: list[dict] = []
@@ -403,8 +411,7 @@ def create_build_run(
         "engine": gateway.engine_identity(),
     }
     now = _now()
-    reservation = _reserve_job()
-    queued = {
+    return {
         "id": run_id,
         "draft_id": draft_id,
         "draft_revision": draft["revision"],
@@ -427,6 +434,26 @@ def create_build_run(
         "deadline_at": new_deadline(datetime.fromisoformat(now.replace("Z", "+00:00"))),
         "finished_at": None,
     }
+
+
+def create_build_run(
+    store: StoreProtocol,
+    gateway: DalGateway,
+    draft_id: str,
+    *,
+    expected_revision: int | None = None,
+    expected_fingerprint: str | None = None,
+    submission_key: str | None = None,
+) -> dict:
+    run_id = _submission_id(draft_id, submission_key, expected_revision, expected_fingerprint)
+    if submission_key:
+        prior = _replayed_build(store, run_id, draft_id, expected_revision, expected_fingerprint)
+        if prior is not None:
+            return prior
+    queued = _queued_build(
+        store, gateway, run_id, draft_id, expected_revision, expected_fingerprint
+    )
+    reservation = _reserve_job()
     try:
         try:
             store.add_curve_lab_build_run(queued, guard_snapshot=True)
@@ -439,7 +466,7 @@ def create_build_run(
                     reservation.cancel()
                     return prior
             raise _revision_conflict(
-                draft_id, draft["revision"], get_draft(store, draft_id)["revision"]
+                draft_id, queued["draft_revision"], get_draft(store, draft_id)["revision"]
             ) from exc
         future = reservation.submit(
             _execute_build_run,

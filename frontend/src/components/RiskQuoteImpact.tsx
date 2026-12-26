@@ -11,35 +11,63 @@ interface Props {
   matrix?: CurveLabMatrix;
 }
 
+type QuoteAxis = NonNullable<CurveLabRiskRun["quote_axis"]>;
+
+function matchesRun(run: CurveLabRiskRun, matrix: CurveLabMatrix) {
+  return (
+    matrix.matrix_id === "key-rate-dv01" &&
+    matrix.orientation === "TRADE_X_QUOTE" &&
+    matrix.row_axis_ref === "request.target.trades" &&
+    matrix.column_axis_ref === "quote_axis" &&
+    matrix.curve_version_id === run.curve_version_id &&
+    matrix.fixing_snapshot_hash === run.fixing_snapshot_hash
+  );
+}
+
+function validAxis(axis: QuoteAxis) {
+  return (
+    new Set(axis.map((q) => q.quote_id)).size === axis.length &&
+    axis.every(
+      (q, i) =>
+        Boolean(q.quote_id) &&
+        q.global_quote_index === i &&
+        (q.instrument_id === undefined || q.instrument_id === q.quote_id),
+    )
+  );
+}
+
+function alignedValues(
+  run: CurveLabRiskRun,
+  matrix: CurveLabMatrix,
+  tradeCount: number,
+  axis: QuoteAxis,
+) {
+  if (!matchesRun(run, matrix) || !validAxis(axis)) return null;
+  const { values, rows, columns } = matrix;
+  if (
+    rows !== tradeCount ||
+    columns !== axis.length ||
+    !values ||
+    values.length !== rows ||
+    values.some((row) => row.length !== columns)
+  )
+    return null;
+  return values;
+}
+
 export default function RiskQuoteImpact({ run, matrix }: Props) {
   const [index, setIndex] = useState(0);
   const trades = run.request?.target.trades;
   const axis = run.quote_axis;
   if (matrix?.availability !== "AVAILABLE" || !trades?.length || !axis?.length) return null;
-  const values = matrix.values;
-  if (
-    matrix.matrix_id !== "key-rate-dv01" ||
-    matrix.orientation !== "TRADE_X_QUOTE" ||
-    matrix.row_axis_ref !== "request.target.trades" ||
-    matrix.column_axis_ref !== "quote_axis" ||
-    matrix.curve_version_id !== run.curve_version_id ||
-    matrix.fixing_snapshot_hash !== run.fixing_snapshot_hash ||
-    matrix.rows !== trades.length ||
-    matrix.columns !== axis.length ||
-    !values ||
-    values.length !== matrix.rows ||
-    values.some((row) => row.length !== matrix.columns) ||
-    new Set(axis.map((q) => q.quote_id)).size !== axis.length ||
-    axis.some(
-      (q, i) =>
-        !q.quote_id ||
-        q.global_quote_index !== i ||
-        (q.instrument_id !== undefined && q.instrument_id !== q.quote_id),
-    )
-  ) {
+  const values = alignedValues(run, matrix, trades.length, axis);
+  if (!values) {
     return <p {...css("error")}>Cannot link this matrix to the saved trade and quote axes.</p>;
   }
-  const trade = trades[index];
+  const selected = index >= 0 && index < trades.length ? index : 0;
+  const [trade] = trades.slice(selected, selected + 1);
+  const [contributions] = values.slice(selected, selected + 1);
+  const byColumn = new Map(contributions.entries());
   const bumps = new Map(
     run.result?.quote_bumps?.filter((b) => b.kind === "KEY_RATE").map((b) => [b.quote_id, b]),
   );
@@ -49,8 +77,10 @@ export default function RiskQuoteImpact({ run, matrix }: Props) {
         <h3>Key-rate DV01 by quote</h3>
         <select
           aria-label="Risk trade"
-          value={index}
-          onChange={(event) => setIndex(Number(event.target.value))}
+          value={selected}
+          onChange={(event) => {
+            setIndex(Number(event.target.value));
+          }}
         >
           {trades.map((t, i) => (
             <option key={t.trade_id} value={i}>
@@ -92,7 +122,7 @@ export default function RiskQuoteImpact({ run, matrix }: Props) {
                   <td {...css("num")}>{q.raw_quote ?? "—"}</td>
                   <td {...css("num")}>{bump?.raw_bump ?? "—"}</td>
                   <td>{q.canonical_raw_unit ?? "—"}</td>
-                  <td {...css("num")}>{values[index][i]}</td>
+                  <td {...css("num")}>{byColumn.get(i)}</td>
                   <td>
                     {run.calibration_run_id && q.quote_id ? (
                       <a

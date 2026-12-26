@@ -669,6 +669,14 @@ class Store:
             self._curve_lab_build_runs[run_id] = stored
             return deepcopy(stored)
 
+    def _build_boundary(self, draft_id: str | None, cursor: str | None) -> tuple[str, str] | None:
+        if cursor is None:
+            return None
+        anchor = self._curve_lab_build_runs.get(cursor)
+        if not anchor or (draft_id and anchor["draft_id"] != draft_id):
+            raise NotFoundError("Invalid build cursor")
+        return anchor["created_at"], anchor["id"]
+
     def list_curve_lab_build_runs(
         self, draft_id: str | None, cursor: str | None, limit: int
     ) -> list[dict]:
@@ -676,12 +684,7 @@ class Store:
             return row["created_at"], row["id"]
 
         with self._lock:
-            boundary = None
-            if cursor is not None:
-                anchor = self._curve_lab_build_runs.get(cursor)
-                if not anchor or (draft_id and anchor["draft_id"] != draft_id):
-                    raise NotFoundError("Invalid build cursor")
-                boundary = key(anchor)
+            boundary = self._build_boundary(draft_id, cursor)
             selected = sorted(
                 (
                     row

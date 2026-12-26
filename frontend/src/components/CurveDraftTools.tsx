@@ -15,9 +15,9 @@ interface Props {
   dirty: boolean;
   checks: DraftChecks | null;
   target: number | null;
-  onReview: (active: boolean) => void;
-  onChoose: (index: number | null) => void;
-  onApply: (document: Record<string, unknown>) => void;
+  onReview: React.Dispatch<boolean>;
+  onChoose: React.Dispatch<number | null>;
+  onApply: React.Dispatch<Record<string, unknown>>;
   onReload: () => void;
   onCheck: () => void;
 }
@@ -60,6 +60,10 @@ function Checks({ result }: { result: DraftChecks }) {
       ))}
     </div>
   );
+}
+
+function inclusionLabel(value?: boolean) {
+  return value === undefined ? "—" : value ? "Yes" : "No";
 }
 
 function PreviewTable({
@@ -117,8 +121,7 @@ function PreviewTable({
                 <td {...css("num")}>{row.raw_quote ?? "—"}</td>
                 <td>{row.canonical_raw_unit ?? "—"}</td>
                 <td>
-                  {row.old_included === undefined ? "—" : row.old_included ? "Yes" : "No"} →{" "}
-                  {row.included === undefined ? "—" : row.included ? "Yes" : "No"}
+                  {inclusionLabel(row.old_included)} → {inclusionLabel(row.included)}
                 </td>
                 <td {...css(row.status === "ERROR" && "warn")} title={row.error}>
                   {row.message ?? row.status}
@@ -154,12 +157,69 @@ function PreviewTable({
 
 async function csvEdit(file: File): Promise<QuoteEdit> {
   if (file.size > 2 * 1024 * 1024) throw new Error("CSV exceeds 2 MiB.");
-  const bytes = await file.arrayBuffer();
+  return decodeCSV(await file.arrayBuffer());
+}
+
+function decodeCSV(bytes: ArrayBuffer): QuoteEdit {
   try {
     return { operation: "CSV", csv_text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
   } catch {
     throw new Error("Save the file as UTF-8 CSV.");
   }
+}
+
+async function quotePreview(snapshot: CurveLabDraft, edit: QuoteEdit | File) {
+  const next = await api.previewCurveLabQuotes(
+    snapshot,
+    edit instanceof File ? await csvEdit(edit) : edit,
+  );
+  if (
+    next.draft_id !== snapshot.id ||
+    next.revision !== snapshot.revision ||
+    next.fingerprint !== snapshot.fingerprint
+  ) {
+    throw new Error("Preview does not match this draft revision.");
+  }
+  return next;
+}
+
+function useQuotePreview({ draft, dirty, onReview }: Pick<Props, "draft" | "dirty" | "onReview">) {
+  const [preview, setPreview] = useState<QuotePreview | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    onReview(pending || preview !== null);
+    return () => {
+      onReview(false);
+    };
+  }, [onReview, pending, preview]);
+  const ready = dirty ? null : draft;
+  async function run(action: "download" | QuoteEdit | File) {
+    if (!ready || pending) return;
+    setPending(true);
+    setError(null);
+    try {
+      if (action === "download") {
+        downloadBlob(
+          await api.downloadCurveLabQuotes(ready),
+          `quotes-${ready.id}-r${ready.revision}.csv`,
+        );
+      } else {
+        setPreview(null);
+        setPreview(await quotePreview(ready, action));
+      }
+    } catch (reason) {
+      setError(curveLabErrorMessage(reason));
+    } finally {
+      setPending(false);
+    }
+  }
+  function show(edit: QuoteEdit | File) {
+    void run(edit);
+  }
+  const reviewing = pending || preview !== null;
+  const disabled = !ready || pending;
+  return { preview, setPreview, ready, pending, error, run, show, reviewing, disabled };
 }
 
 export default function CurveDraftTools({
@@ -174,79 +234,28 @@ export default function CurveDraftTools({
   onReload,
 }: Props) {
   const file = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<QuotePreview | null>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    onReview(pending || preview !== null);
-    return () => onReview(false);
-  }, [onReview, pending, preview]);
-  const ready = draft && !dirty;
-  const items: Record<string, unknown>[] =
-    ready && Array.isArray(draft.document.instruments) ? draft.document.instruments : [];
-  const targetId = target === null ? null : items[target]?.instrument_id;
-  async function run(task: (snapshot: CurveLabDraft) => Promise<void>) {
-    if (!draft || !ready || pending) return;
-    setPending(true);
-    setError(null);
-    try {
-      await task(draft);
-    } catch (reason) {
-      setError(curveLabErrorMessage(reason));
-    } finally {
-      setPending(false);
-    }
-  }
-  function show(edit: QuoteEdit | File) {
-    setPreview(null);
-    void run(async (snapshot) => {
-      const next = await api.previewCurveLabQuotes(
-        snapshot,
-        edit instanceof File ? await csvEdit(edit) : edit,
-      );
-      if (
-        next.draft_id !== snapshot.id ||
-        next.revision !== snapshot.revision ||
-        next.fingerprint !== snapshot.fingerprint
-      ) {
-        throw new Error("Preview does not match this draft revision.");
-      }
-      setPreview(next);
+  const { preview, setPreview, ready, pending, error, run, show, reviewing, disabled } =
+    useQuotePreview({
+      draft,
+      dirty,
+      onReview,
     });
-  }
   return (
     <section aria-label="Draft tools" {...css("draft-tools")}>
       <div {...css("draft-summary")}>
-        <button
-          type="button"
-          {...css("ghost")}
-          onClick={onCheck}
-          disabled={pending || preview !== null}
-        >
+        <button type="button" {...css("ghost")} onClick={onCheck} disabled={reviewing}>
           Check inputs
         </button>
         {draft && (
-          <button
-            type="button"
-            {...css("ghost")}
-            onClick={onReload}
-            disabled={pending || preview !== null}
-          >
+          <button type="button" {...css("ghost")} onClick={onReload} disabled={reviewing}>
             Reload saved
           </button>
         )}
         <button
           type="button"
           {...css("ghost")}
-          disabled={!ready || pending}
-          onClick={() =>
-            void run(async (saved) => {
-              downloadBlob(
-                await api.downloadCurveLabQuotes(saved),
-                `quotes-${saved.id}-r${saved.revision}.csv`,
-              );
-            })
-          }
+          disabled={disabled}
+          onClick={() => void run("download")}
         >
           Download CSV
         </button>
@@ -266,41 +275,14 @@ export default function CurveDraftTools({
           type="button"
           {...css("ghost")}
           onClick={() => file.current?.click()}
-          disabled={!ready || pending}
+          disabled={disabled}
         >
           Preview CSV
         </button>
         {ready ? (
           <>
-            <select
-              aria-label="Bump target"
-              disabled={pending}
-              value={target ?? ""}
-              onChange={(e) => onChoose(e.target.value === "" ? null : Number(e.target.value))}
-            >
-              <option value="">Choose a quote</option>
-              {items.map((item, i) => (
-                <option key={String(item.instrument_id)} value={i}>
-                  #{i + 1} · {String(item.instrument_type)} · {String(item.maturity_date)}
-                  {item.included === false ? " · excluded" : ""}
-                </option>
-              ))}
-            </select>
-            {(["DOWN", "UP"] as const).map((direction) => (
-              <button
-                type="button"
-                key={direction}
-                {...css("ghost")}
-                disabled={pending || typeof targetId !== "string"}
-                onClick={() => {
-                  if (typeof targetId === "string")
-                    show({ operation: "BUMP", direction, instrument_id: targetId });
-                }}
-              >
-                {direction === "UP" ? "+1 bp" : "−1 bp"}
-              </button>
-            ))}
-            <span {...css("muted")}>r{draft.revision} · UTF-8 · 500 rows · 2 MiB</span>
+            <BumpTools draft={ready} {...{ target, onChoose, pending, show }} />
+            <span {...css("muted")}>r{ready.revision} · UTF-8 · 500 rows · 2 MiB</span>
           </>
         ) : (
           <span {...css("muted")}>Save the draft to preview CSV or ±1 bp edits.</span>
@@ -309,10 +291,68 @@ export default function CurveDraftTools({
       {pending && <p role="status">Reading saved quotes…</p>}
       {error && <div {...css("error")}>{error}</div>}
       {preview ? (
-        <PreviewTable preview={preview} onCancel={() => setPreview(null)} onApply={onApply} />
+        <PreviewTable
+          preview={preview}
+          onCancel={() => {
+            setPreview(null);
+          }}
+          onApply={onApply}
+        />
       ) : (
         checks && <Checks result={checks} />
       )}
     </section>
+  );
+}
+
+function BumpTools({
+  draft,
+  target,
+  onChoose,
+  pending,
+  show,
+}: Pick<Props, "target" | "onChoose"> & {
+  draft: CurveLabDraft;
+  pending: boolean;
+  show: React.Dispatch<QuoteEdit>;
+}) {
+  const items: Record<string, unknown>[] = Array.isArray(draft.document.instruments)
+    ? draft.document.instruments
+    : [];
+  const targetId = items.find((_, i) => i === target)?.instrument_id;
+
+  return (
+    <>
+      <select
+        aria-label="Bump target"
+        disabled={pending}
+        value={target ?? ""}
+        onChange={(e) => {
+          onChoose(e.target.value === "" ? null : Number(e.target.value));
+        }}
+      >
+        <option value="">Choose a quote</option>
+        {items.map((item, i) => (
+          <option key={String(item.instrument_id)} value={i}>
+            #{i + 1} · {String(item.instrument_type)} · {String(item.maturity_date)}
+            {item.included === false ? " · excluded" : ""}
+          </option>
+        ))}
+      </select>
+      {(["DOWN", "UP"] as const).map((direction) => (
+        <button
+          type="button"
+          key={direction}
+          {...css("ghost")}
+          disabled={pending || typeof targetId !== "string"}
+          onClick={() => {
+            if (typeof targetId === "string")
+              show({ operation: "BUMP", direction, instrument_id: targetId });
+          }}
+        >
+          {direction === "UP" ? "+1 bp" : "−1 bp"}
+        </button>
+      ))}
+    </>
   );
 }

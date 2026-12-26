@@ -86,48 +86,54 @@ interface Props {
   loadingMatrices?: boolean;
 }
 
-export function RiskResults({ risk, matrices, selectedVersionId, loadingMatrices }: Props) {
-  const aggregatePv = aggregateSucceededPv(risk);
+function missingMatrices(risk: CurveLabRiskRun, matrices: CurveLabMatrix[]) {
   const expected = new Set(
     risk.result?.sensitivity_matrices
       ?.filter((m) => m.availability === "AVAILABLE")
       .map((m) => m.matrix_id),
   );
   if (risk.result?.key_rate_sum?.length) expected.add("key-rate-dv01");
-  const missing = [...expected].filter(
+  return [...expected].filter(
     (id) => !matrices.some((m) => m.matrix_id === id && m.availability === "AVAILABLE"),
   );
+}
+
+function RiskLinks({ risk, selectedVersionId }: Pick<Props, "risk" | "selectedVersionId">) {
+  return (
+    <div {...css("evidence-actions", "mono")}>
+      <span>
+        Risk {risk.id.slice(0, 10)} · Version {risk.curve_version_id.slice(0, 10)}
+      </span>
+      {selectedVersionId !== undefined && (
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href={`/curves?tab=risk&version=${risk.curve_version_id}&riskRun=${risk.id}`}
+        >
+          Open saved risk ↗
+        </a>
+      )}
+      {risk.calibration_run_id && (
+        <a href={`/curves/build-runs/${risk.calibration_run_id}`} target="_blank" rel="noreferrer">
+          Open source build ↗
+        </a>
+      )}
+      {selectedVersionId !== undefined && selectedVersionId !== risk.curve_version_id && (
+        <strong>Saved results belong to a different version.</strong>
+      )}
+    </div>
+  );
+}
+
+export function RiskResults({ risk, matrices, selectedVersionId, loadingMatrices }: Props) {
+  const aggregatePv = aggregateSucceededPv(risk);
+  const missing = missingMatrices(risk, matrices);
   return (
     <>
       {risk.error && <p {...css("error")}>{risk.error.message}</p>}
-      {risk?.result?.pricing && (
+      {risk.result?.pricing && (
         <section {...css("panel", "curve-lab-risk-results")}>
-          <div {...css("evidence-actions", "mono")}>
-            <span>
-              Risk {risk.id.slice(0, 10)} · Version {risk.curve_version_id.slice(0, 10)}
-            </span>
-            {selectedVersionId !== undefined && (
-              <a
-                target="_blank"
-                rel="noreferrer"
-                href={`/curves?tab=risk&version=${risk.curve_version_id}&riskRun=${risk.id}`}
-              >
-                Open saved risk ↗
-              </a>
-            )}
-            {risk.calibration_run_id && (
-              <a
-                href={`/curves/build-runs/${risk.calibration_run_id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open source build ↗
-              </a>
-            )}
-            {selectedVersionId !== undefined && selectedVersionId !== risk.curve_version_id && (
-              <strong>Saved results belong to a different version.</strong>
-            )}
-          </div>
+          <RiskLinks risk={risk} selectedVersionId={selectedVersionId} />
           <div {...css("curve-lab-section-heading")}>
             <h3>Trade results</h3>
             <span {...css("tag")}>Aggregate PV {aggregatePv.toLocaleString()}</span>
@@ -169,7 +175,7 @@ export function RiskResults({ risk, matrices, selectedVersionId, loadingMatrices
           Could not load saved matrices · {missing.join(", ")}. Reopen the saved risk run to retry.
         </p>
       )}
-      {risk?.state === "SUCCEEDED" && (
+      {risk.state === "SUCCEEDED" && (
         <RiskQuoteImpact
           key={risk.id}
           run={risk}
@@ -187,30 +193,38 @@ export function RiskResults({ risk, matrices, selectedVersionId, loadingMatrices
   );
 }
 
+async function savedRisk(id: string, version: string | null) {
+  if (!/^[0-9a-f]{32}$/.test(id)) throw new Error("Invalid risk run ID.");
+  const risk = await api.getCurveLabRiskRun(id);
+  if (risk.id !== id || (version !== null && risk.curve_version_id !== version))
+    throw new Error("Risk run and curve version do not match.");
+  return risk;
+}
+
 export function SavedRisk({ id, version }: { id: string; version: string | null }) {
   const [data, setData] = useState<Props | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    async function read() {
-      try {
-        if (!/^[0-9a-f]{32}$/.test(id)) throw new Error("Invalid risk run ID.");
-        const risk = await api.getCurveLabRiskRun(id);
-        if (!active) return;
-        if (risk.id !== id || (version !== null && risk.curve_version_id !== version))
-          throw new Error("Risk run and curve version do not match.");
-        if (risk.state === "QUEUED" || risk.state === "RUNNING") {
-          timer = setTimeout(() => void read(), 500);
-          return;
-        }
-        const matrices = await loadRiskMatrices(risk);
-        if (active) setData({ risk, matrices });
-      } catch (reason: unknown) {
-        if (active) setError(curveLabErrorMessage(reason));
-      }
+    setData(null);
+    setError(null);
+    function read() {
+      void savedRisk(id, version)
+        .then(async (risk) => {
+          if (!active) return;
+          if (risk.state === "QUEUED" || risk.state === "RUNNING") {
+            timer = setTimeout(read, 500);
+            return;
+          }
+          const matrices = await loadRiskMatrices(risk);
+          if (active) setData({ risk, matrices });
+        })
+        .catch((reason: unknown) => {
+          if (active) setError(curveLabErrorMessage(reason));
+        });
     }
-    void read();
+    read();
     return () => {
       active = false;
       clearTimeout(timer);

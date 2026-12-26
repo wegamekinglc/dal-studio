@@ -1,9 +1,6 @@
 """Alignment and persistence guards for single-curve repricing."""
 
-import os
-import subprocess
-import sys
-from pathlib import Path
+import multiprocessing
 from types import SimpleNamespace
 
 import pytest
@@ -92,22 +89,23 @@ def test_fit_api_separate_from_archive_status_and_missing_runs(client):
 
 
 @pytest.mark.native
-def test_native_fit_and_template_debug(tmp_path):
-    result = subprocess.run(
-        [sys.executable, "-m", "tests.curve_lab_native_fit"],
-        cwd=Path(__file__).parents[1],
-        env={
-            **os.environ,
-            "DAL_STUDIO_STORE": "sql",
-            "DAL_STUDIO_DB_URL": f"sqlite:///{tmp_path / 'fit.sqlite'}",
-            "WEBUI_SEED_DEMO": "0",
-        },
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
+def test_native_fit_and_template_debug(tmp_path, monkeypatch):
+    from tests.curve_lab_native_fit import main
+
+    # Spawn a clean interpreter so the pytest DAL substitute cannot leak into the solve.
+    monkeypatch.setenv("DAL_STUDIO_STORE", "sql")
+    monkeypatch.setenv("DAL_STUDIO_DB_URL", f"sqlite:///{tmp_path / 'fit.sqlite'}")
+    monkeypatch.setenv("WEBUI_SEED_DEMO", "0")
+    worker = multiprocessing.get_context("spawn").Process(target=main)
+    worker.start()
+    try:
+        worker.join(timeout=60)
+        assert worker.exitcode == 0
+    finally:
+        if worker.is_alive():
+            worker.kill()
+            worker.join()
+        worker.close()
 
 
 def test_history_is_scoped_and_pageable_without_loading_archives(client, store):

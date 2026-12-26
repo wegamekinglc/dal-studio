@@ -1,13 +1,7 @@
 import type { CurveLabAxisEntry, CurveLabBuildRun } from "../api/client";
 import { css } from "../format";
 
-export default function SavedQuote({
-  build,
-  quote,
-}: {
-  build: CurveLabBuildRun;
-  quote: CurveLabAxisEntry;
-}) {
+function savedInput(build: CurveLabBuildRun, quote: CurveLabAxisEntry) {
   const items: Record<string, unknown>[] = Array.isArray(build.request.instruments)
     ? build.request.instruments.filter((r) => r.instrument_id === quote.instrument_id)
     : [];
@@ -18,6 +12,20 @@ export default function SavedQuote({
     item.raw_quote !== quote.raw_quote ||
     item.normalized_quote !== quote.normalized_quote
   ) {
+    return null;
+  }
+  return item;
+}
+
+export default function SavedQuote({
+  build,
+  quote,
+}: {
+  build: CurveLabBuildRun;
+  quote: CurveLabAxisEntry;
+}) {
+  const item = savedInput(build, quote);
+  if (!item) {
     return <p {...css("warn")}>Cannot match this quote to a unique saved input.</p>;
   }
   const nodes = build.curve_views?.filter(

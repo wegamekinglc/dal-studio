@@ -22,25 +22,32 @@ function useSavedRun(id: string | null) {
     setRun(null);
     setError(null);
     let timer: ReturnType<typeof setTimeout> | undefined;
-    async function refresh(runId: string) {
-      try {
-        const data = await fetchRun(runId);
-        if (!active) return;
-        setRun(data);
-        if (!["SUCCEEDED", "FAILED", "TIMED_OUT"].includes(data.state)) {
-          timer = setTimeout(() => void refresh(runId), 500);
-        }
-      } catch (reason: unknown) {
-        if (active) setError(curveLabErrorMessage(reason));
-      }
+    function refresh(runId: string) {
+      void fetchRun(runId)
+        .then((data) => {
+          if (!active) return;
+          setRun(data);
+          if (!["SUCCEEDED", "FAILED", "TIMED_OUT"].includes(data.state)) {
+            timer = setTimeout(() => {
+              refresh(runId);
+            }, 500);
+          }
+        })
+        .catch((reason: unknown) => {
+          if (active) setError(curveLabErrorMessage(reason));
+        });
     }
-    if (id !== null) void refresh(id);
+    if (id !== null) refresh(id);
     return () => {
       active = false;
       clearTimeout(timer);
     };
   }, [id]);
   return { run: run?.id === id ? run : null, error };
+}
+
+function initialView(view: string | null) {
+  return view === "zero" || view === "forward" ? view : "discount";
 }
 
 export default function BuildRun() {
@@ -73,7 +80,7 @@ export default function BuildRun() {
             key={[run.id, params.get("component"), params.get("quote"), view].join("|")}
             initialComponent={params.get("component")}
             quoteId={params.get("quote")}
-            initialView={view === "zero" || view === "forward" ? view : "discount"}
+            initialView={initialView(view)}
             build={run}
             baseline={baseline.run}
           />

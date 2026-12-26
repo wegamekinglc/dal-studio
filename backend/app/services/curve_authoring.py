@@ -61,6 +61,27 @@ def check_draft(store: StoreProtocol, request: CurveDraftDocumentInputV2) -> Dra
         included[key].append(index)
         nodes[key, row["maturity_date"]].append(index)
 
+    issues.extend(_maturity_warnings(nodes))
+    issues.extend(_dependency_issues(store, document))
+    dates = Counter(key for key, _ in nodes)
+    return DraftChecks(
+        can_build=not any(issue.severity == "ERROR" for issue in issues),
+        components=tuple(
+            ComponentCheck(
+                component_key=key,
+                included=len(included[key]),
+                excluded=excluded[key],
+                distinct_maturities=dates[key],
+            )
+            for key in dict.fromkeys([*components, *excluded])
+        ),
+        dependencies=len(document["dependency_version_ids"]),
+        issues=tuple(issues),
+    )
+
+
+def _maturity_warnings(nodes: dict[tuple[str, str], list[int]]) -> list[DraftIssue]:
+    issues = []
     # DAL may accept repeated maturities in some modes. Flag the ambiguity
     # without silently removing a quote or disallowing those calibrations.
     for (key, maturity), indexes in nodes.items():
@@ -74,6 +95,11 @@ def check_draft(store: StoreProtocol, request: CurveDraftDocumentInputV2) -> Dra
                     instrument_indexes=tuple(indexes),
                 )
             )
+    return issues
+
+
+def _dependency_issues(store: StoreProtocol, document: dict) -> list[DraftIssue]:
+    issues: list[DraftIssue] = []
     try:
         resolved_declaration_order(document)
     except ValueError as exc:
@@ -97,21 +123,7 @@ def check_draft(store: StoreProtocol, request: CurveDraftDocumentInputV2) -> Dra
                     message=f"{error['message']} ({error['value']})",
                 )
             )
-    dates = Counter(key for key, _ in nodes)
-    return DraftChecks(
-        can_build=not any(issue.severity == "ERROR" for issue in issues),
-        components=tuple(
-            ComponentCheck(
-                component_key=key,
-                included=len(included[key]),
-                excluded=excluded[key],
-                distinct_maturities=dates[key],
-            )
-            for key in dict.fromkeys([*components, *excluded])
-        ),
-        dependencies=len(dependencies),
-        issues=tuple(issues),
-    )
+    return issues
 
 
 def _snapshot(store: StoreProtocol, draft_id: str, identity: DraftIdentity) -> dict:
@@ -154,6 +166,14 @@ def _csv_error(message: str) -> CurveLabLifecycleError:
     return CurveLabLifecycleError(422, "INVALID_QUOTE_CSV", message, "csv_text")
 
 
+def _csv_fields(cells: list[str], line: int, count: int) -> dict[str, str]:
+    if count >= CSV_MAX_ROWS:
+        raise _csv_error(f"CSV must contain at most {CSV_MAX_ROWS} data rows.")
+    if len(cells) != len(_COLUMNS):
+        raise _csv_error(f"Line {line} must contain {len(_COLUMNS)} columns.")
+    return dict(zip(_COLUMNS, cells, strict=True))
+
+
 def _csv_rows(text: str) -> list[tuple[int, dict[str, str]]]:
     if len(text.encode("utf-8")) > CSV_MAX_BYTES:
         raise _csv_error("CSV exceeds 2 MiB.")
@@ -165,11 +185,7 @@ def _csv_rows(text: str) -> list[tuple[int, dict[str, str]]]:
         for cells in reader:
             if not cells:
                 continue
-            if len(rows) >= CSV_MAX_ROWS:
-                raise _csv_error(f"CSV must contain at most {CSV_MAX_ROWS} data rows.")
-            if len(cells) != len(_COLUMNS):
-                raise _csv_error(f"Line {reader.line_num} must contain {len(_COLUMNS)} columns.")
-            rows.append((reader.line_num, dict(zip(_COLUMNS, cells, strict=True))))
+            rows.append((reader.line_num, _csv_fields(cells, reader.line_num, len(rows))))
     except csv.Error as exc:
         raise _csv_error(f"Malformed CSV at line {reader.line_num}.") from exc
     if not rows:
@@ -196,10 +212,8 @@ def _bump_row(draft: dict, instruments: dict[str, dict], request: BumpPreviewReq
     }
 
 
-def _change(
-    draft: dict, line: int, row: dict[str, str], item: dict | None, duplicate: bool
-) -> QuoteChange:
-    fields = {
+def _change_fields(line: int, row: dict[str, str], item: dict | None) -> dict:
+    return {
         "line": line,
         **{
             key: row[key]
@@ -217,25 +231,38 @@ def _change(
         "canonical_raw_unit": item["canonical_raw_unit"] if item else None,
     }
 
+
+def _change(
+    draft: dict, line: int, row: dict[str, str], item: dict | None, duplicate: bool
+) -> QuoteChange:
+    fields = _change_fields(line, row, item)
+
     def reject(code: str, message: str) -> QuoteChange:
         return QuoteChange(**fields, status="ERROR", error=code, message=message)
 
-    if row["draft_id"] != draft["id"] or row["revision"] != str(draft["revision"]):
+    if (row["draft_id"], row["revision"]) != (draft["id"], str(draft["revision"])):
         return reject("STALE_TEMPLATE", "Draft ID or revision differs. Download the current CSV.")
     if item is None:
         return reject("UNKNOWN_INSTRUMENT", "Unknown instrument ID. Keep IDs as text.")
     if duplicate:
         return reject("DUPLICATE_INSTRUMENT", "Instrument occurs more than once in this CSV.")
-    if any(row[key] != item[key] for key in ("instrument_type", "maturity_date")):
+    if (row["instrument_type"], row["maturity_date"]) != (
+        item["instrument_type"],
+        item["maturity_date"],
+    ):
         return reject("TERMS_MISMATCH", "Instrument type and maturity must match the saved draft.")
     if fields["included"] is None:
         return reject("INVALID_INCLUSION", "Included must be true or false.")
+    return _canonical_change(fields, row, item)
+
+
+def _canonical_change(fields: dict, row: dict[str, str], item: dict) -> QuoteChange:
     try:
         quote = canonicalize_quote(
             item["instrument_type"], row["input_lexeme"], row["input_convention"]
         )
     except QuoteCanonicalizationError as exc:
-        return reject(exc.code, exc.message)
+        return QuoteChange(**fields, status="ERROR", error=exc.code, message=exc.message)
     changed = item["raw_quote"] != quote.raw_quote or item["included"] != fields["included"]
     return QuoteChange(
         **fields, status="CHANGED" if changed else "UNCHANGED", raw_quote=quote.raw_quote
@@ -258,13 +285,21 @@ def preview_quotes(
         _change(draft, line, row, by_id.get(row["instrument_id"]), counts[row["instrument_id"]] > 1)
         for line, row in inputs
     )
+    return _preview_document(store, draft, rows)
+
+
+def _preview_document(
+    store: StoreProtocol, draft: dict, rows: tuple[QuoteChange, ...]
+) -> QuotePreview:
+    doc = draft["document"]
+    ids = {item["instrument_id"] for item in doc["instruments"]}
     changes = {r.instrument_id: r for r in rows if r.status == "CHANGED"}
     invalid = [r for r in rows if r.status == "ERROR"]
-    unchanged = by_id.keys() - changes.keys() - {r.instrument_id for r in invalid}
+    unchanged = ids - changes.keys() - {r.instrument_id for r in invalid}
     summary = {
-        "draft_id": draft_id,
-        "revision": request.revision,
-        "fingerprint": request.fingerprint,
+        "draft_id": draft["id"],
+        "revision": draft["revision"],
+        "fingerprint": draft["fingerprint"],
         "rows": rows,
         "changed_count": len(changes),
         "unchanged_count": len(unchanged),
@@ -272,6 +307,12 @@ def preview_quotes(
     }
     if invalid:
         return QuotePreview(**summary)
+    return _validate_candidate(store, doc, changes, summary)
+
+
+def _validate_candidate(
+    store: StoreProtocol, doc: dict, changes: dict[str, QuoteChange], summary: dict
+) -> QuotePreview:
     authored = editable_document(doc)
     candidate = {
         **authored,

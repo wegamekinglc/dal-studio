@@ -1,14 +1,25 @@
-import type { ExposurePoint, XvaRequest, XvaResult } from "../api/client";
+import type { Adjustments, ExposurePoint, XvaRequest, XvaResult } from "../api/client";
 import { downloadBlob } from "../download";
 import { css } from "../format";
 
 const measures = [
-  ["cva", "CVA"],
-  ["dva", "DVA"],
-  ["funding_cost", "Funding cost"],
-  ["total", "Net adjustment"],
+  ["CVA", (p: Adjustments) => p.cva],
+  ["DVA", (p: Adjustments) => p.dva],
+  ["Funding cost", (p: Adjustments) => p.funding_cost],
+  ["Net adjustment", (p: Adjustments) => p.total],
 ] as const;
-const colors = { positive: "#69c6ae", negative: "#ff8b7f", pfe95: "#edbc41" };
+const exposures = [
+  ["Gross EE+", (p: ExposurePoint) => p.gross_positive],
+  ["Net EE+", (p: ExposurePoint) => p.net_positive],
+  ["EE+", (p: ExposurePoint) => p.positive],
+  ["EE−", (p: ExposurePoint) => p.negative],
+  ["PFE 95%", (p: ExposurePoint) => p.pfe95],
+] as const;
+const series = [
+  ["positive", "#69c6ae", (p: ExposurePoint) => p.positive],
+  ["negative", "#ff8b7f", (p: ExposurePoint) => p.negative],
+  ["pfe95", "#edbc41", (p: ExposurePoint) => p.pfe95],
+] as const;
 const money = new Intl.NumberFormat("en-US", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
@@ -61,25 +72,25 @@ function ProfileChart({ points }: { points: ExposurePoint[] }) {
               {p.horizon}
             </text>
           ))}
-        {(["positive", "negative", "pfe95"] as const).map((key) => (
+        {series.map(([key, color, value]) => (
           <g key={key}>
             <polyline
-              stroke={colors[key]}
+              stroke={color}
               fill="none"
               strokeWidth={2}
               strokeDasharray={key === "pfe95" ? "5 4" : undefined}
-              points={points.map((p) => [x(p), y(p[key])].join(",")).join(" ")}
+              points={points.map((p) => [x(p), y(value(p))].join(",")).join(" ")}
             />
             {points.map((p) => (
               <circle
                 key={p.horizon}
-                fill={colors[key]}
+                fill={color}
                 r={points.length > 70 ? 1.5 : 3.5}
                 cx={x(p)}
-                cy={y(p[key])}
+                cy={y(value(p))}
               >
                 <title>
-                  {p.horizon} · {key} · {amount(p[key])}
+                  {p.horizon} · {key} · {amount(value(p))}
                 </title>
               </circle>
             ))}
@@ -120,11 +131,11 @@ export default function ExposureProfile({
         </button>
       </div>
       <div {...css("xva-totals")}>
-        {measures.map(([key, label]) => (
-          <div key={key}>
+        {measures.map(([label, value]) => (
+          <div key={label}>
             <span>{label}</span>
-            <strong {...css("mono")} title={String(totals[key])}>
-              {amount(totals[key])}
+            <strong {...css("mono")} title={String(value(totals))}>
+              {amount(value(totals))}
             </strong>
           </div>
         ))}
@@ -136,7 +147,7 @@ export default function ExposureProfile({
           <thead>
             <tr>
               <th>Horizon</th>
-              {["Gross EE+", "Net EE+", "EE+", "EE−", "PFE 95%"].map((label) => (
+              {exposures.map(([label]) => (
                 <th key={label} {...css("num")}>
                   {label}
                 </th>
@@ -147,13 +158,11 @@ export default function ExposureProfile({
             {profile.map((p) => (
               <tr key={p.horizon}>
                 <td {...css("mono")}>{p.horizon}</td>
-                {(["gross_positive", "net_positive", "positive", "negative", "pfe95"] as const).map(
-                  (k) => (
-                    <td key={k} {...css("num")} title={String(p[k])}>
-                      {amount(p[k])}
-                    </td>
-                  ),
-                )}
+                {exposures.map(([k, value]) => (
+                  <td key={k} {...css("num")} title={String(value(p))}>
+                    {amount(value(p))}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -165,7 +174,7 @@ export default function ExposureProfile({
           <thead>
             <tr>
               <th>End date</th>
-              {["DF", "Cpty PD", "Own PD", ...measures.map((m) => m[1])].map((label) => (
+              {["DF", "Cpty PD", "Own PD", ...measures.map(([label]) => label)].map((label) => (
                 <th key={label} {...css("num")}>
                   {label}
                 </th>
@@ -179,9 +188,9 @@ export default function ExposureProfile({
                 <td {...css("num")}>{p.discount_factor.toFixed(6)}</td>
                 <td {...css("num")}>{(p.counterparty_pd * 100).toFixed(4)}%</td>
                 <td {...css("num")}>{(p.own_pd * 100).toFixed(4)}%</td>
-                {measures.map(([key]) => (
-                  <td key={key} {...css("num")} title={String(p[key])}>
-                    {amount(p[key])}
+                {measures.map(([key, value]) => (
+                  <td key={key} {...css("num")} title={String(value(p))}>
+                    {amount(value(p))}
                   </td>
                 ))}
               </tr>
