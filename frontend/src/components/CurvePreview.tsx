@@ -165,8 +165,8 @@ export default function CurvePreview({
           <h4>State</h4>
           <div {...css("metric", stateClass)}>{stateLabel}</div>
         </div>
-        <div {...css("curve-builder-stat")}>
-          <h4>Fit</h4>
+        <div {...css("curve-builder-stat", "archive-status")}>
+          <h4>Archive</h4>
           <div {...css("metric", fitState === "NATIVE_ARCHIVE_VALIDATED" && "pos")}>
             {fitState ?? "—"}
           </div>

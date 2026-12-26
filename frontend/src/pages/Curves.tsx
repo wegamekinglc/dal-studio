@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ApiClientError,
   api,
   type CalibrationKind,
   type CurveLabCanonicalQuote,
+  type CurveLabDraft,
 } from "../api/client";
 import CurveLabQuoteAuthoring from "../components/CurveLabQuoteAuthoring";
 import CurveLabWorkspace, {
@@ -12,6 +13,8 @@ import CurveLabWorkspace, {
   type CurveLabWorkspaceHandle,
 } from "../components/CurveLabWorkspace";
 import PageHeader from "../components/PageHeader";
+import { SavedRisk } from "../components/RiskResults";
+import { curveLabErrorMessage } from "../curves/curveLabUtils";
 import { calibrationExamples } from "../curves/examples";
 import { type LocatedField, locateCalibrationField } from "../curves/visualization";
 import { css } from "../format";
@@ -73,6 +76,54 @@ function parseCalibrationRequest(source: string): ParsedCalibrationRequest {
 }
 
 export default function Curves() {
+  const [params] = useSearchParams();
+  const risk = params.get("riskRun");
+  const draft = params.get("draft");
+  if (risk !== null)
+    return <SavedRisk key={params.toString()} id={risk} version={params.get("version")} />;
+  if (draft !== null) return <SavedDraft key={draft} id={draft} />;
+  return <CurveWorkspace />;
+}
+
+function SavedDraft({ id }: { id: string }) {
+  const [draft, setDraft] = useState<CurveLabDraft | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (!/^[0-9a-f]{32}$/.test(id)) {
+      setError("Invalid draft ID.");
+      return;
+    }
+    void api
+      .getCurveLabDraft(id)
+      .then((result) => {
+        if (result.id !== id) throw new Error("Draft ID does not match.");
+        if (active) setDraft(result);
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(curveLabErrorMessage(reason));
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  if (error)
+    return (
+      <>
+        <Link to="/curves" {...css("back-link")}>
+          ← Curve Lab
+        </Link>
+        <p {...css("error")}>{error}</p>
+      </>
+    );
+  return draft ? (
+    <CurveWorkspace initialDraft={draft} />
+  ) : (
+    <p role="status">Loading saved draft…</p>
+  );
+}
+
+function CurveWorkspace({ initialDraft }: { initialDraft?: CurveLabDraft }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<CalibrationKind>("single");
   const [source, setSource] = useState(() => formattedExample("single"));
@@ -95,7 +146,11 @@ export default function Curves() {
         subtitle="Construct deterministic curve sets from instruments, dependencies and conventions."
       />
 
-      <CurveLabWorkspace ref={workspaceRef} onCanonicalTargetChange={setCanonicalTarget} />
+      <CurveLabWorkspace
+        initialDraft={initialDraft}
+        ref={workspaceRef}
+        onCanonicalTargetChange={setCanonicalTarget}
+      />
 
       <details {...css("curve-builder-legacy")}>
         <summary>Quote authoring tools</summary>

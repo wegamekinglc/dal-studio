@@ -185,8 +185,11 @@ class StoreProtocol(Protocol):
     def update_curve_lab_draft(
         self, draft_id: str, expected_revision: int, record: dict
     ) -> dict: ...
-    def add_curve_lab_build_run(self, record: dict) -> dict: ...
+    def add_curve_lab_build_run(self, record: dict, *, guard_snapshot: bool = False) -> dict: ...
     def update_curve_lab_build_run(self, run_id: str, record: dict) -> dict: ...
+    def list_curve_lab_build_runs(
+        self, draft_id: str | None, cursor: str | None, limit: int
+    ) -> list[dict]: ...
     def get_curve_lab_build_run(self, run_id: str) -> dict: ...
     def add_curve_lab_version(self, record: dict) -> tuple[dict, bool]: ...
     def publish_curve_lab_version(
@@ -645,8 +648,15 @@ class Store:
             self._curve_lab_drafts[draft_id] = stored
             return deepcopy(stored)
 
-    def add_curve_lab_build_run(self, record: dict) -> dict:
+    def add_curve_lab_build_run(self, record: dict, *, guard_snapshot: bool = False) -> dict:
         with self._lock:
+            if guard_snapshot:
+                draft = self.get_curve_lab_draft(record["draft_id"])
+                if (draft["revision"], draft["fingerprint"]) != (
+                    record["draft_revision"],
+                    record["draft_fingerprint"],
+                ) or record["id"] in self._curve_lab_build_runs:
+                    raise ConflictError("Build already submitted or draft changed")
             stored = deepcopy(record)
             self._curve_lab_build_runs[stored["id"]] = stored
             return deepcopy(stored)
@@ -658,6 +668,35 @@ class Store:
             stored = deepcopy(record)
             self._curve_lab_build_runs[run_id] = stored
             return deepcopy(stored)
+
+    def _build_boundary(self, draft_id: str | None, cursor: str | None) -> tuple[str, str] | None:
+        if cursor is None:
+            return None
+        anchor = self._curve_lab_build_runs.get(cursor)
+        if not anchor or (draft_id and anchor["draft_id"] != draft_id):
+            raise NotFoundError("Invalid build cursor")
+        return anchor["created_at"], anchor["id"]
+
+    def list_curve_lab_build_runs(
+        self, draft_id: str | None, cursor: str | None, limit: int
+    ) -> list[dict]:
+        def key(row: dict) -> tuple[str, str]:
+            return row["created_at"], row["id"]
+
+        with self._lock:
+            boundary = self._build_boundary(draft_id, cursor)
+            selected = sorted(
+                (
+                    row
+                    for row in self._curve_lab_build_runs.values()
+                    if (draft_id is None or row["draft_id"] == draft_id)
+                    and (boundary is None or key(row) < boundary)
+                ),
+                key=key,
+                reverse=True,
+            )
+            fields = ("id", "draft_id", "draft_revision", "state", "created_at")
+            return [{name: row[name] for name in fields} for row in selected[:limit]]
 
     def get_curve_lab_build_run(self, run_id: str) -> dict:
         with self._lock:

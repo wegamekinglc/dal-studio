@@ -22,8 +22,15 @@ describe("api client", () => {
     vi.unstubAllGlobals();
   });
 
-  it("does not expose the zero-caller Curve Lab draft getter", () => {
-    expect("getCurveLabDraft" in api).toBe(false);
+  it("reloads the saved revision and sends it as a build precondition", async () => {
+    const id = "b".repeat(32);
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({ id, revision: 3 }))
+      .mockResolvedValueOnce(jsonResponse({ id: "run" }));
+    const saved = await api.getCurveLabDraft(id);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(`${ORIGIN}/api/curve-lab/drafts/${id}`);
+    await api.createCurveLabBuildRun(saved.id, saved.revision);
+    expect(fetchMock.mock.calls[1][1].headers["If-Match"]).toBe('"3"');
   });
 
   it("issues GET requests without a JSON content-type", async () => {

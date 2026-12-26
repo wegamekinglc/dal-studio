@@ -15,7 +15,7 @@ from fastapi.responses import JSONResponse
 
 from app import __version__
 from app.config import studio_env
-from app.routers import calibrations, curve_lab, models, portfolios, products, system, trades
+from app.routers import calibrations, curve_lab, models, portfolios, products, system, trades, xva
 from app.services.curve_lab_lifecycle import CurveLabLifecycleError
 from app.services.quote_canonicalization import QuoteCanonicalizationError
 from app.services.store import ConflictError, NotFoundError, get_store, is_memory_mode
@@ -167,6 +167,7 @@ def create_app() -> FastAPI:
     app.include_router(models.router)
     app.include_router(trades.router)
     app.include_router(portfolios.router)
+    app.include_router(xva.router)
     app.include_router(calibrations.router)
     app.include_router(calibrations.curve_router)
     app.include_router(curve_lab.router)

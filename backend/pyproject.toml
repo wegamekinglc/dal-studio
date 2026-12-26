@@ -7,10 +7,10 @@ name = "dal-studio-backend"
 version = "0.1.0"
 description = "FastAPI backend for DAL Studio"
 readme = "README.md"
-# dal-python wheels are cp313-only today; cap so uv never resolves cp314.
+# Keep the tested Python 3.13 runtime for Studio and its launchers.
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "dal-python>=2026.9.5",
+    "dal-python>=2026.12.14",
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
     "pydantic>=2.6",

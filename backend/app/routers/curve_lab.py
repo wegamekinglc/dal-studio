@@ -12,12 +12,21 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
 from app.dependencies import gateway_dependency, store_dependency
+from app.schemas.curve_authoring import (
+    BumpPreviewRequest,
+    CsvPreviewRequest,
+    DraftChecks,
+    DraftIdentity,
+    QuotePreview,
+)
 from app.schemas.curve_lab import (
     CURVE_LAB_V1_SUCCESS_FAMILIES,
     CURVE_LAB_V1_SUCCESS_REGISTRY,
+    CurveBuildPage,
     CurveBuildRunResponse,
     CurveDraftDocumentInputV2,
     CurveDraftResponse,
+    CurveFitResponse,
     CurveImportJobResponse,
     CurveLabCapabilitiesResponse,
     CurveLabErrorResponse,
@@ -36,6 +45,8 @@ from app.schemas.curve_lab import (
     RiskRunResponseV2,
 )
 from app.services.archive_preflight import ArchiveLimits
+from app.services.curve_authoring import check_draft, preview_quotes, quote_template
+from app.services.curve_exports import ExportKind, export_build
 from app.services.curve_lab_lifecycle import (
     _version_public,
     archive_version,
@@ -43,11 +54,13 @@ from app.services.curve_lab_lifecycle import (
     create_build_run,
     create_draft,
     create_version,
+    get_build_fit,
     get_build_run,
     get_draft,
     get_import_job,
     get_version,
     import_native_json,
+    list_build_runs,
     list_versions,
     native_payload,
     update_draft,
@@ -142,6 +155,50 @@ async def render_authoring_quote(
     )
 
 
+@router.post("/draft-checks", response_model=DraftChecks)
+async def check_curve_draft(
+    request: CurveDraftDocumentInputV2, store=Depends(store_dependency)
+) -> DraftChecks:
+    return check_draft(store, request)
+
+
+@router.get(
+    "/drafts/{draft_id}/quotes.csv",
+    response_class=Response,
+    responses={200: {"content": {"text/csv": {"schema": {"type": "string"}}}}},
+)
+async def download_quote_csv(
+    draft_id: str,
+    revision: Annotated[int, Query(ge=1)],
+    fingerprint: Annotated[str, Query(pattern=r"^[0-9a-f]{64}$")],
+    store=Depends(store_dependency),
+) -> Response:
+    text = quote_template(
+        store, draft_id, DraftIdentity(revision=revision, fingerprint=fingerprint)
+    )
+    return Response(
+        text,
+        media_type="text/csv",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": f'attachment; filename="quotes-r{revision}.csv"',
+        },
+    )
+
+
+@router.post(
+    "/drafts/{draft_id}/quote-previews",
+    response_model=QuotePreview,
+    response_model_exclude_none=True,
+)
+async def preview_curve_quotes(
+    draft_id: str,
+    request: CsvPreviewRequest | BumpPreviewRequest,
+    store=Depends(store_dependency),
+) -> QuotePreview:
+    return preview_quotes(store, draft_id, request)
+
+
 @router.post("/drafts", response_model=CurveDraftResponse, status_code=201)
 async def create_curve_draft(
     request: CurveDraftDocumentInputV2,
@@ -162,8 +219,12 @@ async def update_curve_draft(
     if_match: Annotated[str, Header(alias="If-Match")],
     store=Depends(store_dependency),
 ) -> dict:
+    return update_draft(store, draft_id, _revision(if_match, draft_id), request)
+
+
+def _revision(if_match: str, draft_id: str) -> int:
     try:
-        revision = int(if_match.strip().strip('"'))
+        return int(if_match.strip().strip('"'))
     except ValueError as exc:
         raise HTTPException(
             status_code=422,
@@ -176,7 +237,6 @@ async def update_curve_draft(
                 "details": {},
             },
         ) from exc
-    return update_draft(store, draft_id, revision, request)
 
 
 @router.post(
@@ -186,15 +246,73 @@ async def update_curve_draft(
 )
 async def create_curve_build_run(
     draft_id: str,
+    if_match: Annotated[str | None, Header(alias="If-Match")] = None,
+    fingerprint: Annotated[
+        str | None, Header(alias="X-Draft-Fingerprint", pattern=r"^[0-9a-f]{64}$")
+    ] = None,
+    key: Annotated[
+        str | None, Header(alias="Idempotency-Key", pattern=r"^[a-zA-Z0-9_.:-]{1,128}$")
+    ] = None,
     store=Depends(store_dependency),
     gateway=Depends(gateway_dependency),
 ) -> dict:
-    return create_build_run(store, gateway, draft_id)
+    revision = _revision(if_match, draft_id) if if_match is not None else None
+    return create_build_run(
+        store,
+        gateway,
+        draft_id,
+        expected_revision=revision,
+        expected_fingerprint=fingerprint,
+        submission_key=key,
+    )
+
+
+@router.get("/build-runs", response_model=CurveBuildPage)
+async def list_curve_build_runs(
+    draft_id: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
+    cursor: Annotated[str | None, Query(pattern=r"^[0-9a-f]{32}$")] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+    store=Depends(store_dependency),
+) -> CurveBuildPage:
+    return await asyncio.to_thread(list_build_runs, store, draft_id, cursor, limit)
+
+
+@router.get(
+    "/build-runs/{run_id}/exports/{kind}",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {
+                "application/zip": {"schema": {"type": "string", "format": "binary"}},
+                "text/csv": {"schema": {"type": "string"}},
+            }
+        }
+    },
+)
+async def download_build_export(
+    run_id: str, kind: ExportKind, store=Depends(store_dependency)
+) -> Response:
+    data = await asyncio.to_thread(export_build, store, run_id, kind)
+    bundle = kind == "bundle"
+    filename = f"{run_id}-review.zip" if bundle else f"{run_id}-{kind}.csv"
+    return Response(
+        data,
+        media_type="application/zip" if bundle else "text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.get("/build-runs/{run_id}", response_model=CurveBuildRunResponse)
 async def get_curve_build_run(run_id: str, store=Depends(store_dependency)) -> dict:
     return get_build_run(store, run_id)
+
+
+@router.get("/build-runs/{run_id}/fit", response_model=CurveFitResponse)
+async def get_curve_build_fit(run_id: str, store=Depends(store_dependency)) -> CurveFitResponse:
+    return await asyncio.to_thread(get_build_fit, store, run_id)
 
 
 @router.post(
@@ -373,6 +491,13 @@ async def curve_lab_validation_exception_handler(
 ) -> JSONResponse:
     """Give pre-handler axis overrides the same stable Curve Lab envelope."""
 
+    if request.url.path.startswith("/api/xva/"):
+        # Do not echo CSV, invalid floats or portfolio data in validation responses.
+        error = exc.errors()[0]
+        return JSONResponse(
+            status_code=422,
+            content={"detail": f"{'.'.join(map(str, error['loc'][1:]))} · {error['msg']}"},
+        )
     if request.url.path.startswith("/api/curve-lab/"):
         for error in exc.errors():
             if error["type"] == "quote_axis_override_forbidden":

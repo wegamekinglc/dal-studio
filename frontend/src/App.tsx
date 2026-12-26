@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { api, type Health } from "./api/client";
 import { css } from "./format";
+import BuildRun from "./pages/BuildRun";
 import CurveRun from "./pages/CurveRun";
 import Curves from "./pages/Curves";
 import Dashboard from "./pages/Dashboard";
@@ -79,6 +80,7 @@ export default function App() {
           <Route path="/models" element={<Models />} />
           <Route path="/valuations" element={<Valuations />} />
           <Route path="/curves" element={<Curves />} />
+          <Route path="/curves/build-runs/:runId" element={<BuildRun />} />
           <Route path="/curves/runs/:runId" element={<CurveRun />} />
         </Routes>
       </main>

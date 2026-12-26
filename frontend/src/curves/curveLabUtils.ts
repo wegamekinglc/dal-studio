@@ -1,4 +1,5 @@
 import { ApiClientError } from "../api/client";
+import { downloadBlob } from "../download";
 
 interface CurveLabErrorDetail {
   code?: string;
@@ -25,18 +26,6 @@ export function omitCurveLabInstrumentId(
   instrument: Record<string, unknown>,
 ): Record<string, unknown> {
   return Object.fromEntries(Object.entries(instrument).filter(([key]) => key !== "instrument_id"));
-}
-
-function downloadBlob(payload: Blob, fileName: string): void {
-  const url = URL.createObjectURL(payload);
-  try {
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = fileName;
-    anchor.click();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }
 
 export function downloadCurveLabArtifacts({

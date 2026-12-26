@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.13.*"
 
 [[package]]
@@ -69,11 +69,13 @@ wheels = [
 
 [[package]]
 name = "dal-python"
-version = "2026.9.5"
+version = "2026.12.14"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9a/6a/e35e7b20c0d5cffaa49555811024ef9afdb94f31415f91d64eb6256d9d52/dal_python-2026.9.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f8d56829884b42d19310140f39cc5b0ffe1476f3e008059ccd72194cbb7c67b5", size = 4217288, upload-time = "2026-09-05T06:45:01.961Z" },
-    { url = "https://files.pythonhosted.org/packages/dd/a4/7778b70bf6fcb7888bcce7d521e7a798470fcffc069a0a649e8ac65231a9/dal_python-2026.9.5-cp313-cp313-win_amd64.whl", hash = "sha256:cce30dc4c344fa89e10ba8e6435e0e539304d665050fbc3208c0cb45e9ec7f7b", size = 3457259, upload-time = "2026-09-05T06:45:04.067Z" },
+    { url = "https://files.pythonhosted.org/packages/87/5d/f1302515b173332d9e81b806682261b0687fce15d1d69e28bc2041dbcbc1/dal_python-2026.12.14-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:6c682a4021168a6fbef938bc68bd606cf25a73a313e48135ed7214b33b7344d3", size = 8025971, upload-time = "2026-12-13T18:45:22.661Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/34/7655297cb0ece0a4e023a19122ea909784b8ed3a63253817c07c779ef126/dal_python-2026.12.14-cp313-cp313-macosx_14_0_x86_64.whl", hash = "sha256:7e66feaa26995758976a76012f41bca2f06d5041947ae60fa485e1d0dc1b71b7", size = 8739044, upload-time = "2026-12-13T18:45:24.958Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/2d/2ec14d354358b54083aae2af1886b933b44f3c580232522e4c86e47f957e/dal_python-2026.12.14-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:67271504a68cf32afd6c62f02d1512ead772454ac71c0a3af354cda147124448", size = 12171481, upload-time = "2026-12-13T18:45:27.445Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/e1/05490ebd28c93c29ea2e68a2e7e5f823fa0b65e4108e7d0d42dbf664c1ea/dal_python-2026.12.14-cp313-cp313-win_amd64.whl", hash = "sha256:7c1b1288b19eca6a8b2c99041ea95645343d518b68cbc8f534563236129148ce", size = 7382720, upload-time = "2026-12-13T18:45:29.481Z" },
 ]
 
 [[package]]
@@ -106,7 +108,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "alembic" },
-    { name = "dal-python", specifier = ">=2026.9.5" },
+    { name = "dal-python", specifier = ">=2026.12.14" },
     { name = "fastapi", specifier = ">=0.110" },
     { name = "httpx2", marker = "extra == 'dev'", specifier = ">=2.0" },
     { name = "pydantic", specifier = ">=2.6" },

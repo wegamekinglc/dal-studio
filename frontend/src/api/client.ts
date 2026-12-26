@@ -62,6 +62,60 @@ export interface Portfolio {
   trade_ids: string[];
 }
 
+export interface NettingSet {
+  portfolio_id: string;
+  trade_ids: string[];
+}
+export interface ExposureSnapshot {
+  portfolio_id: string;
+  portfolio_name: string;
+  counterparty: string;
+  trades: Trade[];
+  products: ProductDefinition[];
+  models: ModelDefinition[];
+  fingerprint: string;
+}
+export interface XvaRequest {
+  selection: NettingSet | null;
+  netting_set: string;
+  as_of: string;
+  currency: string;
+  counterparty_hazard: number;
+  own_hazard: number;
+  counterparty_recovery: number;
+  own_recovery: number;
+  discount_rate: number;
+  funding_spread: number;
+  collateral_threshold: number | null;
+  csv_text: string;
+}
+export interface Adjustments {
+  cva: number;
+  dva: number;
+  funding_cost: number;
+  total: number;
+}
+export interface ExposurePoint extends Adjustments {
+  horizon: string;
+  discount_factor: number;
+  counterparty_pd: number;
+  own_pd: number;
+  gross_positive: number;
+  net_positive: number;
+  positive: number;
+  negative: number;
+  pfe95: number;
+}
+export interface XvaResult {
+  source: "SYNTHETIC" | "PORTFOLIO_SCENARIOS";
+  snapshot: ExposureSnapshot | null;
+  request_hash: string;
+  scenario_count: number;
+  profile: ExposurePoint[];
+  totals: Adjustments;
+  method: string;
+}
+
 export interface ValuationConfig {
   num_paths: number;
   method: "sobol" | "pseudo";
@@ -163,7 +217,59 @@ export interface CurveLabDraft {
   updated_at: string;
 }
 
+export interface DraftChecks {
+  can_build: boolean;
+  dependencies: number;
+  components: {
+    component_key: string;
+    included: number;
+    excluded: number;
+    distinct_maturities: number;
+  }[];
+  issues: {
+    severity: "ERROR" | "WARNING";
+    code: string;
+    field: string;
+    message: string;
+    instrument_indexes: number[];
+  }[];
+}
+
+export type QuoteEdit =
+  | { operation: "CSV"; csv_text: string }
+  | { operation: "BUMP"; instrument_id: string; direction: "UP" | "DOWN" };
+
+export interface QuotePreview {
+  draft_id: string;
+  revision: number;
+  fingerprint: string;
+  changed_count: number;
+  unchanged_count: number;
+  error_count: number;
+  checks?: DraftChecks;
+  document?: Record<string, unknown>;
+  rows: {
+    line: number;
+    instrument_id: string;
+    instrument_type: string;
+    maturity_date: string;
+    input_convention: string;
+    input_lexeme: string;
+    old_included?: boolean;
+    included?: boolean;
+    old_quote?: string;
+    raw_quote?: string;
+    canonical_raw_unit?: string;
+    status: "CHANGED" | "UNCHANGED" | "ERROR";
+    error?: string;
+    message?: string;
+  }[];
+}
+
 export interface CurveLabAxisEntry {
+  stage_id?: string;
+  normalized_unit?: string;
+  exact_risk_raw_bump?: string;
   global_quote_index?: number;
   global_parameter_index?: number;
   quote_id?: string;
@@ -173,6 +279,7 @@ export interface CurveLabAxisEntry {
   display_label: string;
   raw_quote?: string;
   normalized_quote?: string;
+  canonical_raw_unit?: string;
   coordinate_kind?: string;
   node_date?: string;
 }
@@ -185,6 +292,40 @@ export interface CurveLabCurveViewPoint {
   discount_factor: number;
   zero_rate: number | null;
   one_day_forward_rate: number;
+}
+
+export interface CurveFitRow {
+  instrument_id: string;
+  component_key: string;
+  native_index: number;
+  instrument_type: "DEPOSIT" | "OIS" | "IRS" | "XCCY";
+  maturity_date: string;
+  market_rate: string;
+  model_rate: number;
+  native_residual: number;
+  error_bp: number;
+  passed: boolean;
+}
+
+export interface CurveFitResponse {
+  schema_version: 1;
+  run_id: string;
+  draft_fingerprint: string;
+  quote_count: number;
+  fit: {
+    status: "PASS" | "OUT_OF_TOLERANCE" | "UNAVAILABLE";
+    reason: string | null;
+    tolerance_bp: number | null;
+    used_approximate_fit: boolean | null;
+    max_abs_error_bp: number | null;
+    passed_count: number;
+    rows: CurveFitRow[];
+  };
+}
+
+export interface CurveBuildPage {
+  items: Pick<CurveLabBuildRun, "id" | "draft_id" | "draft_revision" | "state" | "created_at">[];
+  next_cursor: string | null;
 }
 
 export interface CurveLabBuildRun {
@@ -228,6 +369,14 @@ export interface CurveLabVersion {
 }
 
 export interface CurveLabRiskRun {
+  calibration_run_id?: string | null;
+  request?: {
+    evaluation_time?: string;
+    base_currency?: string;
+    fixing_snapshot_id?: string;
+    target: { trades: { trade_id: string; instrument_type: string }[] };
+  };
+  fixing_snapshot_hash?: string;
   id: string;
   curve_version_id: string;
   source_kind: "BUILD_VERSION" | "IMPORT_VERSION";
@@ -238,6 +387,7 @@ export interface CurveLabRiskRun {
   result: {
     pricing?: Record<string, unknown>[];
     dv01?: Record<string, unknown>[];
+    quote_bumps?: { kind: string; quote_id: string | null; raw_bump: string | null }[] | null;
     key_rate_sum?: Record<string, unknown>[];
     nonlinear_reconciliation?: Record<string, unknown>[];
     sensitivity_matrices?: {
@@ -259,6 +409,8 @@ export interface CurveLabImportJob {
 }
 
 export interface CurveLabMatrix {
+  curve_version_id?: string | null;
+  fixing_snapshot_hash?: string | null;
   matrix_id: string;
   mathematical_name: string;
   orientation: string;
@@ -436,6 +588,13 @@ async function requestBytes(path: string): Promise<Blob> {
 export const api = {
   health: () => request<Health>("/health"),
 
+  previewExposureSnapshot: (selection: NettingSet) =>
+    request<ExposureSnapshot>("/xva/snapshots", {
+      method: "POST",
+      body: JSON.stringify(selection),
+    }),
+  previewXva: (input: XvaRequest) =>
+    request<XvaResult>("/xva/previews", { method: "POST", body: JSON.stringify(input) }),
   listTemplates: () => request<ProductTemplate[]>("/products/templates"),
   listProducts: () => request<ProductDefinition[]>("/products"),
   createProduct: (body: Omit<ProductDefinition, "id">) =>
@@ -446,11 +605,16 @@ export const api = {
       body: JSON.stringify(patch),
     }),
   deleteProduct: (id: string) => request<undefined>(`/products/${id}`, { method: "DELETE" }),
-  debugProduct: (rows: EventRow[]) =>
-    request<{ debug: string }>("/products/debug", {
-      method: "POST",
-      body: JSON.stringify({ rows }),
-    }),
+  debugProduct: (rows: EventRow[], evaluationDate?: string) =>
+    request<{ debug: string }>(
+      evaluationDate
+        ? `/products/debug?evaluation_date=${encodeURIComponent(evaluationDate)}`
+        : "/products/debug",
+      {
+        method: "POST",
+        body: JSON.stringify({ rows }),
+      },
+    ),
 
   listModels: () => request<ModelDefinition[]>("/models"),
   createModel: (body: Omit<ModelDefinition, "id">) =>
@@ -501,6 +665,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  checkCurveLabDraft: (body: unknown) =>
+    request<DraftChecks>("/curve-lab/draft-checks", { method: "POST", body: JSON.stringify(body) }),
+  getCurveLabDraft: (id: string) =>
+    request<CurveLabDraft>(`/curve-lab/drafts/${encodeURIComponent(id)}`),
+  downloadCurveLabQuotes: (draft: CurveLabDraft) => {
+    const query = new URLSearchParams({
+      revision: String(draft.revision),
+      fingerprint: draft.fingerprint,
+    });
+    return requestBytes(`/curve-lab/drafts/${draft.id}/quotes.csv?${query.toString()}`);
+  },
+  previewCurveLabQuotes: (draft: CurveLabDraft, edit: QuoteEdit) =>
+    request<QuotePreview>(`/curve-lab/drafts/${draft.id}/quote-previews`, {
+      method: "POST",
+      body: JSON.stringify({ revision: draft.revision, fingerprint: draft.fingerprint, ...edit }),
+    }),
   createCurveLabDraft: (body: unknown) =>
     request<CurveLabDraft>("/curve-lab/drafts", {
       method: "POST",
@@ -512,10 +692,30 @@ export const api = {
       headers: { "If-Match": `"${revision}"` },
       body: JSON.stringify(body),
     }),
-  createCurveLabBuildRun: (draftId: string) =>
+  buildExport: (id: string, kind: "bundle" | "quotes" | "fit" | "nodes") =>
+    requestBytes(`/curve-lab/build-runs/${encodeURIComponent(id)}/exports/${kind}`),
+  createCurveLabBuildRun: (
+    draftId: string,
+    revision: number,
+    identity?: { key: string; fingerprint: string },
+  ) =>
     request<CurveLabBuildRun>(`/curve-lab/drafts/${draftId}/build-runs`, {
       method: "POST",
+      headers: {
+        "If-Match": JSON.stringify(String(revision)),
+        ...(identity
+          ? { "Idempotency-Key": identity.key, "X-Draft-Fingerprint": identity.fingerprint }
+          : {}),
+      },
     }),
+  listCurveLabBuildRuns: (draftId?: string, cursor?: string) => {
+    const query = new URLSearchParams();
+    if (draftId) query.set("draft_id", draftId);
+    if (cursor) query.set("cursor", cursor);
+    return request<CurveBuildPage>(`/curve-lab/build-runs?${query.toString()}`);
+  },
+  getCurveLabFit: (id: string) =>
+    request<CurveFitResponse>(`/curve-lab/build-runs/${encodeURIComponent(id)}/fit`),
   getCurveLabBuildRun: (id: string) => request<CurveLabBuildRun>(`/curve-lab/build-runs/${id}`),
   createCurveLabVersion: (body: {
     draft_id: string;

@@ -1,10 +1,18 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../src/api/client";
 import CurveLabWorkspace from "../../src/components/CurveLabWorkspace";
 import { CURVE_LAB_SUCCESS_FAMILIES } from "../../src/curves/curveLabRegistry";
 
 describe("Curve Lab V2 workspace", () => {
+  beforeEach(() => {
+    vi.spyOn(api, "checkCurveLabDraft").mockResolvedValue({
+      can_build: true,
+      dependencies: 0,
+      components: [],
+      issues: [],
+    });
+  });
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -316,7 +324,12 @@ describe("Curve Lab V2 workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create draft" }));
     await waitFor(() => expect(api.createCurveLabDraft).toHaveBeenCalledOnce());
     fireEvent.click(screen.getByRole("button", { name: "Build curve" }));
-    await waitFor(() => expect(api.createCurveLabBuildRun).toHaveBeenCalledWith(draft.id));
+    await waitFor(() =>
+      expect(api.createCurveLabBuildRun).toHaveBeenCalledWith(draft.id, draft.revision, {
+        key: expect.stringMatching(/^[a-f0-9]{32}$/),
+        fingerprint: draft.fingerprint,
+      }),
+    );
     fireEvent.click(screen.getByRole("tab", { name: "Runs" }));
     const quoteAxis = screen.getByRole("heading", { name: "Quote axis" }).closest("section");
     expect(quoteAxis?.querySelector("th")?.className).toContain("num");
@@ -515,7 +528,12 @@ describe("Curve Lab V2 workspace", () => {
     render(<CurveLabWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: "Build & Validate" }));
 
-    await waitFor(() => expect(api.createCurveLabBuildRun).toHaveBeenCalledWith(draft.id));
+    await waitFor(() =>
+      expect(api.createCurveLabBuildRun).toHaveBeenCalledWith(draft.id, draft.revision, {
+        key: expect.stringMatching(/^[a-f0-9]{32}$/),
+        fingerprint: draft.fingerprint,
+      }),
+    );
     expect(api.createCurveLabDraft).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.getByText("NATIVE_ARCHIVE_VALIDATED")).not.toBeNull());
     expect(screen.getByRole("heading", { name: "Curve set" })).not.toBeNull();
